@@ -144,28 +144,34 @@ export function sendSheet({ to = [], item = null, workout = null }) {
 // Gelen paket: içinde ne varsa göster, sonra ekle
 function receiveSheet(s) {
   const p = social.cleanPayload(s.payload);
+  const any = p.items.length + p.workouts.length; // birden fazlaysa her birinin kutucuğu olur
   const when = (days, time) => [days, time].filter(Boolean).map(esc).join(' · ');
   const li = (name, rest) => `<li>${esc(name)}${rest.filter(Boolean).map((x) => `<span class="muted"> · ${esc(x)}</span>`).join('')}</li>`;
-  const card = (title, sub, rows, notes) => `<div class="fr-prev"><b>${esc(title)}</b><div class="muted small">${sub}</div>${rows.length ? `<ol class="steps">${rows.join('')}</ol>` : ''}${notes ? `<div class="dl-note pre">${esc(notes)}</div>` : ''}</div>`;
-  const any = p.items.length + p.workouts.length;
+  const card = (kind, n, title, sub, rows, notes) => `<div class="fr-prev">${any > 1
+    ? `<label class="switch fr-opt"><input type="checkbox" data-${kind}="${n}" checked><span class="grow"><b>${esc(title)}</b><small class="set-sub">${sub}</small></span></label>`
+    : `<b>${esc(title)}</b><div class="muted small">${sub}</div>`}${rows.length ? `<ol class="steps">${rows.join('')}</ol>` : ''}${notes ? `<div class="dl-note pre">${esc(notes)}</div>` : ''}</div>`;
   openSheet(
     `<h3>${esc(named('frSentYou', s.name))}</h3>
-     ${p.items.map((i) => card(i.title, when(daysText(i.days), i.times.join(', ')), i.data.rows.map((r) => li(r.name || '', [r.duration, r.note])), i.notes)).join('')}
-     ${p.workouts.map((w) => card(w.name, when(workoutDaysText(w), w.time), w.exercises.map((e) => li(e.name, [`${e.sets} ${t('set').toLowerCase()}`, e.type === 'time' ? fmtDur(e.duration || 0) : e.reps, e.weight ? `${e.weight} kg` : ''])), w.notes)).join('')}
-     <p class="small muted">${t(any ? 'frAddNote' : 'importInvalid')}</p>
+     ${p.items.map((i, n) => card('i', n, i.title, when(daysText(i.days), i.times.join(', ')), i.data.rows.map((r) => li(r.name || '', [r.duration, r.note])), i.notes)).join('')}
+     ${p.workouts.map((w, n) => card('w', n, w.name, when(workoutDaysText(w), w.time), w.exercises.map((e) => li(e.name, [`${e.sets} ${t('set').toLowerCase()}`, e.type === 'time' ? fmtDur(e.duration || 0) : e.reps, e.weight ? `${e.weight} kg` : ''])), w.notes)).join('')}
+     <p class="small muted">${t(any ? 'frAddNote' : 'importInvalid')}${any > 1 ? ` ${t('frAddPick')}` : ''}</p>
      <div class="row gap"><button class="btn ghost grow" data-close>${t('close')}</button>${any ? `<button class="btn primary grow" id="ok">${t('frAddPlan')}</button>` : ''}</div>`,
     (el, close) => {
       const ok = el.querySelector('#ok');
       if (!ok) return;
       ok.onclick = async () => {
+        const on = (kind) => (_, n) => any === 1 || el.querySelector(`[data-${kind}="${n}"]`).checked;
+        const pick = { ...p, items: p.items.filter(on('i')), workouts: p.workouts.filter(on('w')) };
+        if (!pick.items.length && !pick.workouts.length) return toast(t('frPickRoutine'));
+        if (!pick.workouts.some((w) => w.daysEven.length || w.exercises.some((e) => e.prog))) pick.program = null;
         // Önce sunucudan düş: iki cihazda ya da iki dokunuşta aynı paket iki kez eklenmesin
         const r = await run(ok, () => social.dismiss(s.id));
         if (r === undefined) return;
         close();
         if (!r) return;
-        social.addToPlan(s.payload);
+        social.addToPlan(pick);
         toast(t('frAdded'));
-        go(p.items.length ? '#/sections' : '#/workout/workouts');
+        go(pick.items.length ? '#/sections' : '#/workout/workouts');
       };
     }
   );
