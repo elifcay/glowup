@@ -6,8 +6,8 @@ import { openSheet } from '../ui.js';
 import { icon } from '../icons.js';
 import { startWorkout } from './active.js';
 
-// Bir tekrarın seçenekleri: başka güne taşı, düzenle, başlat
-export function occSheet(e, day, today = dayKey()) {
+// Bir tekrarın seçenekleri: başka güne taşı, başlat. Düzenleme Rutinler ve Antrenman sayfalarında.
+export function occSheet(e, day, today = dayKey(), { edit = true } = {}) {
   if (!e) return;
   const isW = e.kind === 'workout';
   const title = isW ? e.w.name : e.item.title;
@@ -26,8 +26,7 @@ export function occSheet(e, day, today = dayKey()) {
      <button class="btn primary block" id="mv">${icon('right', 15)} ${t('moveBtn')}</button>
      ${origin ? `<button class="btn ghost block" id="back">${t('moveBack')} (${dayLabel(origin)})</button>` : ''}
      ${isW && e.w._move && !e.w._move.from ? `<button class="btn danger ghost block" id="rmx">${t('removeExtra')}</button>` : ''}
-     ${isW ? (day === today && !e.session ? `<button class="btn ghost block" id="start">${icon('play', 14)} ${t('startWorkout')}</button>` : '') + `<a class="btn ghost block" href="#/workout/edit/${ref}">${icon('edit', 15)} ${t('edit')}</a>`
-       : `<a class="btn ghost block" href="#/item/${ref}">${icon('edit', 15)} ${t('edit')}</a>`}`,
+     ${isW ? (day === today && !e.session ? `<button class="btn ghost block" id="start">${icon('play', 14)} ${t('startWorkout')}</button>` : '') + (edit ? `<a class="btn ghost block" href="#/workout/edit/${ref}">${icon('edit', 15)} ${t('edit')}</a>` : '') : ''}`,
     (el, close) => {
       const inp = el.querySelector('#md');
       const warn = () => {

@@ -4,15 +4,17 @@ import { secMeta, secColor, secIcon, secLabel, customSections, quickSteps } from
 import { t, dayLong, dayShort, DAY_ORDER, monthName, getLang, setLang } from '../i18n.js';
 import { relocalizeSample } from '../sample.js';
 import { esc, dayKey, addDays, weekday, num, parseDay, toast } from '../util.js';
-import { openSheet } from '../ui.js';
+import { openSheet, fmtDur } from '../ui.js';
 import { icon } from '../icons.js';
 import { go } from '../app.js';
 import { startWorkout } from './active.js';
 import { occSheet } from './move.js';
 import { playVideo } from './video.js';
+import { daysText, itemDetails } from './routines.js';
 
 let monthOpen = false;
 let filter = 'all';
+const openRows = new Set(); // açık satırlar: işaretleyince yenilenen ekranda da açık kalsın
 // Başka sayfaya geçince filtre sıfırlanır; yoksa yeni eklenen rutin Bugün'de gizli kalıyordu
 addEventListener('hashchange', () => { if (!/^#?\/?(today|$)/.test(location.hash)) filter = 'all'; });
 
@@ -266,13 +268,24 @@ export function todayView(dayParam) {
         afterChange();
       }));
       root.querySelectorAll('[data-amount]').forEach((b) => (b.onclick = () => { const [id, slot] = b.dataset.amount.split('|'); amountSheet(store.get('item', id), day, slot || ''); }));
-      root.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); occSheet(all[Number(b.dataset.occ)], day, today); }));
-      root.querySelectorAll('[data-expand]').forEach((b) => (b.onclick = () => b.closest('.tli').classList.toggle('open')));
+      root.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); occSheet(all[Number(b.dataset.occ)], day, today, { edit: false }); }));
+      // Satırın herhangi bir yerine dokununca detay açılır; içindeki düğmeler kendi işini yapar
+      const setOpen = (row, on) => {
+        row.classList.toggle('open', on);
+        row.classList.add('opening');
+        row.querySelector('.tli-cap').setAttribute('aria-expanded', on);
+        openRows[on ? 'add' : 'delete'](row.dataset.key);
+      };
+      root.querySelectorAll('.tli').forEach((row) => (row.onclick = (ev) => {
+        const ctl = ev.target.closest('button, a');
+        if ((ctl && !ctl.classList.contains('tli-cap')) || ev.target.closest('.tl-details')) return;
+        setOpen(row, !row.classList.contains('open'));
+      }));
       // Bildirimden gelince (#/today?focus=<id>) o rutini aç ve göster
       const focus = new URLSearchParams(location.hash.split('?')[1] || '').get('focus');
       const ft = focus && root.querySelector(`.tli[data-ref="${CSS.escape(focus)}"]`);
       if (ft) {
-        if (ft.querySelector('[data-expand]')) ft.classList.add('open');
+        setOpen(ft, true);
         ft.classList.add('tli-flash');
         setTimeout(() => ft.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
         history.replaceState(null, '', location.pathname + '#/today');
@@ -287,12 +300,18 @@ export function todayView(dayParam) {
 function row(e, day, today, isNext) {
   const done = isDone(e, day);
   const color = colorOf(e.sec);
-  const open = (main, action, extra = '') =>
-    `<div class="tli ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}" data-ref="${e.item?.id || e.w?.id || ''}" style="--c:${color}">
+  const ref = e.item?.id || e.w?.id || '';
+  const key = `${day}|${ref || e.session?.id || 'active'}|${e.slot || ''}`;
+  const isOpen = openRows.has(key);
+  const details = e.kind === 'workout' ? workoutDetails(e.w) : itemDetails(e.item);
+  const open = (main, action) =>
+    `<div class="tli ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${isOpen ? 'open' : ''}" data-ref="${ref}" data-key="${key}" style="--c:${color}">
       <span class="tli-time">${e.time || ''}</span>
-      <button class="tli-cap" data-occ="${e.idx}" aria-label="${t('options')}">${icon(secIcon(e.sec), 19)}${e.moved ? `<span class="mv-badge">${icon('right', 10)}</span>` : ''}</button>
-      <div class="tli-main">${isNext ? `<span class="next-tag">${t('upNext')}</span>` : ''}${main}${extra}</div>
-      ${action}</div>`;
+      <button class="tli-cap" aria-expanded="${isOpen}" aria-label="${esc(e.item?.title || e.w?.name || '')}">${icon(secIcon(e.sec), 19)}${e.moved ? `<span class="mv-badge">${icon('right', 10)}</span>` : ''}</button>
+      <div class="tli-main">${isNext ? `<span class="next-tag">${t('upNext')}</span>` : ''}${main}</div>
+      ${action}
+      <div class="tl-details">${details}${ref ? `<button class="btn small ghost" data-occ="${e.idx}">${icon('calendar', 13)} ${t('moveTo')}</button>` : ''}</div></div>`;
+  const caret = `<span class="caret">${icon('down', 14)}</span>`;
   const meta = (txt) => `<div class="tli-meta">${txt}</div>`;
   const check = (attrs) => `<button class="ck ${done ? 'on' : ''}" ${attrs} aria-pressed="${done}" aria-label="${t('done')}">${icon('check', 15)}</button>`;
 
@@ -302,7 +321,7 @@ function row(e, day, today, isNext) {
       ? `<a class="ck on" href="#/workout/session/${e.session.id}" aria-label="${t('done')}">${icon('check', 15)}</a>`
       : e.active ? `<a class="btn small primary" href="#/workout/active">${t('resumeWorkout')}</a>`
       : day === today && e.w.id ? `<button class="play" data-start="${e.w.id}" aria-label="${t('startWorkout')}">${icon('play', 14)}</button>` : '<span class="ck"></span>';
-    return open(`<div class="item-title">${esc(e.w.name)}</div>${meta(`${n} ${t('n_moves')}`)}`, action);
+    return open(`<div class="item-title">${esc(e.w.name)}${caret}</div>${meta(`${n} ${t('n_moves')}`)}`, action);
   }
 
   if (e.kind === 'skill') {
@@ -312,18 +331,16 @@ function row(e, day, today, isNext) {
     const unit = e.item.data?.unit || '';
     const r = target ? Math.min(1, amount / target) : amount > 0 ? 1 : 0;
     const step = quickSteps(unit, target)[0];
-    return open(`<div class="item-title">${esc(e.item.title)}</div>${meta(`<button class="amount" data-amount="${e.item.id}|${e.slot || ''}">${amount} / ${target || '–'} ${esc(unit)}</button>`)}
+    return open(`<div class="item-title">${esc(e.item.title)}${caret}</div>${meta(`<button class="amount" data-amount="${e.item.id}|${e.slot || ''}">${amount} / ${target || '–'} ${esc(unit)}</button>`)}
       <div class="bar thin"><i style="width:${r * 100}%"></i></div>`,
       done ? `<span class="ck on">${icon('check', 15)}</span>` : `<button class="plus" data-add="${e.item.id}|${step}|${e.slot || ''}">+${step}</button>`);
   }
 
-  const details = detailsHtml(e.item);
   const sub = e.item.section === 'supplement' ? [e.item.data?.dose, e.item.data?.usage].filter(Boolean).join(' · ')
     : e.item.data?.rows?.length ? `${e.item.data.rows.length} ${t(secMeta(e.item.section)?.custom ? 'n_custom' : 'n_' + e.item.section)}` : '';
   return open(
-    `<div class="item-title" ${details ? 'data-expand role="button"' : ''}>${esc(e.item.title)}${details ? `<span class="caret">${icon('down', 14)}</span>` : ''}</div>${sub ? meta(esc(sub)) : ''}`,
-    check(`data-toggle="${e.item.id}|${e.slot}"`),
-    details ? `<div class="tl-details">${details}</div>` : '');
+    `<div class="item-title">${esc(e.item.title)}${caret}</div>${sub ? meta(esc(sub)) : ''}`,
+    check(`data-toggle="${e.item.id}|${e.slot}"`));
 }
 
 function celebrate() {
@@ -336,16 +353,17 @@ function celebrate() {
   setTimeout(() => box.remove(), 3200);
 }
 
-function detailsHtml(item) {
-  const sec = secMeta(item.section) || { cols: [] };
-  const parts = [];
-  const rowsList = (item.data?.rows || []).filter((r) => Object.values(r).some(Boolean));
-  if (rowsList.length && sec.cols.length) {
-    parts.push(`<ol class="steps">${rowsList.map((r) => `<li>${sec.cols.map((c, i) => (r[c.k] ? (i ? `<span class="muted"> · ${esc(r[c.k])}</span>` : esc(r[c.k])) : '')).join('')}</li>`).join('')}</ol>`);
-  }
-  if (item.notes && item.section !== 'face_yoga') parts.push(`<div class="small muted pre">${esc(item.notes)}</div>`);
-  if (item.section === 'face_yoga') parts.push(`<div class="row gap-s">${item.data?.video ? `<button class="btn small primary grow" data-fyvid="${esc(item.data.video)}" data-vname="${esc(item.title)}">${icon('play', 13)} ${t('watchVideo')}</button>` : ''}<a class="btn small ghost grow" href="#/face/${item.id}">${t('edit')}</a></div>`);
-  return parts.join('');
+// Antrenman detayı: hareketler ve hedefleri (yapılmış seansta tamamlanan setler)
+function workoutDetails(w) {
+  const line = (e) => {
+    const sets = Array.isArray(e.sets) ? `${e.sets.filter((s) => s.done).length}/${e.sets.length}` : e.sets;
+    const amount = Array.isArray(e.sets) ? '' : e.type === 'time' ? fmtDur(e.duration || 0) : e.reps;
+    return [sets ? `${sets} ${t('set').toLowerCase()}` : '', amount, !Array.isArray(e.sets) && e.weight ? `${e.weight} kg` : ''].filter(Boolean).join(' · ');
+  };
+  const list = (w.exercises || []).filter((e) => e?.name);
+  return (list.length ? `<ol class="steps">${list.map((e) => `<li>${esc(e.name)}<span class="muted"> · ${esc(line(e))}</span></li>`).join('')}</ol>` : '')
+    + (w.notes ? `<div class="dl-note pre">${esc(w.notes)}</div>` : '')
+    + (w.days?.length ? `<div class="dl-when">${icon('calendar', 12)} ${daysText(w.days)}</div>` : '');
 }
 
 function amountSheet(item, day, slot = '') {

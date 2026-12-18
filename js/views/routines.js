@@ -6,10 +6,47 @@ import { t, dayShort, DAY_ORDER } from '../i18n.js';
 import { esc, toast, num } from '../util.js';
 import { header, dayChips, bindDayChips, readDayChips, confirmSheet, remindBeforeField, shiftTime, openSheet } from '../ui.js';
 import { go } from '../app.js';
+import { playVideo } from './video.js';
 
 export function daysText(days) {
   if (!days?.length || days.length === 7) return t('everyDay');
   return DAY_ORDER.filter((d) => days.includes(d)).map(dayShort).join(' ');
+}
+
+// Rutine dokununca açılan detay: adımlar, doz, not, günler. Bugün ve Rutinler sayfası aynı içeriği kullanır.
+export function itemDetails(item, when = true) {
+  const sec = secMeta(item.section) || { cols: [], fields: [] };
+  const d = item.data || {};
+  const parts = [];
+  const rows = (d.rows || []).filter((r) => r && Object.values(r).some(Boolean));
+  if (rows.length) {
+    parts.push(`<ol class="steps">${rows.map((r) => {
+      const [first, ...rest] = [...sec.cols.map((c) => r[c.k]), ...(sec.cols.some((c) => c.k === 'note') ? [] : [r.note])].filter(Boolean);
+      return `<li>${esc(first)}${rest.map((x) => `<span class="muted"> · ${esc(x)}</span>`).join('')}</li>`;
+    }).join('')}</ol>`);
+  }
+  if (item.section === 'supplement') for (const f of sec.fields) if (d[f.k]) parts.push(`<div class="dl"><span>${t(f.l)}</span><b>${esc(d[f.k])}</b></div>`);
+  if (item.section === 'skill' && d.target) parts.push(`<div class="dl"><span>${t('f_target')}</span><b>${esc(d.target)} ${esc(d.unit || '')}</b></div>`);
+  if (item.notes) parts.push(`<div class="dl-note pre">${esc(item.notes)}</div>`);
+  const bell = item.remind !== false && item.active !== false && item.times?.length ? ` · ${icon('bell', 12)} ${item.times.map((x) => esc(shiftTime(x, item.remindBefore))).join(', ')}` : '';
+  if (when) parts.push(`<div class="dl-when">${icon('calendar', 12)} ${daysText(item.days)}${bell}</div>`);
+  if (d.video) parts.push(`<button class="btn small primary" data-fyvid="${esc(d.video)}" data-vname="${esc(item.title)}">${icon('play', 13)} ${t('watchVideo')}</button>`);
+  return parts.join('');
+}
+
+// Karta dokununca detay açılır, düzenleme kalem ikonunda
+const openCards = new Set();
+function bindCards(root) {
+  root.querySelectorAll('[data-card]').forEach((c) => {
+    const head = c.querySelector('.ritem-main');
+    head.onclick = () => {
+      const on = c.classList.toggle('open');
+      c.classList.add('opening');
+      head.setAttribute('aria-expanded', on);
+      openCards[on ? 'add' : 'delete'](c.dataset.card);
+    };
+  });
+  root.querySelectorAll('[data-fyvid]').forEach((b) => (b.onclick = () => playVideo(b.dataset.fyvid, b.dataset.vname)));
 }
 
 function itemCard(i) {
@@ -17,11 +54,14 @@ function itemCard(i) {
   const sub = [daysText(i.days), key === 'skill' && i.data?.target ? `${i.data.target} ${i.data.unit || ''}` : '', key === 'supplement' ? i.data?.dose : '']
     .filter(Boolean).map(esc).join(' · ');
   const times = key === 'skill' ? (i.times || []).slice(0, 1) : i.times || [];
-  return `<a class="ritem ${i.active === false ? 'inactive' : ''}" href="${key === 'face_yoga' ? '#/face/' : '#/item/'}${i.id}">
+  const on = openCards.has(i.id);
+  return `<div class="ritem ${i.active === false ? 'inactive' : ''} ${on ? 'open' : ''}" data-card="${i.id}">
     <span class="rbar"></span>
-    <div class="grow"><div class="item-title">${esc(i.title)}</div><div class="rmeta">${sub}${i.active === false ? ' · ' + t('inactive') : ''}</div></div>
+    <div class="ritem-body"><div class="ritem-row"><button type="button" class="ritem-main" aria-expanded="${on}">
+    <div class="grow"><div class="item-title">${esc(i.title)}<span class="caret">${icon('down', 14)}</span></div><div class="rmeta">${sub}${i.active === false ? ' · ' + t('inactive') : ''}</div></div>
     <div class="rtimes">${times.map((x) => `<span>${esc(x)}</span>`).join('')}${i.remind !== false && i.active !== false && times.length ? `<span class="rbell">${icon('bell', 12)}${i.remindBefore ? ` ${times.map((x) => shiftTime(x, i.remindBefore)).join(', ')}` : ''}</span>` : ''}</div>
-    <span class="chev">${icon('right', 16)}</span></a>`;
+    </button><a class="redit" href="${key === 'face_yoga' ? '#/face/' : '#/item/'}${i.id}" aria-label="${t('edit')}: ${esc(i.title)}">${icon('edit', 15)}</a></div>
+    <div class="ritem-details">${itemDetails(i, false) || itemDetails(i)}</div></div></div>`;
 }
 
 export function sectionsView() {
@@ -40,6 +80,7 @@ export function sectionsView() {
     html: header(t('tabSections')) + groups +
       `<button class="rg-new" id="newsec"><span class="rg-new-ic">${icon('plus', 22)}</span><span><b>${t('newSection')}</b><small>${t('newSectionHint')}</small></span></button>`,
     mount(root) {
+      bindCards(root);
       root.querySelector('#newsec').onclick = () => sectionSheet();
       root.querySelectorAll('[data-secedit]').forEach((b) => (b.onclick = () => sectionSheet(store.get('section', b.dataset.secedit))));
     },
@@ -93,6 +134,7 @@ export function sectionView(key) {
     html: header(sec.label, { back: '#/sections' }) +
       `<section class="rgroup" style="--c:${sec.color}"><div class="rg-list">${M.items(key).map(itemCard).join('') || `<div class="empty">${t('noRoutines')}</div>`}</div></section>
        <a class="btn primary block" href="#/item/new/${key}">${icon('plus', 17)} ${t('newRoutine')}</a>`,
+    mount: bindCards,
   };
 }
 

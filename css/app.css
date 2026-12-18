@@ -1041,3 +1041,27 @@ input::-webkit-date-and-time-value { text-align: left; margin: 0; }
   .pcard { padding: 12px 10px; }
   .pmx span { width: 14px; height: 14px; }
 }
+
+/* Dokununca genişleyen rutinler (Bugün ve Rutinler) */
+.tli { cursor: pointer; }
+.tli .item-title { cursor: inherit; }
+.tli .caret, .ritem .caret { margin-left: 4px; vertical-align: -2px; }
+.tli .tl-details { grid-column: 3 / -1; cursor: default; margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--c) 9%, rgba(255, 255, 255, 0.03)); border: 1px solid color-mix(in srgb, var(--c) 24%, transparent); }
+.tli.open .tl-details, .ritem.open .ritem-details { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.tli.opening .tl-details, .ritem.opening .ritem-details { animation: detIn 0.2s ease-out; }
+@keyframes detIn { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .tl-details, .ritem-details { animation: none !important; } }
+.tl-details .steps, .ritem-details .steps { color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+.steps li::marker { color: var(--c); font-weight: 700; }
+.dl { display: flex; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.dl b { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.dl-note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.dl-when { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.ritem { align-items: stretch; }
+.ritem-body { flex: 1; min-width: 0; }
+.ritem-row { display: flex; align-items: center; gap: 10px; }
+.ritem-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ritem-main .grow { min-width: 0; }
+.redit { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); }
+.ritem-details { display: none; padding: 10px 0 2px; }
+.ritem.open .caret { transform: rotate(180deg); }
