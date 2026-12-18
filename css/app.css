@@ -1076,3 +1076,30 @@ input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .cal-legend i.lg-plan { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5); }
 .cal-names { color: var(--text); }
 .cal-next { width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+
+/* Arkadaşlar ve profil fotoğrafı */
+.avatar { overflow: hidden; border: 0; padding: 0; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+button.avatar { cursor: pointer; }
+.avatar.sm { width: 36px; height: 36px; font-size: 14px; box-shadow: none; }
+.pf-friends { margin-bottom: 12px; color: var(--text); }
+.pf-friends b { font: 800 15px var(--fd); }
+.fr-stack { display: flex; }
+.fr-stack .avatar { width: 30px; height: 30px; font-size: 12px; margin-left: -9px; box-shadow: 0 0 0 2px #2a2a2a; }
+.tab-ic { position: relative; }
+.tab-dot { position: absolute; top: 1px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+.fr-row { gap: 8px; flex-wrap: wrap; }
+.fr-name { font-weight: 700; min-width: 56px; overflow-wrap: anywhere; }
+.fr-act { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.fr-act .icon-btn { width: 32px; }
+.fr-share { margin-bottom: 10px; }
+.fr-share .row + .row { margin-top: 12px; }
+.fr-opt { padding: 9px 0; }
+.fr-opt .grow { min-width: 0; overflow-wrap: anywhere; }
+.fr-list { max-height: 42vh; overflow-y: auto; margin: 6px 0 10px; }
+.fr-prev { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.fr-prev b { overflow-wrap: anywhere; }
+.fr-send { margin-top: 10px; }
+.fr-choice { margin-bottom: 8px; }
+.ph-edit { margin-bottom: 8px; }
+.ph-edit .btn.small { margin-top: 8px; }

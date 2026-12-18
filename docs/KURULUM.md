@@ -12,6 +12,8 @@ Toplam süre yaklaşık 20 dakika, maliyet 0 TL.
 6. **Authentication → URL Configuration → Site URL**: uygulamanın adresi (ör. `https://KULLANICI.github.io/glowup/`).
 7. **Project Settings → API**: **Project URL** ve **anon / publishable key** değerlerini `js/config.js` içine yaz. `service_role` / secret anahtarını asla yazma.
 
+8. **Arkadaşlar (isteğe bağlı):** **SQL Editor**'de `supabase/usernames.sql` daha önce çalıştırıldıysa, `supabase/friends.sql` dosyasının tamamını yapıştır → **Run**. Çalıştırılmazsa uygulama arkadaşlar bölümünü göstermez.
+
 ## 2. Yayınlama (GitHub Pages)
 
 1. Kodu `glowup` adlı **public** bir GitHub reposuna yükle.
@@ -23,7 +25,7 @@ Toplam süre yaklaşık 20 dakika, maliyet 0 TL.
 - **iPhone (iOS 16.4+):** Linki **Safari**'de aç → Paylaş → **Ana Ekrana Ekle** → uygulamayı ana ekrandaki simgeden aç → hesap aç → Profil → **Bildirimleri aç**.
 - **Android:** Linki **Chrome**'da aç → menü → **Uygulamayı yükle / Ana ekrana ekle** → Profil → **Bildirimleri aç**.
 
-Arkadaşların için sadece linki paylaşman yeterli; herkes kendi hesabını açar ve sadece kendi verisini görür.
+Arkadaşların için sadece linki paylaşman yeterli; herkes kendi hesabını açar ve sadece kendi verisini görür. Arkadaş olanlar birbirinin sadece kullanıcı adını, fotoğrafını ve kendisine gönderilen rutinleri görür.
 
 ## Notlar
 

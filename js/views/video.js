@@ -5,7 +5,8 @@ import { openSheet } from '../ui.js';
 import { icon } from '../icons.js';
 
 // Video yoksa hareket adıyla YouTube araması
-export const videoUrl = (url, name) => url || (name ? `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' form')}` : '');
+// Sadece http(s): başkasından gelen planda zararlı bağlantı olamaz
+export const videoUrl = (url, name) => (/^https?:\/\//i.test(url || '') ? url : '') || (name ? `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' form')}` : '');
 
 export function ytId(url) {
   try {

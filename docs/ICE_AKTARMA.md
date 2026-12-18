@@ -114,9 +114,7 @@ Her şey uygulamada da değiştirilebilir: Antrenman → bir antrenmana dokun �
 
 ## Yeni program yükleme yolları (Aralık 2026)
 
-1. **Excel şablonu (kendi başına):** Uygulamada Profil > Plan yükle > "Excel şablonunu indir". Şablonu doldur, aynı ekrandan "Dosya seç" ile yükle. Önizleme çıkar, "İçe aktar" de.
-   Şablonlar: `templates/glowup-sablon.xlsx` (TR), `templates/glowup-template.xlsx` (EN). Yeniden üretmek için `python3 tools/make-template.py`.
-   Sayfalar: Rutinler (her adım bir satır), Antrenmanlar (her hareket bir satır; "Isınma: ..." / "Soğuma: ..." satırları), Program (ad, hafta, başlangıç).
+1. **Arkadaştan:** Profil > Arkadaşlarım. Arkadaşın rutini gönderir, sen "Planıma ekle" dersin.
 2. **Claude'dan kod / link:** PDF, Excel ya da fotoğrafı Claude'a gönder. Claude planı JSON'a çevirip `node tools/plan-link.mjs plan.json [uygulama-adresi]` ile bir kod (GU1. ile başlar) ve link üretir.
    Kodu Plan yükle ekranındaki kutuya yapıştır, ya da linke dokun: `<uygulama-adresi>/#/import?d=GU1....` önizlemeyi doğrudan açar.
 3. **JSON dosyası:** Eskisi gibi .json seçmek ya da metni yapıştırmak da çalışır.

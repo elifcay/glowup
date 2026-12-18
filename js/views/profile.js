@@ -10,7 +10,7 @@ import { esc, dayKey, addDays, num, round1, toast, download, isIOS, isStandalone
 import { header, openSheet, confirmSheet, lineChart, fmtDay } from '../ui.js';
 import { go } from '../app.js';
 import { loadSample, addSamplePlan, relocalizeSample } from '../sample.js';
-import { parseWorkbook } from '../sheet-import.js';
+import * as social from '../social.js';
 import { secLabel } from '../sections.js';
 
 const UNITS = { weight: 'kg', bodyFat: '%' };
@@ -46,10 +46,11 @@ export function profileView() {
   const days30 = new Set(logs.map((l) => l.day).filter((d) => d && d >= ago30)).size;
   const notifState = push.status();
 
+  const fr = social.state();
   const html = header(t('tabProfile')) + `
     <section class="pf-card">
       <div class="pf-top">
-        <div class="avatar pf-av">${esc((prof.name || '?').slice(0, 1).toUpperCase())}</div>
+        ${social.avatar(social.me(), 'pf-av', 'button', `type="button" id="pav" aria-label="${t('editProfile')}"`)}
         <div class="grow">
           <b class="pf-name">${esc(prof.name || '–')}</b>
           <span class="pf-sub">${auth.email() ? esc(auth.email()) : `<span class="badge">${t('demoBadge')}</span>`}</span>
@@ -63,6 +64,14 @@ export function profileView() {
         <div><b class="mg">${days30}</b><span>${t('activeDays')}<br>${t('last30')}</span></div>
       </div>
     </section>
+
+    ${fr.ready ? `<a class="pf-body pf-friends" href="#/friends">
+      <span class="set-ic">${icon('users', 19)}</span>
+      <div class="grow"><b>${t('friends')}</b><span class="pf-delta">${social.pending() ? t('frWaiting').replace('{n}', social.pending()) : fr.friends.length ? t('frCount').replace('{n}', fr.friends.length) : t('frSub')}</span></div>
+      <span class="fr-stack">${fr.friends.slice(0, 3).map((p) => social.avatar(p, 'sm')).join('')}</span>
+      ${social.pending() ? `<span class="pill-on">${social.pending()}</span>` : ''}
+      <span class="chev">${icon('right', 18)}</span>
+    </a>` : ''}
 
     <a class="pf-body" href="#/body">
       <div class="grow">
@@ -100,6 +109,7 @@ export function profileView() {
 
     <h3 class="sub">${t('account')}</h3>
     <div class="set-list">
+      ${setRow('undo', `${t('rsTitle')}<small class="set-sub">${t('rsSub')}</small>`, icon('right', 16), 'id="restart"')}
       ${CONFIG.supabaseUrl ? setRow('user', t('signOut'), icon('right', 16), 'id="signout"') : `
       ${setRow('sparkle', t('loadSample'), icon('right', 16), 'id="sample"')}
       <button class="set-row danger" id="reset"><span class="set-ic">${icon('trash', 17)}</span><span class="grow">${t('resetDemo')}</span></button>`}
@@ -111,7 +121,8 @@ export function profileView() {
     mount(root) {
       const tracked = prof.tracked?.length ? prof.tracked : ['weight', 'waist'];
       root.querySelector('#addm').onclick = () => measurementSheet(null, tracked);
-      root.querySelector('#pedit').onclick = () => nameSheet(prof);
+      root.querySelector('#pedit').onclick = root.querySelector('#pav').onclick = () => nameSheet(prof);
+      root.querySelector('#restart').onclick = resetSheet;
       root.querySelector('[data-lang]').onclick = () => { const l = getLang() === 'tr' ? 'en' : 'tr'; relocalizeSample(getLang(), l); setLang(l); store.saveProfile({ lang: l }); go('#/profile'); };
       root.querySelector('#mset').onclick = () => measureSettings(prof);
       root.querySelector('#notif').onclick = async () => {
@@ -144,12 +155,53 @@ export function profileView() {
   };
 }
 
+// Yeniden başla: seçilenleri siler. Ölçüler, arkadaşlar, bölümler ve hareket kütüphanesi kalır.
+function resetSheet() {
+  const box = (id, label, sub, on) => `<label class="switch fr-opt"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span class="grow">${t(label)}<small class="set-sub">${t(sub)}</small></span></label>`;
+  openSheet(
+    `<h3>${t('rsTitle')}</h3>
+     ${box('rsi', 'rsItems', 'rsItemsSub', true)}${box('rsw', 'rsWorkouts', 'rsWorkoutsSub', true)}${box('rsh', 'rsHistory', 'rsHistorySub', false)}
+     <p class="small muted">${t('rsKeeps')}</p>
+     <button class="btn ghost block" id="bak">${icon('download', 16)} ${t('rsBackup')}</button>
+     <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn danger grow" id="ok">${t('rsGo')}</button></div>`,
+    (el, close) => {
+      el.querySelector('#bak').onclick = () => download(`glowup-yedek-${dayKey()}.json`, importer.exportBackup());
+      el.querySelector('#ok').onclick = async () => {
+        const [i, w, h] = ['rsi', 'rsw', 'rsh'].map((id) => el.querySelector('#' + id).checked);
+        if (!i && !w && !h) return toast(t('rsPick'));
+        close();
+        const what = [i && t('rsItems'), w && t('rsWorkouts'), h && t('rsHistory')].filter(Boolean).join(', ');
+        if (!(await confirmSheet(t('rsAsk').replace('{n}', what), t('rsYes')))) return;
+        const wipe = (kind, keep = () => false) => store.removeMany(kind, store.all(kind).filter((r) => !keep(r)).map((r) => r.id));
+        if (i) wipe('item');
+        if (w) { wipe('workout'); store.setActive(null); store.saveProfile({ program: null }); }
+        wipe('move', (m) => (m.type === 'workout' ? !w : !i));
+        if (h) { wipe('log'); wipe('session'); wipe('program'); }
+        toast(t('rsDone'));
+        go('#/today');
+      };
+    }
+  );
+}
+
 function nameSheet(prof) {
+  const photo = social.state().ready;
   openSheet(
     `<h3>${t('editProfile')}</h3>
+     ${photo ? `<div class="row center gap ph-edit">${social.avatar(social.me(), 'pf-av')}<div class="grow"><label class="btn ghost block file-btn">${icon('upload', 16)} ${t('phPick')}<input type="file" id="ph" accept="image/*" hidden></label>
+       ${social.myPhoto() ? `<button class="btn small ghost danger" id="phdel">${t('phRemove')}</button>` : ''}</div></div><p class="small muted">${t('phWho')}</p>` : ''}
      <label class="field"><span>${t('username')}</span><input id="nm" maxlength="24" value="${esc(prof.name || '')}"></label>
      <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn primary grow" id="ok">${t('save')}</button></div>`,
     (el, close) => {
+      const save = async (file) => {
+        if (file) toast(t('phWait'));
+        let ok = false;
+        try { ok = await social.setPhoto(file); } catch {}
+        toast(t(ok ? 'saved' : 'phFail'), 3000);
+        if (ok) close();
+      };
+      el.querySelector('#ph')?.addEventListener('change', (e) => e.target.files[0] && save(e.target.files[0]));
+      el.querySelector('#phdel')?.addEventListener('click', () => save(null));
       el.querySelector('#ok').onclick = async () => {
         const name = el.querySelector('#nm').value.trim();
         if (!name) return;
@@ -254,8 +306,7 @@ export function importView() {
   const html = header(t('importTitle'), { back: '#/profile' }) + `
     <div class="card form">
       <p class="small">${t('importHint')}</p>
-      <label class="btn ghost block file-btn">${icon('file', 17)} ${t('chooseFile')}<input type="file" id="file" accept=".json,.xlsx,.xls,.csv,application/json,text/plain" hidden></label>
-      <a class="btn ghost block" id="tpl" href="templates/${getLang() === 'tr' ? 'glowup-sablon.xlsx' : 'glowup-template.xlsx'}" download>${icon('download', 17)} ${t('downloadXlsx')}</a>
+      <label class="btn ghost block file-btn">${icon('file', 17)} ${t('chooseFile')}<input type="file" id="file" accept=".json,application/json,text/plain" hidden></label>
       <textarea id="txt" rows="8" placeholder="${t('pasteHere')}"></textarea>
       <label class="switch"><input type="radio" name="mode" value="update" checked><span>${t('importModeUpdate')}</span></label>
       <label class="switch"><input type="radio" name="mode" value="add"><span>${t('importModeAdd')}</span></label>
@@ -298,16 +349,6 @@ export function importView() {
       root.querySelector('#file').onchange = async (e) => {
         const f = e.target.files[0];
         if (!f) return;
-        if (/\.(xlsx|xls|csv)$/i.test(f.name)) {
-          try {
-            const obj = await parseWorkbook(await f.arrayBuffer());
-            txt.value = JSON.stringify(obj, null, 2);
-            preview(obj);
-          } catch {
-            out.innerHTML = `<p class="warn">${t('importInvalid')}</p>`;
-          }
-          return;
-        }
         txt.value = await f.text();
         preview();
       };

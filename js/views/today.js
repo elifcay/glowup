@@ -5,6 +5,7 @@ import { t, dayLong, dayShort, DAY_ORDER, monthName, getLang, setLang } from '..
 import { relocalizeSample } from '../sample.js';
 import { esc, dayKey, addDays, weekday, num, parseDay, toast } from '../util.js';
 import { openSheet, fmtDur, workoutDaysText } from '../ui.js';
+import * as social from '../social.js';
 import { icon } from '../icons.js';
 import { go } from '../app.js';
 import { startWorkout } from './active.js';
@@ -205,7 +206,7 @@ export function todayView(dayParam) {
 
     <section class="glow">
       <div class="glow-hi">
-        <a class="avatar" href="#/profile">${esc((prof.name || '?').slice(0, 1).toUpperCase())}</a>
+        ${social.avatar(social.me(), '', 'a', 'href="#/profile"')}
         <div class="grow">
           <small>${greeting()} ${icon('sparkle', 11)}</small>
           <b>${prof.name ? t('welcomeName').replace('{n}', esc(prof.name)) : t('welcomeNo')}</b>

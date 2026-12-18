@@ -7,6 +7,8 @@ import { esc, toast, num } from '../util.js';
 import { header, dayChips, bindDayChips, readDayChips, confirmSheet, remindBeforeField, shiftTime, openSheet } from '../ui.js';
 import { go } from '../app.js';
 import { playVideo } from './video.js';
+import * as social from '../social.js';
+import { sendSheet } from './friends.js';
 
 export function daysText(days) {
   if (!days?.length || days.length === 7) return t('everyDay');
@@ -47,6 +49,7 @@ function bindCards(root) {
     };
   });
   root.querySelectorAll('[data-fyvid]').forEach((b) => (b.onclick = () => playVideo(b.dataset.fyvid, b.dataset.vname)));
+  root.querySelectorAll('[data-sendit]').forEach((b) => (b.onclick = () => sendSheet({ item: store.get('item', b.dataset.sendit) })));
 }
 
 function itemCard(i) {
@@ -61,7 +64,7 @@ function itemCard(i) {
     <div class="grow"><div class="item-title">${esc(i.title)}<span class="caret">${icon('down', 14)}</span></div><div class="rmeta">${sub}${i.active === false ? ' · ' + t('inactive') : ''}</div></div>
     <div class="rtimes">${times.map((x) => `<span>${esc(x)}</span>`).join('')}${i.remind !== false && i.active !== false && times.length ? `<span class="rbell">${icon('bell', 12)}${i.remindBefore ? ` ${times.map((x) => shiftTime(x, i.remindBefore)).join(', ')}` : ''}</span>` : ''}</div>
     </button><a class="redit" href="${key === 'face_yoga' ? '#/face/' : '#/item/'}${i.id}" aria-label="${t('edit')}: ${esc(i.title)}">${icon('edit', 15)}</a></div>
-    <div class="ritem-details">${itemDetails(i, false) || itemDetails(i)}</div></div></div>`;
+    <div class="ritem-details">${itemDetails(i, false) || itemDetails(i)}${social.state().friends.length && social.canShare(i) ? `<button class="btn small ghost fr-send" data-sendit="${i.id}">${icon('send', 14)} ${t('frGiveOne')}</button>` : ''}</div></div></div>`;
 }
 
 export function sectionsView() {

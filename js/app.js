@@ -15,6 +15,8 @@ import * as auth from './auth.js';
 import * as push from './push.js';
 import { loadSample } from './sample.js';
 import { faceView } from './views/faceyoga.js';
+import { friendsView } from './views/friends.js';
+import * as social from './social.js';
 
 const routes = [
   [/^$|^today(?:\/(\d{4}-\d{2}-\d{2}))?$/, (m) => todayView(m[1]), 'today'],
@@ -29,6 +31,7 @@ const routes = [
   [/^workout\/exercise\/([\w-]+)$/, (m) => exerciseView(m[1]), 'workout'],
   [/^progress$/, () => progressView(), 'progress'],
   [/^profile$/, () => profileView(), 'profile'],
+  [/^friends$/, () => friendsView(), 'profile', { static: true }],
   [/^import$/, () => importView(), 'profile', { static: true }],
   [/^body$/, () => bodyView(), 'profile'],
 ];
@@ -47,7 +50,7 @@ let cleanup = null;
 function renderTabs(active) {
   $('#tabs').innerHTML = TABS.map(
     ([k, href, ic, label]) =>
-      `<a href="${href}" class="tab ${k === active ? 'on' : ''}"><span class="tab-ic">${svg(ic, 22)}</span><span>${t(label)}</span></a>`
+      `<a href="${href}" class="tab ${k === active ? 'on' : ''}"><span class="tab-ic">${svg(ic, 22)}${k === 'profile' && social.pending() ? '<i class="tab-dot"></i>' : ''}</span><span>${t(label)}</span></a>`
   ).join('');
 }
 
@@ -74,7 +77,7 @@ export function render({ keepScroll = false } = {}) {
     if (!m) continue;
     cleanup && cleanup();
     cleanup = null;
-    current = { path, ...opts };
+    current = { path, tab, ...opts };
     const v = fn(m);
     view.innerHTML = v.html;
     renderTabs(tab);
@@ -130,10 +133,18 @@ async function boot() {
   store.subscribe(() => {
     if (current && !current.static) render({ keepScroll: true });
   });
+  // Arkadaş isteği, gelen rutin ya da fotoğraf değişince
+  social.onChange(() => {
+    if (!current?.tab) return;
+    if (current.static) renderTabs(current.tab);
+    else render({ keepScroll: true });
+  });
+  social.load();
   // Uygulama öne gelince eşitle ve günü tazele
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       store.sync();
+      social.load();
       if (current && !current.static) render({ keepScroll: true });
     }
   });

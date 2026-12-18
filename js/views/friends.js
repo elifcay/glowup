@@ -1,0 +1,172 @@
+// Arkadaşlarım: ekle, kabul et, rutin gönder / al
+import * as store from '../store.js';
+import * as M from '../model.js';
+import * as social from '../social.js';
+import { icon } from '../icons.js';
+import { t } from '../i18n.js';
+import { esc, toast } from '../util.js';
+import { header, openSheet, confirmSheet, workoutDaysText, fmtDur } from '../ui.js';
+import { secMeta } from '../sections.js';
+import { daysText } from './routines.js';
+import { go } from '../app.js';
+
+const REQ_MSG = { sent: 'frSent', accepted: 'frNowFriends', already: 'frAlready', pending: 'frPending', not_found: 'frNotFound', self: 'frSelf', you_blocked: 'frYouBlocked', limit: 'frLimit' };
+// Sunucu çağrısı: düğmeyi kilitle, hata olursa söyle, sonra listeyi tazele. Hata: undefined
+async function run(btn, fn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fn();
+    await social.load();
+    return r ?? null;
+  } catch {
+    toast(t('frError'));
+    return undefined;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+const named = (key, n) => t(key).replace('{n}', n);
+const summary = (p) => [...p.items.map((i) => i.title), ...p.workouts.map((w) => w.name)];
+
+export function friendsView() {
+  return {
+    html: header(t('friends'), { back: '#/profile' }) + '<div id="fr"></div>',
+    mount(root) {
+      const box = root.querySelector('#fr');
+      const person = (p, right) => `<div class="set-row fr-row">${social.avatar(p, 'sm')}<span class="grow fr-name">${esc(p.name)}</span><span class="fr-act">${right}</span></div>`;
+      const block = (title, rows) => (rows.length ? `<h3 class="sub">${title}</h3><div class="set-list">${rows.join('')}</div>` : '');
+      const btn = (cls, attr, id, label) => `<button class="btn small ${cls}" data-${attr}="${id}">${t(label)}</button>`;
+      const draw = () => {
+        const S = social.state();
+        if (!S.ready) { box.innerHTML = `<div class="empty">${t('frOffline')}</div>`; return; }
+        const old = box.querySelector('#fu');
+        const typed = old?.value || '', focused = old && document.activeElement === old;
+        const shares = S.shares.map((s) => {
+          const names = summary(social.cleanPayload(s.payload));
+          return `<div class="card fr-share"><div class="row center gap-s">${social.avatar({ id: s.from, name: s.name }, 'sm')}<div class="grow"><b>${esc(named('frSentYou', s.name))}</b><div class="muted small">${esc(names.slice(0, 4).join(', '))}${names.length > 4 ? ` +${names.length - 4}` : ''}</div></div></div>
+            <div class="row gap"><button class="btn ghost grow" data-drop="${s.id}">${t('frDrop')}</button><button class="btn primary grow" data-look="${s.id}">${t('frLook')}</button></div></div>`;
+        }).join('');
+        box.innerHTML = `
+          ${shares ? `<h3 class="sub">${t('frShares')}</h3>${shares}` : ''}
+          ${block(t('frIncoming'), S.incoming.map((p) => person(p, btn('ghost', 'no', p.id, 'frReject') + btn('primary', 'yes', p.id, 'frAccept'))))}
+          ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`)))}
+          ${S.friends.length ? '' : `<div class="empty">${t('frNone')}</div>`}
+          <h3 class="sub">${t('frAdd')}</h3>
+          <form class="card form" id="fadd"><input id="fu" maxlength="24" aria-label="${t('username')}" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${t('frNamePh')}" value="${esc(typed)}">
+            <button class="btn primary block" type="submit">${t('frSend')}</button>
+            <p class="small muted">${t('frMyName')} <b>${esc(S.me.name || store.profile().name || '–')}</b></p></form>
+          ${block(t('frOutgoing'), S.outgoing.map((p) => person(p, btn('ghost', 'cancel', p.id, 'frCancel'))))}
+          ${block(t('frBlocked'), S.blocked.map((p) => person(p, btn('ghost', 'unblock', p.id, 'frUnblock'))))}
+          <p class="small muted pf-note">${t('frPrivacy')}</p>`;
+        if (focused) box.querySelector('#fu').focus();
+        const on = (k, fn) => box.querySelectorAll(`[data-${k}]`).forEach((b) => (b.onclick = () => fn(b.dataset[k], b)));
+        on('yes', (id, b) => run(b, () => social.respond(id, true)));
+        on('no', (id, b) => choices(S.incoming.find((x) => x.id === id).name, [
+          ['frReject', '', () => run(b, () => social.respond(id, false))],
+          ['frRejectBlock', 'danger', () => run(b, () => social.block(id))],
+        ]));
+        on('cancel', (id, b) => run(b, () => social.remove(id)));
+        on('unblock', (id, b) => run(b, () => social.unblock(id)));
+        on('give', (id) => sendSheet({ to: [id] }));
+        on('look', (id) => receiveSheet(S.shares.find((s) => s.id === id)));
+        on('drop', async (id, b) => { if (await confirmSheet(t('frDropAsk'), t('frDrop'))) run(b, () => social.dismiss(id)); });
+        on('more', (id, b) => {
+          const p = S.friends.find((x) => x.id === id);
+          choices(p.name, [
+            ['frRemove', '', async () => { if (await confirmSheet(named('frRemoveAsk', p.name), t('frRemove'))) run(b, () => social.remove(id)); }],
+            ['frBlock', 'danger', async () => { if (await confirmSheet(named('frBlockAsk', p.name), t('frBlock'))) run(b, () => social.block(id)); }],
+          ]);
+        });
+        box.querySelector('#fadd').onsubmit = async (e) => {
+          e.preventDefault();
+          const inp = box.querySelector('#fu'), name = inp.value.trim();
+          if (!name) return inp.focus();
+          const r = await run(e.target.querySelector('[type=submit]'), () => social.request(name));
+          if (r === undefined) return;
+          toast(named(REQ_MSG[r] || 'frError', name), 3500);
+          if (r === 'sent' || r === 'accepted') box.querySelector('#fu').value = '';
+        };
+      };
+      draw();
+      const off = social.onChange(draw);
+      social.load();
+      return off;
+    },
+  };
+}
+
+function choices(title, opts) {
+  openSheet(
+    `<h3>${esc(title)}</h3>${opts.map(([label, cls], i) => `<button class="btn ${cls} ghost block fr-choice" data-ch="${i}">${t(label)}</button>`).join('')}<button class="btn ghost block" data-close>${t('cancel')}</button>`,
+    (el, close) => el.querySelectorAll('[data-ch]').forEach((b) => (b.onclick = () => { close(); opts[b.dataset.ch][2](); }))
+  );
+}
+
+// Gönder: arkadaştan gelindiyse rutin seç, rutinden gelindiyse arkadaş seç
+export function sendSheet({ to = [], item = null, workout = null }) {
+  const friends = social.state().friends;
+  const fixed = item || workout;
+  const items = M.items().filter((i) => i.active !== false && social.canShare(i));
+  const wos = M.workouts().filter((w) => w.active !== false);
+  const opt = (kind, r, sub) => `<label class="switch fr-opt"><input type="checkbox" data-${kind}="${r.id}"><span class="grow">${esc(r.title || r.name)}<small class="set-sub">${esc(sub)}</small></span></label>`;
+  openSheet(
+    `<h3>${fixed ? esc(fixed.title || fixed.name) : t('frGive')}</h3>
+     ${fixed
+      ? `<p class="small muted">${t('frWho')}</p><div class="fr-list">${friends.map((f) => `<label class="switch fr-opt"><input type="checkbox" data-f="${f.id}" ${friends.length === 1 ? 'checked' : ''}>${social.avatar(f, 'sm')}<span class="grow">${esc(f.name)}</span></label>`).join('')}</div>`
+      : `<p class="small muted">${esc(named('frTo', friends.find((f) => f.id === to[0])?.name || ''))}</p>
+         <div class="fr-list">${items.map((i) => opt('i', i, `${secMeta(i.section)?.label || ''} · ${daysText(i.days)}`)).join('')}${wos.map((w) => opt('w', w, `${t('sec_workout')} · ${workoutDaysText(w)}`)).join('')}${items.length + wos.length ? '' : `<div class="empty">${t('noRoutines')}</div>`}</div>`}
+     <label class="switch"><input type="checkbox" id="nts"><span>${t('frWithNotes')}</span></label>
+     <p class="small muted">${t('frWhatGoes')}</p>
+     <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn primary grow" id="ok">${t('frSendBtn')}</button></div>`,
+    (el, close) => {
+      const ok = el.querySelector('#ok');
+      ok.onclick = async () => {
+        const picked = (k) => [...el.querySelectorAll(`[data-${k}]:checked`)].map((x) => x.dataset[k]);
+        const ids = fixed ? picked('f') : to;
+        const is = fixed ? [item].filter(Boolean) : items.filter((i) => picked('i').includes(i.id));
+        const ws = fixed ? [workout].filter(Boolean) : wos.filter((w) => picked('w').includes(w.id));
+        if (!ids.length) return toast(t('frPickFriend'));
+        if (!is.length && !ws.length) return toast(t('frPickRoutine'));
+        ok.disabled = true;
+        try {
+          const n = await social.send(ids, social.buildPayload(is, ws, el.querySelector('#nts').checked));
+          if (n) close();
+          toast(t(!n ? 'frSendFail' : n < ids.length ? 'frSentSome' : 'frShared'), 3000);
+        } catch {
+          toast(t('frError'));
+        }
+        ok.disabled = false;
+      };
+    }
+  );
+}
+
+// Gelen paket: içinde ne varsa göster, sonra ekle
+function receiveSheet(s) {
+  const p = social.cleanPayload(s.payload);
+  const when = (days, time) => [days, time].filter(Boolean).map(esc).join(' · ');
+  const li = (name, rest) => `<li>${esc(name)}${rest.filter(Boolean).map((x) => `<span class="muted"> · ${esc(x)}</span>`).join('')}</li>`;
+  const card = (title, sub, rows, notes) => `<div class="fr-prev"><b>${esc(title)}</b><div class="muted small">${sub}</div>${rows.length ? `<ol class="steps">${rows.join('')}</ol>` : ''}${notes ? `<div class="dl-note pre">${esc(notes)}</div>` : ''}</div>`;
+  const any = p.items.length + p.workouts.length;
+  openSheet(
+    `<h3>${esc(named('frSentYou', s.name))}</h3>
+     ${p.items.map((i) => card(i.title, when(daysText(i.days), i.times.join(', ')), i.data.rows.map((r) => li(r.name || '', [r.duration, r.note])), i.notes)).join('')}
+     ${p.workouts.map((w) => card(w.name, when(workoutDaysText(w), w.time), w.exercises.map((e) => li(e.name, [`${e.sets} ${t('set').toLowerCase()}`, e.type === 'time' ? fmtDur(e.duration || 0) : e.reps, e.weight ? `${e.weight} kg` : ''])), w.notes)).join('')}
+     <p class="small muted">${t(any ? 'frAddNote' : 'importInvalid')}</p>
+     <div class="row gap"><button class="btn ghost grow" data-close>${t('close')}</button>${any ? `<button class="btn primary grow" id="ok">${t('frAddPlan')}</button>` : ''}</div>`,
+    (el, close) => {
+      const ok = el.querySelector('#ok');
+      if (!ok) return;
+      ok.onclick = async () => {
+        // Önce sunucudan düş: iki cihazda ya da iki dokunuşta aynı paket iki kez eklenmesin
+        const r = await run(ok, () => social.dismiss(s.id));
+        if (r === undefined) return;
+        close();
+        if (!r) return;
+        social.addToPlan(s.payload);
+        toast(t('frAdded'));
+        go(p.items.length ? '#/sections' : '#/workout/workouts');
+      };
+    }
+  );
+}

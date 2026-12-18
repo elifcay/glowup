@@ -76,6 +76,18 @@ export function remove(kind, id) {
   scheduleSync();
 }
 
+export function removeMany(kind, ids) {
+  const now = new Date().toISOString();
+  for (const id of ids) {
+    if (!bucket(kind)[id]) continue;
+    bucket(kind)[id] = { id, deleted: true, updatedAt: now };
+    db.dirty[`${kind}|${id}`] = true;
+  }
+  persist();
+  emit(kind);
+  scheduleSync();
+}
+
 export function putMany(kind, recs) {
   recs.forEach((r) => put(kind, r, { silent: true }));
   emit(kind);

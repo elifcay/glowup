@@ -9,6 +9,8 @@ import { go } from '../app.js';
 import { startWorkout } from './active.js';
 import { occSheet, extraSheet } from './move.js';
 import { playVideo } from './video.js';
+import * as social from '../social.js';
+import { sendSheet } from './friends.js';
 const KIND_LABEL = { strength: 'kindStrength', mobility: 'kindMobility', cardio: 'kindCardio' };
 
 const TABS = ['program', 'workouts', 'calendar', 'library'];
@@ -230,6 +232,7 @@ function workoutsTab() {
       const bind = () => {
         const w = () => store.get('workout', selWorkout);
         root.querySelector('[data-startw]')?.addEventListener('click', () => startWorkout(w()));
+        root.querySelector('[data-sendw]')?.addEventListener('click', () => sendSheet({ workout: w() }));
         root.querySelector('[data-editw]')?.addEventListener('click', () => workoutSheet(w(), refresh));
         root.querySelector('[data-addx]')?.addEventListener('click', () => exerciseEditSheet(w(), -1, refresh));
         root.querySelectorAll('[data-edx]').forEach((b) => (b.onclick = () => exerciseEditSheet(w(), Number(b.dataset.edx), refresh)));
@@ -408,7 +411,7 @@ function workoutDetail(w) {
   }).join('');
   return `<section class="wd" style="--c:${tone}">
     <div class="wd-head"><h2>${esc(w.name)}</h2><small>${esc(sub)}</small></div>
-    <div class="row gap wd-actions"><button class="btn primary grow" data-startw>${icon('play', 15)} ${t('startWorkout')}</button><a class="btn ghost icon-only" href="#/workout/edit/${w.id}" aria-label="${t('editTable')}">${icon('list', 17)}</a><button class="btn ghost icon-only" data-editw aria-label="${t('edit')}">${icon('settings', 17)}</button></div>
+    <div class="row gap wd-actions"><button class="btn primary grow" data-startw>${icon('play', 15)} ${t('startWorkout')}</button><a class="btn ghost icon-only" href="#/workout/edit/${w.id}" aria-label="${t('editTable')}">${icon('list', 17)}</a>${social.state().friends.length ? `<button class="btn ghost icon-only" data-sendw aria-label="${t('frGiveOne')}">${icon('send', 17)}</button>` : ''}<button class="btn ghost icon-only" data-editw aria-label="${t('edit')}">${icon('settings', 17)}</button></div>
     ${phase(w.warmup, 'warmup')}
     <div class="wd-list">${ex}</div>
     <button class="btn ghost block wd-add" data-addx>${icon('plus', 15)} ${t('addExercise')}</button>
