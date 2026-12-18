@@ -159,7 +159,11 @@ async function runReminders() {
         }
       } else if (r.kind === 'workout') {
         if (x.active === false || x.remind === false) continue;
-        const dueToday = (isDue(x.days, x.time, x.createdAt, x.remindBefore) && !movedAway('workout', x.id, '')) || (movedIn('workout', x.id).length > 0 && inWindow(x.time, x.remindBefore));
+        // js/model.js workoutDays ile aynı kural: programın çift haftalarında daysEven geçerli
+        const start = profile.program?.start;
+        const week = x.daysEven?.length && start ? Math.floor(Math.round((Date.parse(now.day) - Date.parse(start)) / 864e5) / 7) + 1 : 0;
+        const days = week > 0 && week % 2 === 0 ? x.daysEven : x.days;
+        const dueToday = (isDue(days, x.time, x.createdAt, x.remindBefore) && !movedAway('workout', x.id, '')) || (movedIn('workout', x.id).length > 0 && inWindow(x.time, x.remindBefore));
         if (!dueToday) continue;
         if (sessions.some((s) => s.workoutId === x.id && s.day === now.day)) continue;
         const names = (x.exercises || []).map((e: any) => e.name).slice(0, 4).join(', ');

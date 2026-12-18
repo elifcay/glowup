@@ -4,13 +4,13 @@ import { secMeta, secColor, secIcon, secLabel, customSections, quickSteps } from
 import { t, dayLong, dayShort, DAY_ORDER, monthName, getLang, setLang } from '../i18n.js';
 import { relocalizeSample } from '../sample.js';
 import { esc, dayKey, addDays, weekday, num, parseDay, toast } from '../util.js';
-import { openSheet, fmtDur } from '../ui.js';
+import { openSheet, fmtDur, workoutDaysText } from '../ui.js';
 import { icon } from '../icons.js';
 import { go } from '../app.js';
 import { startWorkout } from './active.js';
 import { occSheet } from './move.js';
 import { playVideo } from './video.js';
-import { daysText, itemDetails } from './routines.js';
+import { itemDetails } from './routines.js';
 
 let monthOpen = false;
 let filter = 'all';
@@ -363,7 +363,7 @@ function workoutDetails(w) {
   const list = (w.exercises || []).filter((e) => e?.name);
   return (list.length ? `<ol class="steps">${list.map((e) => `<li>${esc(e.name)}<span class="muted"> · ${esc(line(e))}</span></li>`).join('')}</ol>` : '')
     + (w.notes ? `<div class="dl-note pre">${esc(w.notes)}</div>` : '')
-    + (w.days?.length ? `<div class="dl-when">${icon('calendar', 12)} ${daysText(w.days)}</div>` : '');
+    + (w.days?.length ? `<div class="dl-when">${icon('calendar', 12)} ${workoutDaysText(w)}</div>` : '');
 }
 
 function amountSheet(item, day, slot = '') {

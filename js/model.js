@@ -112,9 +112,14 @@ export function programs() { return store.all('program').sort((a, b) => (b.archi
 export function workouts() {
   return store.all('workout').sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || (a.name || '').localeCompare(b.name || ''));
 }
+// Programın çift haftalarında (2, 4, 6…) daysEven varsa o günler geçerli; aynı kural supabase/functions/reminders içinde de var
+export function workoutDays(w, day = dayKey()) {
+  const n = w?.daysEven?.length ? programWeek(day) : null;
+  return (n && n % 2 === 0 ? w.daysEven : w?.days) || [];
+}
 export function workoutsForDay(day) {
   const mv = moves('workout');
-  const base = workouts().filter((w) => w.active !== false && w.days?.length && w.days.includes(weekday(day)) && created(w) <= day && !mv.some((m) => m.ref === w.id && m.from === day));
+  const base = workouts().filter((w) => w.active !== false && workoutDays(w, day).includes(weekday(day)) && created(w) <= day && !mv.some((m) => m.ref === w.id && m.from === day));
   const moved = mv.filter((m) => m.to === day).map((m) => { const w = store.get('workout', m.ref); return w && w.active !== false ? { ...w, _move: m } : null; }).filter(Boolean);
   return [...base, ...moved];
 }

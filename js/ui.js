@@ -60,6 +60,23 @@ export function readDayChips(root, name = 'days') {
   return [...root.querySelectorAll(`[data-days="${name}"] .chip.on`)].map((b) => Number(b.dataset.day));
 }
 
+// Antrenman: programın çift haftalarında farklı günler (isteğe bağlı)
+export function evenDaysField(w) {
+  const on = !!w.daysEven?.length;
+  return `<label class="switch"><input type="checkbox" data-even ${on ? 'checked' : ''}><span>${t('evenWeeks')}</span></label>
+    <div class="field" data-evenbox ${on ? '' : 'hidden'}><span>${t('evenWeeksDays')}</span>${dayChips(w.daysEven || [], 'daysEven')}<small class="muted">${t('evenWeeksHint')}</small></div>`;
+}
+export function bindEvenDays(root) {
+  const c = root.querySelector('[data-even]');
+  c.onchange = () => { root.querySelector('[data-evenbox]').hidden = !c.checked; };
+}
+export function readEvenDays(root) {
+  const d = root.querySelector('[data-even]').checked ? readDayChips(root, 'daysEven') : [];
+  return d.length ? d : null;
+}
+const shortDays = (days) => days?.length === 7 ? t('everyDay') : DAY_ORDER.filter((d) => days?.includes(d)).map(dayShort).join(' ');
+export const workoutDaysText = (w) => [shortDays(w.days), w.daysEven?.length ? `${t('evenWeeksShort')}: ${shortDays(w.daysEven)}` : ''].filter(Boolean).join(' · ');
+
 export function header(title, { back, right = '' } = {}) {
   return `<header class="top">
     ${back ? `<a class="icon-btn" href="${back}" aria-label="${t('back')}">${icon('left', 22)}</a>` : '<span class="icon-spacer"></span>'}

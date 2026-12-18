@@ -61,6 +61,7 @@ Hepsi isteğe bağlıdır; en az biri dolu olmalıdır.
 | --- | --- |
 | `name` | Antrenman adı (Push, Bacak günü…) |
 | `days` | Hangi günler yapılacağı |
+| `daysEven` | İsteğe bağlı: programın çift haftalarında (2, 4, 6…) `days` yerine geçecek günler. Haftadan haftaya yer değiştiren A/B antrenmanları için; `program` gerekir |
 | `time` | Hatırlatma saati, örn. `"18:00"` |
 | `notes` | İsteğe bağlı |
 | `kind` | `"strength"` (kuvvet, varsayılan) ya da `"mobility"` (mobilite: süreli setler kendiliğinden başlar, ardışık kuvvet günü uyarısına sayılmaz) |

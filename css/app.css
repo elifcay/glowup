@@ -229,6 +229,7 @@ textarea { resize: vertical; }
 .timer { font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
 .rest-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); z-index: 30; background: var(--ink); color: var(--on-ink); display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .rest-bar[hidden] { display: none; }
+[data-evenbox][hidden] { display: none; }
 .rest-bar .btn.ghost { border-color: color-mix(in srgb, var(--on-ink) 25%, transparent); color: var(--on-ink); }
 .rest-bar .btn.primary { background: var(--on-ink); color: var(--ink); }
 .rest-fill { position: absolute; left: 0; top: 0; height: 3px; background: var(--grad); }

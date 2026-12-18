@@ -27,7 +27,7 @@ function makeEntry(e) {
     return {
       weight: prev?.weight ?? e.weight ?? null,
       reps: wt && e.type !== 'time' ? firstNum(wt) : prev?.reps ?? firstNum(e.reps),
-      duration: prev?.duration ?? e.duration ?? null,
+      duration: (wt && e.type === 'time' ? e.duration : prev?.duration ?? e.duration) ?? null,
       done: false,
     };
   });

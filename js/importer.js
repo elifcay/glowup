@@ -91,6 +91,7 @@ export function parse(text) {
   const workouts = (obj.workouts || []).map((w) => (w && w.name ? {
     name: String(w.name),
     days: normDays(w.days) || [],
+    daysEven: w.daysEven?.length ? normDays(w.daysEven) : null,
     time: normTimes(w.time)[0] || '',
     remind: w.remind !== false,
     remindBefore: Number(w.remindBefore) || 0,
@@ -173,8 +174,8 @@ export function exportBackup() {
 // Paylaşılabilir şablon: rutinler + antrenman programı (kayıtlar hariç)
 export function exportTemplate() {
   const items = M.items().map(({ section, title, notes, days, times, remind, remindBefore, data }) => ({ section, title, notes, days, times, remind, remindBefore, data }));
-  const workouts = M.workouts().map(({ name, days, time, remind, remindBefore, notes, kind, warmup, cooldown, exercises }) => ({
-    name, days, time, remind, remindBefore, notes, kind: kind || 'strength',
+  const workouts = M.workouts().map(({ name, days, daysEven, time, remind, remindBefore, notes, kind, warmup, cooldown, exercises }) => ({
+    name, days, ...(daysEven?.length ? { daysEven } : {}), time, remind, remindBefore, notes, kind: kind || 'strength',
     ...(warmup ? { warmup } : {}), ...(cooldown ? { cooldown } : {}),
     exercises: (exercises || []).map(({ exerciseId, ...e }) => ({ ...e, muscle: store.get('exercise', exerciseId)?.muscle || '' })),
   }));

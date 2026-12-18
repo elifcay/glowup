@@ -4,7 +4,7 @@ import * as M from '../model.js';
 import { WORKOUT_META } from '../sections.js';
 import { t, dayShort, dayLong, DAY_ORDER, monthName } from '../i18n.js';
 import { esc, toast, num, dayKey, parseDay, fmtDuration, weekday, addDays } from '../util.js';
-import { header, dayChips, bindDayChips, readDayChips, confirmSheet, openSheet, fmtDay, lineChart, remindBeforeField, fmtDur } from '../ui.js';
+import { header, dayChips, bindDayChips, readDayChips, evenDaysField, bindEvenDays, readEvenDays, workoutDaysText, confirmSheet, openSheet, fmtDay, lineChart, remindBeforeField, fmtDur } from '../ui.js';
 import { go } from '../app.js';
 import { startWorkout } from './active.js';
 import { occSheet, extraSheet } from './move.js';
@@ -34,8 +34,9 @@ export function workoutView(tab) {
 function programTab() {
   const ws = M.workouts();
   const active = store.getActive();
-  const week = DAY_ORDER.map((d) => {
-    const list = ws.filter((w) => w.active !== false && w.days?.includes(d));
+  const monday = addDays(dayKey(), -((weekday(dayKey()) + 6) % 7));
+  const week = DAY_ORDER.map((d, i) => {
+    const list = ws.filter((w) => w.active !== false && M.workoutDays(w, addDays(monday, i)).includes(d));
     const isToday = weekday(dayKey()) === d;
     return `<div class="week-row ${isToday ? 'today' : ''}"><span class="wd">${dayShort(d)}</span>
       <span class="grow">${list.length ? list.map((w) => `<a href="#/workout/workouts" data-sel="${w.id}" class="pill" style="--c:${wkTone(w)}">${esc(w.name)}</a>`).join(' ') : `<span class="muted small">${t('restDay')}</span>`}</span></div>`;
@@ -251,6 +252,7 @@ function workoutSheet(w, onDone) {
     `<h3>${isNew ? t('newWorkout') : esc(w.name)}</h3>
      <label class="field"><span>${t('workoutName')}</span><input id="wn" value="${esc(w.name)}" placeholder="Push / Pull / Full body…"></label>
      <div class="field"><span>${t('trainingDays')}</span>${dayChips(w.days || [])}</div>
+     ${evenDaysField(w)}
      <div class="grid2">
        <label class="field"><span>${t('times')}</span><input type="time" id="wt" value="${esc(w.time || '')}"></label>
        <label class="field"><span>${t('workoutKind')}</span><select id="wk">${['strength','mobility','cardio'].map((k) => `<option value="${k}" ${(w.kind || 'strength') === k ? 'selected' : ''}>${t(KIND_LABEL[k])}</option>`).join('')}</select></label>
@@ -262,6 +264,7 @@ function workoutSheet(w, onDone) {
      ${isNew ? '' : `<button class="btn danger ghost block" id="del">${icon('trash', 15)} ${t('delete')}</button>`}`,
     (el, close) => {
       bindDayChips(el);
+      bindEvenDays(el);
       const phase = (k) => {
         const g = (pk) => el.querySelector(`[data-ph="${k}"][data-pk="${pk}"]`).value.trim();
         return g('name') || num(g('sec')) ? { name: g('name') || t(k), sec: num(g('sec')) || 300, video: g('video') } : null;
@@ -271,6 +274,7 @@ function workoutSheet(w, onDone) {
           ...w,
           name: el.querySelector('#wn').value.trim() || t('newWorkout'),
           days: readDayChips(el),
+          daysEven: readEvenDays(el),
           time: el.querySelector('#wt').value,
           kind: el.querySelector('#wk').value,
           remind: el.querySelector('#wr').checked,
@@ -374,7 +378,7 @@ function workoutDetail(w) {
   const week = M.programWeek();
   const p = M.program();
   const prs = Object.fromEntries(M.personalRecords().map((r) => [r.ex.id, r]));
-  const days = (w.days || []).length ? DAY_ORDER.filter((d) => w.days.includes(d)).map(dayShort).join(' · ') : '';
+  const days = workoutDaysText(w);
   const sub = [days, w.time, t(KIND_LABEL[w.kind] || 'kindStrength'), week && p && week <= p.weeks ? `${week}. ${t('weekWord')}` : ''].filter(Boolean).join(' · ');
   const vid = (url, label) => `<button class="wd-vid" data-video="${esc(url || '')}" data-vname="${esc(label)}" aria-label="${t('watchVideo')}">${icon('play', 13)}</button>`;
   const phase = (ph, k) => (ph?.name ? `<div class="wd-phase"><div class="grow"><span class="up">${t(k)}</span><b>${esc(ph.name)}</b><small>${Math.round((ph.sec || 0) / 60)} ${t('minShort')}</small></div>${vid(ph.video, ph.name)}</div>` : '');
@@ -510,6 +514,7 @@ export function workoutEditView(id) {
       <div class="card eb-head">
         <input class="eb-title" name="name" required value="${esc(w.name)}" placeholder="${t('workoutNamePh')}">
         ${dayChips(w.days || [])}
+        ${evenDaysField(w)}
         <div class="eb-grid2">
           <label><span>${t('times')}</span><input type="time" name="time" value="${esc(w.time || '')}"></label>
           <label><span>${t('workoutKind')}</span><select name="kind">${['strength', 'mobility', 'cardio'].map((k) => `<option value="${k}" ${(w.kind || 'strength') === k ? 'selected' : ''}>${t(KIND_LABEL[k])}</option>`).join('')}</select></label>
@@ -535,6 +540,7 @@ export function workoutEditView(id) {
     html,
     mount(root) {
       bindDayChips(root);
+      bindEvenDays(root);
       const box = root.querySelector('#rows');
       const renumber = () => box.querySelectorAll('[data-row]').forEach((c, i) => (c.querySelector('.eb-n').textContent = i + 1));
       const bind = (c) => {
@@ -604,6 +610,7 @@ export function workoutEditView(id) {
           ...w,
           name: String(fd.get('name')).trim() || t('newWorkout'),
           days: readDayChips(root),
+          daysEven: readEvenDays(root),
           time: fd.get('time') || '',
           kind: fd.get('kind') || 'strength',
           remind: !!fd.get('remind'),
