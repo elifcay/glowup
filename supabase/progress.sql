@@ -25,6 +25,12 @@ create table if not exists public.friend_claps (
   primary key (sender, recipient)
 );
 create index if not exists friend_claps_recipient on public.friend_claps (recipient);
+-- Tepki türü: her tür ayrı satır (alkış, alev, go girl, hadi yaparsın, parlıyorsun, taç)
+alter table public.friend_claps add column if not exists kind text not null default 'clap';
+alter table public.friend_claps drop constraint if exists friend_claps_pkey;
+alter table public.friend_claps add constraint friend_claps_pkey primary key (sender, recipient, kind);
+alter table public.friend_claps drop constraint if exists friend_claps_kind;
+alter table public.friend_claps add constraint friend_claps_kind check (kind in ('clap', 'fire', 'go', 'cheer', 'glow', 'crown'));
 
 alter table public.friend_progress enable row level security;
 alter table public.friend_claps    enable row level security;
@@ -52,14 +58,16 @@ begin
   return found;
 end $$;
 
--- Alkışla: sadece ilerlemesini paylaşan arkadaşı, aynı kişiyi 12 saatte bir
-create or replace function public.clap_send(p_user uuid) returns boolean
+-- Tepki gönder: sadece ilerlemesini paylaşan arkadaşa, aynı tepkiyi aynı kişiye 12 saatte bir
+drop function if exists public.clap_send(uuid);
+create or replace function public.clap_send(p_user uuid, p_kind text default 'clap') returns boolean
 language plpgsql security definer set search_path = public as $$
 declare me uuid := auth.uid();
 begin
   if me is null or not coalesce(are_friends(me, p_user), false) or not exists (select 1 from friend_progress where user_id = p_user) then return false; end if;
-  insert into friend_claps as c (sender, recipient) values (me, p_user)
-    on conflict (sender, recipient) do update set created_at = now(), seen = false where c.created_at < now() - interval '12 hours';
+  if p_kind is null or p_kind not in ('clap', 'fire', 'go', 'cheer', 'glow', 'crown') then return false; end if;
+  insert into friend_claps as c (sender, recipient, kind) values (me, p_user, p_kind)
+    on conflict (sender, recipient, kind) do update set created_at = now(), seen = false where c.created_at < now() - interval '12 hours';
   return found;
 end $$;
 
@@ -85,9 +93,10 @@ language sql security definer set search_path = public stable as $$
     'on', exists (select 1 from friend_progress where user_id = auth.uid()),
     'friends', coalesce((select jsonb_agg(jsonb_build_object('id', p.user_id, 'day', p.day, 'done', p.done, 'total', p.total, 'streak', p.streak, 'week', p.week) order by p.user_id)
       from friend_progress p where are_friends(auth.uid(), p.user_id)), '[]'),
-    'claps', coalesce((select jsonb_agg(jsonb_build_object('id', c.sender, 'name', u.username) order by c.created_at desc)
+    'claps', coalesce((select jsonb_agg(jsonb_build_object('id', c.sender, 'name', u.username, 'kind', c.kind) order by c.created_at desc)
       from friend_claps c join usernames u on u.user_id = c.sender where c.recipient = auth.uid() and not c.seen and are_friends(auth.uid(), c.sender)), '[]'),
-    'clapped', coalesce((select jsonb_agg(c.recipient order by c.recipient) from friend_claps c where c.sender = auth.uid() and c.created_at >= now() - interval '12 hours'), '[]')
+    'clapped', coalesce((select jsonb_agg(distinct c.recipient) from friend_claps c where c.sender = auth.uid() and c.created_at >= now() - interval '12 hours'), '[]'),
+    'sent', coalesce((select jsonb_agg(c.recipient || ':' || c.kind order by c.recipient, c.kind) from friend_claps c where c.sender = auth.uid() and c.created_at >= now() - interval '12 hours'), '[]')
   );
 $$;
 
@@ -96,7 +105,7 @@ revoke all on function public.clean_claps() from public, anon, authenticated;
 do $$
 declare f text;
 begin
-  foreach f in array array['progress_share(boolean)', 'progress_push(date, integer, integer, integer, text)', 'clap_send(uuid)', 'claps_seen()', 'progress_overview()'] loop
+  foreach f in array array['progress_share(boolean)', 'progress_push(date, integer, integer, integer, text)', 'clap_send(uuid, text)', 'claps_seen()', 'progress_overview()'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

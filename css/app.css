@@ -1130,3 +1130,22 @@ button.avatar { cursor: pointer; }
 .pg-claps b { min-width: 0; overflow-wrap: anywhere; }
 .pg-hands { font-size: 24px; }
 .fr-noname { display: block; color: var(--text); border-color: var(--lime); }
+
+/* Tepkiler */
+.rx-tray { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 4px 0 8px; animation: rx-in .2s ease-out; }
+.rx { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 68px; padding: 9px 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--card2); color: var(--text); font: 700 11.5px 'Inter', system-ui, sans-serif; text-align: center; cursor: pointer; transition: transform .12s; }
+.rx span { font-size: 25px; line-height: 1.1; }
+.rx:active { transform: scale(.93); }
+.rx:disabled { opacity: .35; cursor: default; }
+.rx-clap { background: rgba(207, 229, 110, .13); }
+.rx-fire { background: rgba(226, 69, 15, .2); }
+.rx-go { background: rgba(196, 67, 173, .2); }
+.rx-cheer { background: rgba(47, 214, 181, .13); }
+.rx-glow { background: rgba(154, 42, 182, .24); }
+.rx-crown { background: rgba(255, 196, 61, .16); }
+.rx-got { display: flex; align-items: center; gap: 10px; padding: 3px 0; overflow-wrap: anywhere; }
+.rx-burst { position: fixed; inset: 0; z-index: 200; pointer-events: none; overflow: hidden; }
+.rx-burst span { position: absolute; opacity: 0; animation: rx-fly 1.5s ease-out; }
+@keyframes rx-fly { 0% { opacity: 0; transform: translate(-50%, 0) scale(.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--y)) rotate(var(--r)) scale(1.1); } }
+@keyframes rx-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .rx-tray { animation: none; } }

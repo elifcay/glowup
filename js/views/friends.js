@@ -29,7 +29,26 @@ const named = (key, n) => t(key).replace('{n}', n);
 const summary = (p) => [...p.items.map((i) => i.title), ...p.workouts.map((w) => w.name)];
 
 // Arkadaşın bugünkü halkası, serisi ve alkış düğmesi; dokununca haftanın 7 noktası açılır
-function progressRow(p, g, open) {
+const RX = social.REACTIONS;
+const kindOf = (k) => (Object.hasOwn(RX, k) ? k : 'clap');
+// Ekranda yukarı süzülen emojiler
+function burst(emojis, from) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = from.getBoundingClientRect();
+  const wrap = document.createElement('div');
+  wrap.className = 'rx-burst';
+  wrap.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('span');
+    s.textContent = emojis[i % emojis.length];
+    s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top}px;--x:${Math.round(Math.random() * 180 - 90)}px;--y:${-Math.round(120 + Math.random() * 220)}px;--r:${Math.round(Math.random() * 80 - 40)}deg;font-size:${18 + Math.round(Math.random() * 18)}px;animation-delay:${i * 35}ms`;
+    wrap.append(s);
+  }
+  document.body.append(wrap);
+  setTimeout(() => wrap.remove(), 2200);
+}
+
+function progressRow(p, g, open, tray) {
   const x = g.friends.find((f) => f.id === p.id);
   if (!x) return '';
   const today = dayKey(), fresh = x.day === today;
@@ -37,7 +56,8 @@ function progressRow(p, g, open) {
   const C = 2 * Math.PI * 11;
   const text = !fresh ? t('pgNotYet') : x.total ? t('pgToday').replace('{d}', x.done).replace('{n}', x.total) : t('pgNoPlan');
   const streak = x.day >= addDays(today, -1) ? x.streak : 0;
-  const clapped = g.clapped.includes(p.id);
+  const sent = (k) => (g.sent ? g.sent.includes(`${p.id}:${k}`) : k !== 'clap' || g.clapped.includes(p.id));
+  const clapped = Object.keys(RX).every(sent);
   const monday = M.mondayOf(today), sameWeek = x.day && M.mondayOf(x.day) === monday;
   const dots = [0, 1, 2, 3, 4, 5, 6].map((i) => {
     const d = addDays(monday, i), v = sameWeek ? String(x.week)[i] : '-';
@@ -47,7 +67,8 @@ function progressRow(p, g, open) {
   return `<div class="pg-row"><button class="pg-main" data-week="${p.id}" aria-expanded="${open}">
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4"/>${ratio ? `<circle cx="14" cy="14" r="11" fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - ratio)}" transform="rotate(-90 14 14)"/>` : ''}</svg>
       <span>${text}</span>${streak ? `<span class="pg-streak">🔥 ${t('pgStreak').replace('{n}', streak)}</span>` : ''}</button>
-    <button class="pg-clap" data-clap="${p.id}" ${clapped ? 'disabled' : ''} aria-label="${esc(named(clapped ? 'pgClapped' : 'pgClap', p.name))}">👏</button></div>
+    <button class="pg-clap" data-clap="${p.id}" ${clapped ? 'disabled' : ''} ${g.sent ? `aria-expanded="${tray}"` : ''} aria-label="${esc(named(clapped ? 'pgClapped' : 'pgClap', p.name))}">👏</button></div>
+    ${tray && g.sent ? `<div class="rx-tray">${Object.entries(RX).map(([k, e]) => `<button class="rx rx-${k}" data-rx="${p.id}:${k}" ${sent(k) ? 'disabled' : ''}><span>${e}</span>${t('rx_' + k)}</button>`).join('')}</div>` : ''}
     ${open ? `<div class="pg-week">${dots}</div>` : ''}`;
 }
 
@@ -57,6 +78,7 @@ export function friendsView() {
     mount(root) {
       const box = root.querySelector('#fr');
       const opened = new Set();
+      let tray = null; // tepki tepsisi açık olan arkadaş
       const person = (p, right, more = '') => `<div class="set-row fr-row">${social.avatar(p, 'sm')}<span class="grow fr-name">${esc(p.name)}</span><span class="fr-act">${right}</span>${more}</div>`;
       const block = (title, rows) => (rows.length ? `<h3 class="sub">${title}</h3><div class="set-list">${rows.join('')}</div>` : '');
       const btn = (cls, attr, id, label) => `<button class="btn small ${cls}" data-${attr}="${id}">${t(label)}</button>`;
@@ -71,10 +93,10 @@ export function friendsView() {
             <div class="row gap"><button class="btn ghost grow" data-drop="${s.id}">${t('frDrop')}</button><button class="btn primary grow" data-look="${s.id}">${t('frLook')}</button></div></div>`;
         }).join('');
         box.innerHTML = `
-          ${G.claps.length ? `<div class="card pg-claps"><span class="pg-hands">👏</span><b class="grow">${G.claps.map((c) => esc(named('pgGot', c.name))).join('<br>')}</b><button class="btn small ghost" data-seen="1">${t('pgOk')}</button></div>` : ''}
+          ${G.claps.length ? `<div class="card pg-claps"><div class="grow">${G.claps.map((c) => `<div class="rx-got"><span class="pg-hands">${RX[kindOf(c.kind)]}</span><span><b>${esc(c.name)}</b> ${t('rxg_' + kindOf(c.kind))}</span></div>`).join('')}</div><button class="btn small ghost" data-seen="1">${t('pgOk')}</button></div>` : ''}
           ${shares ? `<h3 class="sub">${t('frShares')}</h3>${shares}` : ''}
           ${block(t('frIncoming'), S.incoming.map((p) => person(p, btn('ghost', 'no', p.id, 'frReject') + btn('primary', 'yes', p.id, 'frAccept'))))}
-          ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`, progressRow(p, G, opened.has(p.id)))))}
+          ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`, progressRow(p, G, opened.has(p.id), tray === p.id))))}
           ${S.friends.length ? '' : `<div class="empty">${t('frNone')}</div>`}
           ${S.me.name ? '' : `<a class="card fr-noname" href="#/profile"><b>${t('frNoName')}</b></a>`}
           <h3 class="sub">${t('frAdd')}</h3>
@@ -93,12 +115,22 @@ export function friendsView() {
         ]));
         on('cancel', (id, b) => run(b, () => social.remove(id)));
         on('unblock', (id, b) => run(b, () => social.unblock(id)));
-        on('seen', (_, b) => run(b, () => social.clapsSeen()));
+        on('seen', (_, b) => { burst(G.claps.map((c) => RX[kindOf(c.kind)]), b); run(b, () => social.clapsSeen()); });
         on('week', (id) => { if (!opened.delete(id)) opened.add(id); draw(); box.querySelector(`[data-week="${id}"]`)?.focus(); });
-        on('clap', async (id, b) => {
-          const r = await run(b, () => social.clap(id));
-          if (r !== undefined) toast(named(r ? 'pgClapped' : 'pgClapWait', S.friends.find((x) => x.id === id).name));
+        const sendRx = async (id, kind, b) => {
+          const at = b.getBoundingClientRect();
+          const r = await run(b, () => social.react(id, kind));
+          if (r === undefined) return;
+          if (r) burst([RX[kind]], { getBoundingClientRect: () => at });
+          toast(named(r ? 'pgClapped' : 'pgClapWait', S.friends.find((x) => x.id === id).name));
+        };
+        on('clap', (id, b) => {
+          if (!G.sent) return sendRx(id, 'clap', b);
+          tray = tray === id ? null : id;
+          draw();
+          box.querySelector(`[data-clap="${id}"]`)?.focus();
         });
+        on('rx', (v, b) => { const [id, kind] = v.split(':'); sendRx(id, kind, b); });
         on('give', (id) => sendSheet({ to: [id] }));
         on('look', (id) => receiveSheet(S.shares.find((s) => s.id === id)));
         on('drop', async (id, b) => { if (await confirmSheet(t('frDropAsk'), t('frDrop'))) run(b, () => social.dismiss(id)); });

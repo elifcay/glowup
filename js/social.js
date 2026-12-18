@@ -8,7 +8,7 @@ import { SECTION_KEYS, CUSTOM_COLORS, CUSTOM_ICONS, customSections } from './sec
 import { esc, dayKey, addDays } from './util.js';
 
 // progress.sql çalıştırılmamışsa ready false kalır; ilerleme ve alkış hiç görünmez
-const NO_PROGRESS = { ready: false, on: false, friends: [], claps: [], clapped: [] };
+const NO_PROGRESS = { ready: false, on: false, friends: [], claps: [], clapped: [], sent: null };
 let S = { ready: false, me: {}, friends: [], incoming: [], outgoing: [], blocked: [], shares: [], progress: NO_PROGRESS };
 const photos = new Map(); // id -> { at, img }
 const listeners = new Set();
@@ -115,7 +115,9 @@ export async function shareProgress(on) {
   S = { ...S, progress: { ...S.progress, on } };
   if (on) { const sum = daySummary(); if (await rpc('progress_push', sum)) lastPush = JSON.stringify(sum); }
 }
-export const clap = (id) => rpc('clap_send', { p_user: id });
+// Tepkiler. progress.sql'in eski hali kuruluysa (sent yok) sadece alkış gönderilebilir.
+export const REACTIONS = { clap: '👏', fire: '🔥', go: '💃', cheer: '💪', glow: '✨', crown: '👑' };
+export const react = (id, kind) => rpc('clap_send', S.progress.sent ? { p_user: id, p_kind: kind } : { p_user: id });
 export const clapsSeen = () => rpc('claps_seen');
 
 // Ayarlanan kareyi (views/crop.js) küçültüp yükler; null = fotoğrafı kaldır. Yeniden çizildiği için konum gibi gizli bilgiler (EXIF) gitmez.
