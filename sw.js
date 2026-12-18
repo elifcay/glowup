@@ -1,11 +1,11 @@
 // GlowUp service worker: uygulama dosyalarını önbelleğe alır, push bildirimlerini gösterir
-const CACHE = 'glowup-v33';
+const CACHE = 'glowup-v34';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/config.js', './js/store.js', './js/model.js', './js/util.js', './js/i18n.js', './js/ui.js', './js/icons.js',
   './js/sections.js', './js/importer.js', './js/social.js', './js/logo.js', './js/sample.js', './js/push.js', './js/auth.js',
   './js/views/today.js', './js/views/routines.js', './js/views/workout.js', './js/views/active.js',
-  './js/views/progress.js', './js/views/profile.js', './js/views/welcome.js', './js/views/move.js', './js/views/video.js', './js/views/faceyoga.js', './js/views/friends.js',
+  './js/views/progress.js', './js/views/profile.js', './js/views/welcome.js', './js/views/move.js', './js/views/video.js', './js/views/faceyoga.js', './js/views/friends.js', './js/views/crop.js',
   './icons/icon-192.png', './icons/badge.png',
 ];
 

@@ -69,26 +69,18 @@ export const unblock = (id) => rpc('friend_unblock', { p_user: id });
 export const send = (ids, payload) => rpc('share_send', { p_to: ids, p_payload: payload });
 export const dismiss = (id) => rpc('share_dismiss', { p_id: id });
 
-// Seçilen fotoğrafı ortadan kare kırpar ve küçültür. Yeniden çizildiği için konum gibi gizli bilgiler (EXIF) gitmez.
-export async function setPhoto(file) {
+// Ayarlanan kareyi (views/crop.js) küçültüp yükler; null = fotoğrafı kaldır. Yeniden çizildiği için konum gibi gizli bilgiler (EXIF) gitmez.
+export async function setPhoto(crop) {
   let img = null;
-  if (file) {
-    const src = URL.createObjectURL(file);
-    try {
-      const im = new Image();
-      im.src = src;
-      await im.decode();
-      const s = Math.min(im.naturalWidth, im.naturalHeight);
-      const c = document.createElement('canvas');
-      c.width = c.height = 256;
-      const g = c.getContext('2d');
-      g.fillStyle = '#1f1f1f';
-      g.fillRect(0, 0, 256, 256);
-      g.drawImage(im, (im.naturalWidth - s) / 2, (im.naturalHeight - s) / 2, s, s, 0, 0, 256, 256);
-      for (const q of [0.85, 0.7, 0.5]) { img = c.toDataURL('image/jpeg', q); if (img.length < 78000) break; }
-    } finally {
-      URL.revokeObjectURL(src);
-    }
+  if (crop) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#1f1f1f';
+    g.fillRect(0, 0, 256, 256);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(crop.im, crop.sx, crop.sy, crop.s, crop.s, 0, 0, 256, 256);
+    for (const q of [0.85, 0.7, 0.5]) { img = c.toDataURL('image/jpeg', q); if (img.length < 78000) break; }
   }
   const ok = await rpc('set_avatar', { p_img: img });
   if (ok) await load();

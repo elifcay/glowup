@@ -11,6 +11,7 @@ import { header, openSheet, confirmSheet, lineChart, fmtDay } from '../ui.js';
 import { go } from '../app.js';
 import { loadSample, addSamplePlan, relocalizeSample } from '../sample.js';
 import * as social from '../social.js';
+import { cropSheet } from './crop.js';
 import { secLabel } from '../sections.js';
 
 const UNITS = { weight: 'kg', bodyFat: '%' };
@@ -193,14 +194,19 @@ function nameSheet(prof) {
      <label class="field"><span>${t('username')}</span><input id="nm" maxlength="24" value="${esc(prof.name || '')}"></label>
      <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn primary grow" id="ok">${t('save')}</button></div>`,
     (el, close) => {
-      const save = async (file) => {
-        if (file) toast(t('phWait'));
+      const save = async (crop) => {
+        if (crop) toast(t('phWait'));
         let ok = false;
-        try { ok = await social.setPhoto(file); } catch {}
+        try { ok = await social.setPhoto(crop); } catch {}
         toast(t(ok ? 'saved' : 'phFail'), 3000);
         if (ok) close();
       };
-      el.querySelector('#ph')?.addEventListener('change', (e) => e.target.files[0] && save(e.target.files[0]));
+      el.querySelector('#ph')?.addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        e.target.value = ''; // aynı fotoğraf yeniden seçilebilsin
+        if (!f) return;
+        try { const crop = await cropSheet(f); if (crop) save(crop); } catch { toast(t('phFail'), 3000); }
+      });
       el.querySelector('#phdel')?.addEventListener('click', () => save(null));
       el.querySelector('#ok').onclick = async () => {
         const name = el.querySelector('#nm').value.trim();
