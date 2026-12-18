@@ -29,13 +29,21 @@ async function rpc(name, args) {
   return data;
 }
 
+let triedName = '';
 const myKey = () => `glowup:av:${auth.currentUser()?.id}`;
 export async function load() {
   if (!auth.client() || !auth.currentUser()) return false;
   if (!photos.size) try { const c = JSON.parse(localStorage.getItem(myKey())); if (IMG_RE.test(c?.img)) photos.set(auth.currentUser().id, c); } catch {}
   let next;
   try {
-    const [o, p] = await Promise.all([rpc('social_overview'), rpc('progress_overview').catch(() => null)]);
+    let [o, p] = await Promise.all([rpc('social_overview'), rpc('progress_overview').catch(() => null)]);
+    // Sunucuda kullanıcı adı yoksa gönderdiğim istek karşı tarafta görünmez: profildeki adı kaydet
+    const mine = store.profile().name;
+    if (!o.me.name && mine && triedName !== mine) {
+      triedName = mine;
+      await auth.setUsername(mine);
+      o = await rpc('social_overview');
+    }
     next = { ...o, ready: true, progress: p ? { ...NO_PROGRESS, ...p, ready: true } : S.progress };
   } catch { return false; }
   const want = [next.me, ...next.friends];

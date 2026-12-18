@@ -1129,3 +1129,4 @@ button.avatar { cursor: pointer; }
 .pg-claps { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .pg-claps b { min-width: 0; overflow-wrap: anywhere; }
 .pg-hands { font-size: 24px; }
+.fr-noname { display: block; color: var(--text); border-color: var(--lime); }

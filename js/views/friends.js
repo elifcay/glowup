@@ -76,10 +76,11 @@ export function friendsView() {
           ${block(t('frIncoming'), S.incoming.map((p) => person(p, btn('ghost', 'no', p.id, 'frReject') + btn('primary', 'yes', p.id, 'frAccept'))))}
           ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`, progressRow(p, G, opened.has(p.id)))))}
           ${S.friends.length ? '' : `<div class="empty">${t('frNone')}</div>`}
+          ${S.me.name ? '' : `<a class="card fr-noname" href="#/profile"><b>${t('frNoName')}</b></a>`}
           <h3 class="sub">${t('frAdd')}</h3>
           <form class="card form" id="fadd"><input id="fu" maxlength="24" aria-label="${t('username')}" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${t('frNamePh')}" value="${esc(typed)}">
             <button class="btn primary block" type="submit">${t('frSend')}</button>
-            <p class="small muted">${t('frMyName')} <b>${esc(S.me.name || store.profile().name || '–')}</b></p></form>
+            <p class="small muted">${t('frMyName')} <b>${esc(S.me.name || '–')}</b></p></form>
           ${block(t('frOutgoing'), S.outgoing.map((p) => person(p, btn('ghost', 'cancel', p.id, 'frCancel'))))}
           ${block(t('frBlocked'), S.blocked.map((p) => person(p, btn('ghost', 'unblock', p.id, 'frUnblock'))))}
           <p class="small muted pf-note">${t(G.on ? 'frPrivacyOn' : 'frPrivacy')}</p>`;
@@ -112,6 +113,7 @@ export function friendsView() {
           e.preventDefault();
           const inp = box.querySelector('#fu'), name = inp.value.trim();
           if (!name) return inp.focus();
+          if (!social.state().me.name) return toast(t('frNoName'), 4000);
           const r = await run(e.target.querySelector('[type=submit]'), () => social.request(name));
           if (r === undefined) return;
           toast(named(REQ_MSG[r] || 'frError', name), 3500);
@@ -121,7 +123,9 @@ export function friendsView() {
       draw();
       const off = social.onChange(draw);
       social.load();
-      return off;
+      // Sayfa açıkken yeni istek, rutin ve alkış kendiliğinden düşsün
+      const timer = setInterval(() => document.visibilityState === 'visible' && social.load(), 15000);
+      return () => { clearInterval(timer); off(); };
     },
   };
 }
