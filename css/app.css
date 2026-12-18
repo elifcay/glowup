@@ -929,6 +929,7 @@ button.wd-vid { border: 0; cursor: pointer; }
 .wl-auth .wl-field { height: 56px; }
 .wl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .wl-sw-mode { background: none; border: 0; color: var(--lime); font: 600 13px Inter, sans-serif; padding: 6px; cursor: pointer; }
+.wl-note { margin: 0; padding: 0 8px; font: 500 15px/1.45 Inter, sans-serif; color: rgba(255, 255, 255, .85); }
 .wl-msg { margin: 0; padding: 0 8px; font: 500 13px Inter, sans-serif; color: #ffd2c4; }
 .wl-tg { display: flex; align-items: center; gap: 10px; font: 500 13.5px Inter, sans-serif; color: rgba(255, 255, 255, .8); padding: 0 6px; cursor: pointer; }
 .wl-tg input { display: none; }

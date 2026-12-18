@@ -10,7 +10,7 @@ import { workoutView, workoutEditView, sessionView, exerciseView } from './views
 import { activeView } from './views/active.js';
 import { progressView } from './views/progress.js';
 import { profileView, importView, bodyView } from './views/profile.js';
-import { welcomeView } from './views/welcome.js';
+import { welcomeView, setAuthMode } from './views/welcome.js';
 import * as auth from './auth.js';
 import * as push from './push.js';
 import { loadSample } from './sample.js';
@@ -99,11 +99,12 @@ async function boot() {
   // Hesap sistemi (Supabase) yapılandırılmışsa giriş iste
   if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
     const user = await auth.init();
-    if (!user) {
+    if (!user || auth.fromLink() === 'recovery') {
       // Giriş/kayıt karşılama ekranının içinde
       store.openNamespace('local');
       setLang(store.profile().lang || 'tr');
       $('#tabs').style.display = 'none';
+      if (auth.fromLink()) setAuthMode(auth.fromLink() === 'recovery' ? 'newpw' : 'signin', auth.fromLink() === 'expired' ? t('linkExpired') : '');
       const v = welcomeView({ withAuth: true });
       $('#view').innerHTML = v.html;
       v.mount($('#view'));

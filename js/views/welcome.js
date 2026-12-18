@@ -12,20 +12,31 @@ import { esc } from '../util.js';
 // withAuth: Supabase açıksa giriş/kayıt da bu ekranda yapılır (ayrı giriş ekranı yok)
 let authMode = 'signup';
 let authMsg = '';
-const AUTH_ERR = [[/invalid login/i, 'errLogin'], [/already registered|already exists/i, 'errExists'], [/not confirmed/i, 'errConfirm'], [/password.*(6|short|least)/i, 'errPassword'], [/rate limit|too many/i, 'errRate'], [/username_taken|database error saving/i, 'errUsername']];
+// modlar: signup, signin, forgot (mail iste), newpw (mailden gelindi), pwdone (şifre değişti)
+export function setAuthMode(m, msg = '') { authMode = m; authMsg = msg; }
+const AUTH_ERR = [[/sending|not authorized/i, 'errMail'], [/different from the old/i, 'errSamePw'], [/invalid login/i, 'errLogin'], [/already registered|already exists/i, 'errExists'], [/not confirmed/i, 'errConfirm'], [/password.*(6|short|least)/i, 'errPassword'], [/rate limit|too many|security purposes/i, 'errRate'], [/username_taken|database error saving/i, 'errUsername']];
 const authError = (m) => { const hit = AUTH_ERR.find(([re]) => re.test(m || '')); return hit ? t(hit[1]) : m; };
 export function welcomeView({ withAuth = false } = {}) {
   const lang = getLang();
   const up = authMode === 'signup';
   const go = `<button class="wl-go" id="go" type="submit" aria-label="${t('getStarted')}">${icon('right', 20)}</button>`;
-  const form = withAuth
+  const msg = authMsg ? `<p class="wl-msg" role="status">${esc(authMsg)}</p>` : '';
+  const back = `<div class="wl-row"><button type="button" class="wl-sw-mode" data-mode="signin">${t('backToSignIn')}</button></div>`;
+  const special = {
+    forgot: () => `<p class="wl-note">${t('forgotHint')}</p>
+        <label class="wl-field"><span>${t('email')}</span><input id="email" type="email" autocomplete="email" required placeholder="ornek@mail.com" enterkeyhint="send">${go}</label>${msg}${back}`,
+    newpw: () => `<p class="wl-note">${t('newPwHint')}</p>
+        <label class="wl-field"><span>${t('newPassword')}</span><input id="pw" type="password" minlength="6" required autocomplete="new-password" placeholder="••••••" enterkeyhint="go">${go}</label>${msg}`,
+    pwdone: () => `<p class="wl-note">${t('pwDone')}</p><button class="btn primary block" type="submit" id="go">${t('pwDoneGo')}</button>`,
+  };
+  const form = withAuth && special[authMode] ? special[authMode]() : withAuth
     ? `${up ? `<label class="wl-field"><span>${t('username')}</span><input id="name" autocomplete="nickname" required maxlength="24" placeholder="${t('wlNamePh')}"></label>` : ''}
         ${up ? `<label class="wl-field"><span>${t('email')}</span><input id="email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>`
           : `<label class="wl-field"><span>${t('userOrEmail')}</span><input id="email" autocomplete="username" autocapitalize="none" required placeholder="${t('userOrEmailPh')}"></label>`}
         <label class="wl-field"><span>${t('password')}</span><input id="pw" type="password" minlength="6" required autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="••••••" enterkeyhint="go">${go}</label>
-        ${authMsg ? `<p class="wl-msg">${esc(authMsg)}</p>` : ''}
+        ${msg}
         <div class="wl-row">${up ? `<label class="wl-tg"><input type="checkbox" id="sample" checked><span class="wl-sw"></span>${t('wlSample')}</label>` : ''}
-        <button type="button" class="wl-sw-mode" id="mode">${up ? t('haveAccount') : t('noAccount')}</button></div>`
+        <button type="button" class="wl-sw-mode" id="mode">${up ? t('haveAccount') : t('noAccount')}</button>${up ? '' : `<button type="button" class="wl-sw-mode" data-mode="forgot">${t('forgotPw')}</button>`}</div>`
     : `<label class="wl-field"><span>${t('username')}</span><input id="name" autocomplete="nickname" maxlength="24" placeholder="${t('wlNamePh')}" enterkeyhint="go">${go}</label>
         <label class="wl-tg"><input type="checkbox" id="sample" checked><span class="wl-sw"></span>${t('wlSample')}</label>`;
   const words = [
@@ -66,8 +77,24 @@ export function welcomeView({ withAuth = false } = {}) {
         rerender();
         for (const [k, v] of Object.entries(keep)) { const n = root.querySelector('#' + k); if (n) n.value = v; }
       });
+      root.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => {
+        const mail = val('email'); setAuthMode(b.dataset.mode); rerender();
+        const n = root.querySelector('#email'); if (n && (authMode !== 'forgot' || mail.includes('@'))) n.value = mail;
+      }));
       root.querySelector('#wf').onsubmit = async (e) => {
         e.preventDefault();
+        if (withAuth && authMode === 'pwdone') return location.reload();
+        if (withAuth && (authMode === 'forgot' || authMode === 'newpw')) {
+          const btn = root.querySelector('#go'), mail = val('email').trim();
+          btn.disabled = true;
+          const res = await (authMode === 'forgot' ? auth.requestReset(mail) : auth.setPassword(val('pw'))).catch((x) => ({ error: x }));
+          if (res.error) authMsg = authError(res.error.message);
+          else if (authMode === 'forgot') authMsg = t('resetSent');
+          else setAuthMode('pwdone');
+          rerender();
+          const n = root.querySelector('#email'); if (n) n.value = mail;
+          return;
+        }
         const sample = !!root.querySelector('#sample')?.checked;
         if (withAuth) {
           const btn = root.querySelector('#go');

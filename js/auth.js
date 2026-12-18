@@ -8,6 +8,9 @@ import { esc } from './util.js';
 
 let sb = null;
 let user = null;
+// E-postadaki linkten gelindiyse: 'recovery' (yeni şifre belirlenecek) ya da 'expired' (link geçersiz)
+let linkState = '';
+export const fromLink = () => linkState;
 
 export function client() {
   return sb;
@@ -21,11 +24,16 @@ export function currentUser() {
 
 export async function init() {
   const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+  // Supabase adresteki bilgiyi okuyup silmeden önce bak
+  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  linkState = h.get('error_code') || h.get('error') ? 'expired' : h.get('type') === 'recovery' && h.get('access_token') ? 'recovery' : '';
   sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
   const { data } = await sb.auth.getSession();
   user = data.session?.user || null;
+  if (linkState) history.replaceState(null, '', location.pathname);
+  if (linkState === 'recovery' && !user) linkState = 'expired';
   if (user) {
     store.setRemote({
       async push(batch) {
@@ -71,6 +79,9 @@ export async function submit(mode, { id, email, password, username }) {
   if (error || !data?.access_token) return { error: { message: data?.error === 'not_confirmed' ? 'Email not confirmed' : 'Invalid login credentials' } };
   return sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
 }
+// Şifre sıfırlama: mail iste, linkten dönünce yeni şifreyi kaydet
+export const requestReset = (email) => sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+export const setPassword = (password) => sb.auth.updateUser({ password });
 // Profilde ad değişince giriş kullanıcı adı da değişir; alınmışsa false
 export async function setUsername(u) {
   if (!sb || !user) return true;
