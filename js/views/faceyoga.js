@@ -8,6 +8,7 @@ import { esc, dayKey, addDays, toast } from '../util.js';
 import { header, openSheet, confirmSheet, dayChips, bindDayChips, readDayChips, remindBeforeField, shiftTime } from '../ui.js';
 import { go, render } from '../app.js';
 import { playVideo } from './video.js';
+import { withFx } from '../fx.js';
 
 const COLOR = SECTIONS.face_yoga.color;
 
@@ -80,7 +81,7 @@ export function faceView(id) {
       root.querySelectorAll('[data-edr]').forEach((b) => (b.onclick = () => moveSheet(item, Number(b.dataset.edr))));
       root.querySelector('#fyadd').onclick = () => moveSheet(item, -1);
       root.querySelector('#fyset').onclick = () => settingsSheet(item);
-      root.querySelector('#fydone').onclick = () => { M.toggleDone(item, dayKey(), slotOf(item)); render({ keepScroll: true }); };
+      root.querySelector('#fydone').onclick = (e) => { withFx(dayKey(), e.currentTarget, () => M.toggleDone(item, dayKey(), slotOf(item))); render({ keepScroll: true }); };
     },
   };
 }

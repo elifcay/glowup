@@ -8,6 +8,7 @@ import { confirmSheet, openSheet, fmtDur } from '../ui.js';
 import { go } from '../app.js';
 import { exerciseSheet } from './workout.js';
 import { playVideo } from './video.js';
+import { withFx } from '../fx.js';
 
 const firstNum = (s) => {
   const m = String(s ?? '').match(/\d+/);
@@ -418,7 +419,7 @@ function finishSheet(state) {
       const r = el.querySelector('#rpe');
       r.oninput = () => (el.querySelector('#rv').textContent = r.value);
       el.querySelector('#save').onclick = () => {
-        store.put('session', { ...session, rpe: Number(r.value), note: el.querySelector('#note').value.trim() });
+        withFx(session.day, el.querySelector('#save'), () => store.put('session', { ...session, rpe: Number(r.value), note: el.querySelector('#note').value.trim() }), true);
         store.setActive(null);
         close();
         toast(t('workoutSaved'));

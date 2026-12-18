@@ -48,7 +48,7 @@ function burst(emojis, from) {
   setTimeout(() => wrap.remove(), 2200);
 }
 
-function progressRow(p, g, open, tray) {
+function progressRow(p, g, open) {
   const x = g.friends.find((f) => f.id === p.id);
   if (!x) return '';
   const today = dayKey(), fresh = x.day === today;
@@ -57,7 +57,7 @@ function progressRow(p, g, open, tray) {
   const text = !fresh ? t('pgNotYet') : x.total ? t('pgToday').replace('{d}', x.done).replace('{n}', x.total) : t('pgNoPlan');
   const streak = x.day >= addDays(today, -1) ? x.streak : 0;
   const sent = (k) => (g.sent ? g.sent.includes(`${p.id}:${k}`) : k !== 'clap' || g.clapped.includes(p.id));
-  const clapped = Object.keys(RX).every(sent);
+  const kinds = Object.entries(RX).filter(([k]) => g.sent || k === 'clap');
   const monday = M.mondayOf(today), sameWeek = x.day && M.mondayOf(x.day) === monday;
   const dots = [0, 1, 2, 3, 4, 5, 6].map((i) => {
     const d = addDays(monday, i), v = sameWeek ? String(x.week)[i] : '-';
@@ -66,9 +66,8 @@ function progressRow(p, g, open, tray) {
   }).join('');
   return `<div class="pg-row"><button class="pg-main" data-week="${p.id}" aria-expanded="${open}">
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4"/>${ratio ? `<circle cx="14" cy="14" r="11" fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - ratio)}" transform="rotate(-90 14 14)"/>` : ''}</svg>
-      <span>${text}</span>${streak ? `<span class="pg-streak">🔥 ${t('pgStreak').replace('{n}', streak)}</span>` : ''}</button>
-    <button class="pg-clap" data-clap="${p.id}" ${clapped ? 'disabled' : ''} ${g.sent ? `aria-expanded="${tray}"` : ''} aria-label="${esc(named(clapped ? 'pgClapped' : 'pgClap', p.name))}">👏</button></div>
-    ${tray && g.sent ? `<div class="rx-tray">${Object.entries(RX).map(([k, e]) => `<button class="rx rx-${k}" data-rx="${p.id}:${k}" ${sent(k) ? 'disabled' : ''}><span>${e}</span>${t('rx_' + k)}</button>`).join('')}</div>` : ''}
+      <span>${text}</span>${streak ? `<span class="pg-streak">🔥 ${t('pgStreak').replace('{n}', streak)}</span>` : ''}</button></div>
+    <div class="rx-bar" role="group" aria-label="${esc(named('pgClap', p.name))}">${kinds.map(([k, e]) => `<button class="rx ${sent(k) ? 'on' : ''}" data-rx="${p.id}:${k}" ${sent(k) ? 'disabled' : ''} aria-label="${t('rx_' + k)}">${e}</button>`).join('')}</div>
     ${open ? `<div class="pg-week">${dots}</div>` : ''}`;
 }
 
@@ -78,7 +77,6 @@ export function friendsView() {
     mount(root) {
       const box = root.querySelector('#fr');
       const opened = new Set();
-      let tray = null; // tepki tepsisi açık olan arkadaş
       const person = (p, right, more = '') => `<div class="set-row fr-row">${social.avatar(p, 'sm')}<span class="grow fr-name">${esc(p.name)}</span><span class="fr-act">${right}</span>${more}</div>`;
       const block = (title, rows) => (rows.length ? `<h3 class="sub">${title}</h3><div class="set-list">${rows.join('')}</div>` : '');
       const btn = (cls, attr, id, label) => `<button class="btn small ${cls}" data-${attr}="${id}">${t(label)}</button>`;
@@ -96,7 +94,7 @@ export function friendsView() {
           ${G.claps.length ? `<div class="card pg-claps"><div class="grow">${G.claps.map((c) => `<div class="rx-got"><span class="pg-hands">${RX[kindOf(c.kind)]}</span><span><b>${esc(c.name)}</b> ${t('rxg_' + kindOf(c.kind))}</span></div>`).join('')}</div><button class="btn small ghost" data-seen="1">${t('pgOk')}</button></div>` : ''}
           ${shares ? `<h3 class="sub">${t('frShares')}</h3>${shares}` : ''}
           ${block(t('frIncoming'), S.incoming.map((p) => person(p, btn('ghost', 'no', p.id, 'frReject') + btn('primary', 'yes', p.id, 'frAccept'))))}
-          ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`, progressRow(p, G, opened.has(p.id), tray === p.id))))}
+          ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`, progressRow(p, G, opened.has(p.id)))))}
           ${S.friends.length ? '' : `<div class="empty">${t('frNone')}</div>`}
           ${S.me.name ? '' : `<a class="card fr-noname" href="#/profile"><b>${t('frNoName')}</b></a>`}
           <h3 class="sub">${t('frAdd')}</h3>
@@ -117,20 +115,15 @@ export function friendsView() {
         on('unblock', (id, b) => run(b, () => social.unblock(id)));
         on('seen', (_, b) => { burst(G.claps.map((c) => RX[kindOf(c.kind)]), b); run(b, () => social.clapsSeen()); });
         on('week', (id) => { if (!opened.delete(id)) opened.add(id); draw(); box.querySelector(`[data-week="${id}"]`)?.focus(); });
-        const sendRx = async (id, kind, b) => {
-          const at = b.getBoundingClientRect();
+        on('rx', async (v, b) => {
+          const [id, kind] = v.split(':');
+          // Cevabı beklemeden göster; gitmezse run() ekranı geri çizer
+          b.classList.add('on');
+          burst([RX[kind]], b);
           const r = await run(b, () => social.react(id, kind));
-          if (r === undefined) return;
-          if (r) burst([RX[kind]], { getBoundingClientRect: () => at });
-          toast(named(r ? 'pgClapped' : 'pgClapWait', S.friends.find((x) => x.id === id).name));
-        };
-        on('clap', (id, b) => {
-          if (!G.sent) return sendRx(id, 'clap', b);
-          tray = tray === id ? null : id;
-          draw();
-          box.querySelector(`[data-clap="${id}"]`)?.focus();
+          if (r === undefined) draw();
+          else toast(named(r ? 'pgClapped' : 'pgClapWait', S.friends.find((x) => x.id === id).name));
         });
-        on('rx', (v, b) => { const [id, kind] = v.split(':'); sendRx(id, kind, b); });
         on('give', (id) => sendSheet({ to: [id] }));
         on('look', (id) => receiveSheet(S.shares.find((s) => s.id === id)));
         on('drop', async (id, b) => { if (await confirmSheet(t('frDropAsk'), t('frDrop'))) run(b, () => social.dismiss(id)); });

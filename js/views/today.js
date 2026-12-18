@@ -12,6 +12,7 @@ import { startWorkout } from './active.js';
 import { occSheet } from './move.js';
 import { playVideo } from './video.js';
 import { itemDetails } from './routines.js';
+import { withFx } from '../fx.js';
 
 let monthOpen = false;
 let filter = 'all';
@@ -254,19 +255,15 @@ export function todayView(dayParam) {
         go(`#/today/${nxt}`);
       }));
       root.querySelectorAll('[data-filter]').forEach((b) => (b.onclick = () => { filter = filter === b.dataset.filter ? 'all' : b.dataset.filter; go(location.hash || '#/today'); }));
-      const wasComplete = ratio >= 1;
-      const afterChange = () => { if (M.dayRatio(day) === 1 && !wasComplete) celebrate(); };
       root.querySelectorAll('[data-toggle]').forEach((b) => (b.onclick = (ev) => {
         ev.stopPropagation();
         const [id, slot] = b.dataset.toggle.split('|');
-        M.toggleDone(store.get('item', id), day, slot);
-        afterChange();
+        withFx(day, b, () => M.toggleDone(store.get('item', id), day, slot));
       }));
       root.querySelectorAll('[data-add]').forEach((b) => (b.onclick = (ev) => {
         ev.stopPropagation();
         const [id, n, slot] = b.dataset.add.split('|');
-        M.addAmount(store.get('item', id), day, Number(n), slot || '');
-        afterChange();
+        withFx(day, b, () => M.addAmount(store.get('item', id), day, Number(n), slot || ''));
       }));
       root.querySelectorAll('[data-amount]').forEach((b) => (b.onclick = () => { const [id, slot] = b.dataset.amount.split('|'); amountSheet(store.get('item', id), day, slot || ''); }));
       root.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); occSheet(all[Number(b.dataset.occ)], day, today, { edit: false }); }));
@@ -344,16 +341,6 @@ function row(e, day, today, isNext) {
     check(`data-toggle="${e.item.id}|${e.slot}"`));
 }
 
-function celebrate() {
-  const box = document.createElement('div');
-  box.className = 'confetti';
-  const colors = ['#ff2e7e', '#ff8a2f', '#ffc53d', '#d4ff3a', '#38d9c0', '#a98bff'];
-  box.innerHTML = Array.from({ length: 60 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.4}s;animation-duration:${1.6 + Math.random() * 1.2}s;transform:rotate(${Math.random() * 360}deg)"></i>`).join('');
-  document.body.appendChild(box);
-  try { navigator.vibrate && navigator.vibrate([40, 60, 40]); } catch {}
-  setTimeout(() => box.remove(), 3200);
-}
-
 // Antrenman detayı: hareketler ve hedefleri (yapılmış seansta tamamlanan setler)
 function workoutDetails(w) {
   const line = (e) => {
@@ -380,7 +367,7 @@ function amountSheet(item, day, slot = '') {
       const inp = el.querySelector('#amt');
       el.querySelectorAll('[data-q]').forEach((b) => (b.onclick = () => (inp.value = (num(inp.value) || 0) + Number(b.dataset.q))));
       el.querySelector('#ok').onclick = () => {
-        M.setAmount(item, day, num(inp.value) || 0, slot);
+        withFx(day, el.querySelector('#ok'), () => M.setAmount(item, day, num(inp.value) || 0, slot));
         close();
       };
     }
