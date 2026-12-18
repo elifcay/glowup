@@ -107,12 +107,16 @@ async function boot() {
     }
     store.openNamespace(user.id);
     await store.sync();
+    // Kullanıcı adı tablosu sonradan geldi: eski hesaplarda profildeki adı bir kez kaydet
+    if (!user.user_metadata?.username && store.profile().name && !localStorage.getItem('glowup:un:' + user.id)) {
+      auth.setUsername(store.profile().name).then(() => localStorage.setItem('glowup:un:' + user.id, '1'));
+    }
     // İlk girişte ayrı bir ekran gösterme: karşılamada yazılan ad ve örnek plan tercihi uygulanır
     if (!store.profile().onboarded) {
       const p = auth.takePending() || {};
       setLang(p.lang || 'tr');
       if (p.sample) loadSample();
-      store.saveProfile({ name: p.name || (user.email || '').split('@')[0], lang: p.lang || 'tr', tz: Intl.DateTimeFormat().resolvedOptions().timeZone, onboarded: true });
+      store.saveProfile({ name: p.name || user.user_metadata?.username || (user.email || '').split('@')[0], lang: p.lang || 'tr', tz: Intl.DateTimeFormat().resolvedOptions().timeZone, onboarded: true });
     }
   } else {
     store.openNamespace('local');

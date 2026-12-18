@@ -1,6 +1,7 @@
 // GlowUp hatırlatıcı fonksiyonu (Supabase Edge Function, adı: reminders)
 // - GET            → bildirim aboneliği için herkese açık VAPID anahtarını döner
 // - POST {action:'test', endpoint} → o cihaza test bildirimi yollar
+// - POST {action:'login', username, password} → kullanıcı adıyla giriş (e-posta sunucuda bulunur, dışarı verilmez)
 // - POST {}        → (5 dakikada bir zamanlayıcı çağırır) saati gelen hatırlatmaları gönderir
 // VAPID anahtarları ilk çalışmada otomatik üretilip app_secrets tablosunda saklanır.
 import webpush from 'npm:web-push@3.6.7';
@@ -170,9 +171,28 @@ async function runReminders() {
   return { users: userIds.length, sent };
 }
 
+// Kullanıcı adı + şifre → oturum. Bilinmeyen ad ile yanlış şifre aynı hatayı verir.
+async function login(username: string, password: string) {
+  const u = username.trim();
+  if (!u || !password) return { error: 'invalid' };
+  const { data: row } = await sb.from('usernames').select('user_id').ilike('username', u.replace(/[\\%_]/g, (c) => '\\' + c)).maybeSingle();
+  if (!row) return { error: 'invalid' };
+  const { data: au } = await sb.auth.admin.getUserById(row.user_id);
+  const email = au?.user?.email;
+  if (!email) return { error: 'invalid' };
+  const anon = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false } });
+  const { data, error } = await anon.auth.signInWithPassword({ email, password });
+  if (error || !data.session) return { error: /confirm/i.test(error?.message || '') ? 'not_confirmed' : 'invalid' };
+  return { access_token: data.session.access_token, refresh_token: data.session.refresh_token };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   try {
+    if (req.method === 'POST') {
+      const peek = await req.clone().json().catch(() => ({}));
+      if (peek.action === 'login') return json(await login(String(peek.username || ''), String(peek.password || '')));
+    }
     const keys = await vapidKeys();
     if (req.method === 'GET') return json({ publicKey: keys.publicKey });
     webpush.setVapidDetails('mailto:glowup@example.com', keys.publicKey, keys.privateKey);

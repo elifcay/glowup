@@ -58,11 +58,24 @@ export async function signOut() {
   location.reload();
 }
 
-// Karşılama ekranındaki form buradan giriş/kayıt yapar
-export function submit(mode, creds) {
-  return mode === 'signin'
-    ? sb.auth.signInWithPassword(creds)
-    : sb.auth.signUp({ ...creds, options: { emailRedirectTo: location.origin + location.pathname } });
+// Karşılama ekranındaki form buradan giriş/kayıt yapar.
+// Giriş: kullanıcı adı ya da e-posta. Kullanıcı adı sunucuda e-postaya çevrilir (e-posta tarayıcıya hiç gelmez).
+export async function submit(mode, { id, email, password, username }) {
+  if (mode === 'signup') {
+    const { data: free, error: e1 } = await sb.rpc('username_available', { u: username });
+    if (!e1 && free === false) return { error: { message: 'username_taken' } };
+    return sb.auth.signUp({ email, password, options: { data: { username }, emailRedirectTo: location.origin + location.pathname } });
+  }
+  if (id.includes('@')) return sb.auth.signInWithPassword({ email: id, password });
+  const { data, error } = await sb.functions.invoke('reminders', { body: { action: 'login', username: id, password } });
+  if (error || !data?.access_token) return { error: { message: data?.error === 'not_confirmed' ? 'Email not confirmed' : 'Invalid login credentials' } };
+  return sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+}
+// Profilde ad değişince giriş kullanıcı adı da değişir; alınmışsa false
+export async function setUsername(u) {
+  if (!sb || !user) return true;
+  const { data, error } = await sb.rpc('set_username', { u });
+  return error ? true : data !== false;
 }
 const PENDING = 'glowup:pending';
 export function savePending(p) { try { localStorage.setItem(PENDING, JSON.stringify(p)); } catch {} }

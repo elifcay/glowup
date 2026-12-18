@@ -12,7 +12,7 @@ import { esc } from '../util.js';
 // withAuth: Supabase açıksa giriş/kayıt da bu ekranda yapılır (ayrı giriş ekranı yok)
 let authMode = 'signup';
 let authMsg = '';
-const AUTH_ERR = [[/invalid login/i, 'errLogin'], [/already registered|already exists/i, 'errExists'], [/not confirmed/i, 'errConfirm'], [/password.*(6|short|least)/i, 'errPassword'], [/rate limit|too many/i, 'errRate']];
+const AUTH_ERR = [[/invalid login/i, 'errLogin'], [/already registered|already exists/i, 'errExists'], [/not confirmed/i, 'errConfirm'], [/password.*(6|short|least)/i, 'errPassword'], [/rate limit|too many/i, 'errRate'], [/username_taken|database error saving/i, 'errUsername']];
 const authError = (m) => { const hit = AUTH_ERR.find(([re]) => re.test(m || '')); return hit ? t(hit[1]) : m; };
 export function welcomeView({ withAuth = false } = {}) {
   const lang = getLang();
@@ -20,7 +20,8 @@ export function welcomeView({ withAuth = false } = {}) {
   const go = `<button class="wl-go" id="go" type="submit" aria-label="${t('getStarted')}">${icon('right', 20)}</button>`;
   const form = withAuth
     ? `${up ? `<label class="wl-field"><span>${t('username')}</span><input id="name" autocomplete="nickname" required maxlength="24" placeholder="${t('wlNamePh')}"></label>` : ''}
-        <label class="wl-field"><span>${t('email')}</span><input id="email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>
+        ${up ? `<label class="wl-field"><span>${t('email')}</span><input id="email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>`
+          : `<label class="wl-field"><span>${t('userOrEmail')}</span><input id="email" autocomplete="username" autocapitalize="none" required placeholder="${t('userOrEmailPh')}"></label>`}
         <label class="wl-field"><span>${t('password')}</span><input id="pw" type="password" minlength="6" required autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="••••••" enterkeyhint="go">${go}</label>
         ${authMsg ? `<p class="wl-msg">${esc(authMsg)}</p>` : ''}
         <div class="wl-row">${up ? `<label class="wl-tg"><input type="checkbox" id="sample" checked><span class="wl-sw"></span>${t('wlSample')}</label>` : ''}
@@ -73,7 +74,7 @@ export function welcomeView({ withAuth = false } = {}) {
           btn.disabled = true;
           // Ad ve örnek plan tercihi, e-posta onayından sonra da uygulanabilsin diye saklanır
           if (authMode === 'signup') auth.savePending({ name: val('name').trim(), sample, lang: getLang() });
-          const res = await auth.submit(authMode, { email: val('email').trim(), password: val('pw') });
+          const res = await auth.submit(authMode, { id: val('email').trim(), email: val('email').trim(), password: val('pw'), username: val('name').trim() });
           btn.disabled = false;
           const keep = { name: val('name'), email: val('email') };
           if (res.error) authMsg = authError(res.error.message);

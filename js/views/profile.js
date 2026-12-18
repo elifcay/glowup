@@ -141,7 +141,12 @@ function nameSheet(prof) {
      <label class="field"><span>${t('username')}</span><input id="nm" maxlength="24" value="${esc(prof.name || '')}"></label>
      <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn primary grow" id="ok">${t('save')}</button></div>`,
     (el, close) => {
-      el.querySelector('#ok').onclick = () => { store.saveProfile({ name: el.querySelector('#nm').value.trim() }); close(); };
+      el.querySelector('#ok').onclick = async () => {
+        const name = el.querySelector('#nm').value.trim();
+        if (!name) return;
+        if (!(await auth.setUsername(name))) return toast(t('errUsername'));
+        store.saveProfile({ name }); close();
+      };
     }
   );
 }
