@@ -1,0 +1,91 @@
+import { icon } from './icons.js';
+import { logoHtml } from './logo.js';
+// Supabase hesap sistemi ve bulut eşitleme adaptörü (CONFIG doluysa çalışır)
+import { CONFIG } from './config.js';
+import * as store from './store.js';
+import { t, setLang } from './i18n.js';
+import { esc } from './util.js';
+
+let sb = null;
+let user = null;
+
+export function client() {
+  return sb;
+}
+export function email() {
+  return user?.email || '';
+}
+export function currentUser() {
+  return user;
+}
+
+export async function init() {
+  const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+  sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  });
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user || null;
+  if (user) {
+    store.setRemote({
+      async push(batch) {
+        const rows = batch.map((b) => ({ user_id: user.id, kind: b.kind, id: b.id, data: b.data, updated_at: new Date().toISOString() }));
+        for (let i = 0; i < rows.length; i += 200) {
+          const { error } = await sb.from('records').upsert(rows.slice(i, i + 200), { onConflict: 'user_id,kind,id' });
+          if (error) throw error;
+        }
+      },
+      async pull(since) {
+        const out = [];
+        for (let from = 0; ; from += 1000) {
+          let q = sb.from('records').select('kind,id,data,updated_at').order('updated_at', { ascending: true }).range(from, from + 999);
+          if (since) q = q.gt('updated_at', since);
+          const { data, error } = await q;
+          if (error) throw error;
+          out.push(...data);
+          if (data.length < 1000) break;
+        }
+        return out;
+      },
+    });
+  }
+  return user;
+}
+
+export async function signOut() {
+  await sb?.auth.signOut();
+  location.hash = '#/today';
+  location.reload();
+}
+
+export function renderLogin(root, onDone) {
+  setLang('tr');
+  let mode = 'signin';
+  const draw = (msg = '') => {
+    root.innerHTML = `<div class="welcome">
+      <h1 class="auth-logo">${logoHtml()}</h1><p class="muted">${t('welcomeText')}</p>
+      <form class="card form" id="lf">
+        <label class="field"><span>${t('email')}</span><input type="email" name="email" autocomplete="email" required></label>
+        <label class="field"><span>${t('password')}</span><input type="password" name="password" autocomplete="${mode === 'signin' ? 'current-password' : 'new-password'}" minlength="6" required></label>
+        ${msg ? `<p class="small warn">${esc(msg)}</p>` : ''}
+        <button class="btn primary block" type="submit">${mode === 'signin' ? t('signIn') : t('signUp')}</button>
+        <button class="link block center-text" type="button" id="sw">${mode === 'signin' ? t('noAccount') : t('haveAccount')}</button>
+      </form></div>`;
+    root.querySelector('#sw').onclick = () => { mode = mode === 'signin' ? 'signup' : 'signin'; draw(); };
+    root.querySelector('#lf').onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const creds = { email: String(fd.get('email')).trim(), password: String(fd.get('password')) };
+      const btn = e.target.querySelector('[type=submit]');
+      btn.disabled = true;
+      const res = mode === 'signin'
+        ? await sb.auth.signInWithPassword(creds)
+        : await sb.auth.signUp({ ...creds, options: { emailRedirectTo: location.origin + location.pathname } });
+      btn.disabled = false;
+      if (res.error) return draw(res.error.message);
+      if (!res.data.session) return draw(t('checkEmail'));
+      onDone();
+    };
+  };
+  draw();
+}

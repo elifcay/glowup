@@ -1,0 +1,274 @@
+{
+  "glowup": 1,
+  "items": [
+    {
+      "section": "face_yoga",
+      "title": "Sabah yüz yogası",
+      "days": "all",
+      "times": [
+        "08:30"
+      ],
+      "data": {
+        "rows": [
+          {
+            "name": "Alın düzleştirme",
+            "duration": "60 sn"
+          },
+          {
+            "name": "Çene hattı germe",
+            "duration": "60 sn"
+          },
+          {
+            "name": "Göz çevresi",
+            "duration": "45 sn"
+          },
+          {
+            "name": "Balık yüzü",
+            "duration": "30 sn"
+          }
+        ]
+      }
+    },
+    {
+      "section": "skincare",
+      "title": "Sabah cilt bakımı",
+      "days": "all",
+      "times": [
+        "08:00"
+      ],
+      "data": {
+        "rows": [
+          {
+            "name": "Temizleyici"
+          },
+          {
+            "name": "C vitamini serum",
+            "note": "3 damla"
+          },
+          {
+            "name": "Nemlendirici"
+          },
+          {
+            "name": "SPF 50"
+          }
+        ]
+      }
+    },
+    {
+      "section": "skincare",
+      "title": "Akşam cilt bakımı",
+      "days": "all",
+      "times": [
+        "22:30"
+      ],
+      "data": {
+        "rows": [
+          {
+            "name": "Çift temizleme"
+          },
+          {
+            "name": "Retinol",
+            "note": "Pzt-Çar-Cum"
+          },
+          {
+            "name": "Nemlendirici"
+          }
+        ]
+      }
+    },
+    {
+      "section": "supplement",
+      "title": "D3 + K2",
+      "days": "all",
+      "times": [
+        "09:00"
+      ],
+      "data": {
+        "dose": "1000 IU",
+        "usage": "Kahvaltıyla"
+      }
+    },
+    {
+      "section": "supplement",
+      "title": "Omega-3",
+      "days": "all",
+      "times": [
+        "09:00",
+        "20:00"
+      ],
+      "data": {
+        "dose": "1 kapsül",
+        "usage": "Yemekle"
+      }
+    },
+    {
+      "section": "supplement",
+      "title": "Magnezyum",
+      "days": "all",
+      "times": [
+        "23:00"
+      ],
+      "data": {
+        "dose": "200 mg",
+        "usage": "Yatmadan önce"
+      }
+    },
+    {
+      "section": "skill",
+      "title": "Duolingo İspanyolca",
+      "days": "all",
+      "times": [
+        "20:00"
+      ],
+      "data": {
+        "target": 15,
+        "unit": "dk"
+      }
+    },
+    {
+      "section": "skill",
+      "title": "Kitap okuma",
+      "days": "all",
+      "times": [
+        "22:00"
+      ],
+      "data": {
+        "target": 50,
+        "unit": "sayfa"
+      }
+    }
+  ],
+  "workouts": [
+    {
+      "name": "Push",
+      "days": [
+        1
+      ],
+      "time": "18:00",
+      "exercises": [
+        {
+          "name": "Bench Press",
+          "muscle": "Göğüs",
+          "sets": 4,
+          "reps": "6-8",
+          "weight": 60,
+          "rest": 120
+        },
+        {
+          "name": "Incline Dumbbell Press",
+          "muscle": "Göğüs",
+          "sets": 3,
+          "reps": "8-10",
+          "weight": 22,
+          "rest": 90
+        },
+        {
+          "name": "Shoulder Press",
+          "muscle": "Omuz",
+          "sets": 3,
+          "reps": "8-10",
+          "weight": 35,
+          "rest": 90
+        },
+        {
+          "name": "Lateral Raise",
+          "muscle": "Omuz",
+          "sets": 3,
+          "reps": "12-15",
+          "weight": 8,
+          "rest": 60
+        },
+        {
+          "name": "Triceps Pushdown",
+          "muscle": "Triceps",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 25,
+          "rest": 60
+        }
+      ]
+    },
+    {
+      "name": "Pull",
+      "days": [
+        3
+      ],
+      "time": "18:00",
+      "exercises": [
+        {
+          "name": "Lat Pulldown",
+          "muscle": "Sırt",
+          "sets": 4,
+          "reps": "8-10",
+          "weight": 55,
+          "rest": 90
+        },
+        {
+          "name": "Barbell Row",
+          "muscle": "Sırt",
+          "sets": 3,
+          "reps": "8",
+          "weight": 50,
+          "rest": 120
+        },
+        {
+          "name": "Face Pull",
+          "muscle": "Omuz",
+          "sets": 3,
+          "reps": "15",
+          "weight": 20,
+          "rest": 60
+        },
+        {
+          "name": "Biceps Curl",
+          "muscle": "Biceps",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 12,
+          "rest": 60
+        }
+      ]
+    },
+    {
+      "name": "Legs",
+      "days": [
+        5
+      ],
+      "time": "18:00",
+      "exercises": [
+        {
+          "name": "Squat",
+          "muscle": "Bacak",
+          "sets": 4,
+          "reps": "6-8",
+          "weight": 80,
+          "rest": 150
+        },
+        {
+          "name": "Romanian Deadlift",
+          "muscle": "Bacak",
+          "sets": 3,
+          "reps": "8-10",
+          "weight": 70,
+          "rest": 120
+        },
+        {
+          "name": "Leg Press",
+          "muscle": "Bacak",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 140,
+          "rest": 90
+        },
+        {
+          "name": "Plank",
+          "muscle": "Karın",
+          "type": "time",
+          "sets": 3,
+          "duration": 60,
+          "rest": 45
+        }
+      ]
+    }
+  ]
+}

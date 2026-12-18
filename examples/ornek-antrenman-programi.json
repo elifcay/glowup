@@ -1,0 +1,163 @@
+{
+  "glowup": 1,
+  "mode": "replace",
+  "program": {
+    "name": "Güç bloğu 1",
+    "weeks": 8
+  },
+  "workouts": [
+    {
+      "name": "Push",
+      "days": [
+        1
+      ],
+      "time": "18:00",
+      "exercises": [
+        {
+          "name": "Bench Press",
+          "muscle": "Göğüs",
+          "sets": 4,
+          "reps": "6-8",
+          "weight": 60,
+          "rest": 120,
+          "prog": "6,6,7,7,8,8,6,5",
+          "video": "https://www.youtube.com/results?search_query=bench+press+form",
+          "note": "Kürek kemiklerini sık, ayaklar yerde."
+        },
+        {
+          "name": "Incline Dumbbell Press",
+          "muscle": "Göğüs",
+          "sets": 3,
+          "reps": "8-10",
+          "weight": 22,
+          "rest": 90
+        },
+        {
+          "name": "Shoulder Press",
+          "muscle": "Omuz",
+          "sets": 3,
+          "reps": "8-10",
+          "weight": 35,
+          "rest": 90
+        },
+        {
+          "name": "Lateral Raise",
+          "muscle": "Omuz",
+          "sets": 3,
+          "reps": "12-15",
+          "weight": 8,
+          "rest": 60
+        },
+        {
+          "name": "Triceps Pushdown",
+          "muscle": "Triceps",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 25,
+          "rest": 60
+        }
+      ],
+      "kind": "strength",
+      "warmup": {
+        "name": "Koşu bandı / bisiklet",
+        "sec": 300
+      }
+    },
+    {
+      "name": "Pull",
+      "days": [
+        3
+      ],
+      "time": "18:00",
+      "exercises": [
+        {
+          "name": "Lat Pulldown",
+          "muscle": "Sırt",
+          "sets": 4,
+          "reps": "8-10",
+          "weight": 55,
+          "rest": 90
+        },
+        {
+          "name": "Barbell Row",
+          "muscle": "Sırt",
+          "sets": 3,
+          "reps": "8",
+          "weight": 50,
+          "rest": 120
+        },
+        {
+          "name": "Face Pull",
+          "muscle": "Omuz",
+          "sets": 3,
+          "reps": "15",
+          "weight": 20,
+          "rest": 60
+        },
+        {
+          "name": "Biceps Curl",
+          "muscle": "Biceps",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 12,
+          "rest": 60
+        }
+      ],
+      "kind": "strength",
+      "warmup": {
+        "name": "Koşu bandı / bisiklet",
+        "sec": 300
+      }
+    },
+    {
+      "name": "Legs",
+      "days": [
+        5
+      ],
+      "time": "18:00",
+      "exercises": [
+        {
+          "name": "Squat",
+          "muscle": "Bacak",
+          "sets": 4,
+          "reps": "6-8",
+          "weight": 80,
+          "rest": 150,
+          "prog": "6,6,7,7,8,8,6,5",
+          "video": "https://www.youtube.com/results?search_query=squat+form",
+          "note": "Dizler ayak ucu yönünde."
+        },
+        {
+          "name": "Romanian Deadlift",
+          "muscle": "Bacak",
+          "sets": 3,
+          "reps": "8-10",
+          "weight": 70,
+          "rest": 120
+        },
+        {
+          "name": "Leg Press",
+          "muscle": "Bacak",
+          "sets": 3,
+          "reps": "10-12",
+          "weight": 140,
+          "rest": 90
+        },
+        {
+          "name": "Plank",
+          "muscle": "Karın",
+          "type": "time",
+          "sets": 3,
+          "duration": 60,
+          "rest": 45,
+          "prog": "45,50,55,60,60,70,75,60"
+        }
+      ],
+      "kind": "strength",
+      "warmup": {
+        "name": "Koşu bandı / bisiklet",
+        "sec": 300
+      }
+    }
+  ]
+}

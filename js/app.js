@@ -1,0 +1,129 @@
+import { icon as svg } from './icons.js';
+// Uygulama girişi: yönlendirme, sekmeler, açılış
+import * as store from './store.js';
+import { t, setLang } from './i18n.js';
+import { $ } from './util.js';
+import { CONFIG } from './config.js';
+import { todayView } from './views/today.js';
+import { sectionsView, sectionView, itemEditView } from './views/routines.js';
+import { workoutView, workoutEditView, sessionView, exerciseView } from './views/workout.js';
+import { activeView } from './views/active.js';
+import { progressView } from './views/progress.js';
+import { profileView, importView, bodyView } from './views/profile.js';
+import { welcomeView } from './views/welcome.js';
+import * as auth from './auth.js';
+import { faceView } from './views/faceyoga.js';
+
+const routes = [
+  [/^$|^today(?:\/(\d{4}-\d{2}-\d{2}))?$/, (m) => todayView(m[1]), 'today'],
+  [/^sections$/, () => sectionsView(), 'sections'],
+  [/^section\/(\w+)$/, (m) => sectionView(m[1]), 'sections'],
+  [/^item\/([\w-]+)(?:\/(\w+))?$/, (m) => itemEditView(m[1], m[2]), 'sections'],
+  [/^face\/([\w-]+)$/, (m) => faceView(m[1]), 'sections'],
+  [/^workout(?:\/(program|workouts|calendar|records|library))?$/, (m) => workoutView(m[1] || 'program'), 'workout'],
+  [/^workout\/edit\/([\w-]+)$/, (m) => workoutEditView(m[1]), 'workout', { static: true }],
+  [/^workout\/active$/, () => activeView(), 'workout', { static: true }],
+  [/^workout\/session\/([\w-]+)$/, (m) => sessionView(m[1]), 'workout'],
+  [/^workout\/exercise\/([\w-]+)$/, (m) => exerciseView(m[1]), 'workout'],
+  [/^progress$/, () => progressView(), 'progress'],
+  [/^profile$/, () => profileView(), 'profile'],
+  [/^import$/, () => importView(), 'profile', { static: true }],
+  [/^body$/, () => bodyView(), 'profile'],
+];
+
+const TABS = [
+  ['today', '#/today', 'calendar', 'tabToday'],
+  ['sections', '#/sections', 'list', 'tabSections'],
+  ['workout', '#/workout', 'dumbbell', 'tabWorkout'],
+  ['progress', '#/progress', 'chart', 'tabProgress'],
+  ['profile', '#/profile', 'user', 'tabProfile'],
+];
+
+let current = null;
+let cleanup = null;
+
+function renderTabs(active) {
+  $('#tabs').innerHTML = TABS.map(
+    ([k, href, ic, label]) =>
+      `<a href="${href}" class="tab ${k === active ? 'on' : ''}"><span class="tab-ic">${svg(ic, 22)}</span><span>${t(label)}</span></a>`
+  ).join('');
+}
+
+export function render({ keepScroll = false } = {}) {
+  const path = location.hash.replace(/^#\/?/, '').split('?')[0];
+  const view = $('#view');
+  const scroll = keepScroll ? window.scrollY : 0;
+
+  const prof = store.profile();
+  if (!prof.onboarded) {
+    cleanup && cleanup();
+    cleanup = null;
+    current = { static: true };
+    $('#tabs').style.display = 'none';
+    const v = welcomeView();
+    view.innerHTML = v.html;
+    v.mount && v.mount(view);
+    return;
+  }
+  $('#tabs').style.display = '';
+
+  for (const [re, fn, tab, opts = {}] of routes) {
+    const m = path.match(re);
+    if (!m) continue;
+    cleanup && cleanup();
+    cleanup = null;
+    current = { path, ...opts };
+    const v = fn(m);
+    view.innerHTML = v.html;
+    renderTabs(tab);
+    document.body.classList.toggle('in-workout', path === 'workout/active');
+    const c = v.mount && v.mount(view);
+    if (typeof c === 'function') cleanup = c;
+    window.scrollTo(0, scroll);
+    return;
+  }
+  location.hash = '#/today';
+}
+
+export function go(hash) {
+  if (location.hash === hash) render();
+  else location.hash = hash;
+}
+
+async function boot() {
+  // Hesap sistemi (Supabase) yapılandırılmışsa giriş iste
+  if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
+    const user = await auth.init();
+    if (!user) {
+      $('#tabs').style.display = 'none';
+      auth.renderLogin($('#view'), () => location.reload());
+      return;
+    }
+    store.openNamespace(user.id);
+    await store.sync();
+  } else {
+    store.openNamespace('local');
+  }
+
+  const prof = store.profile();
+  setLang(prof.lang || 'tr');
+
+  window.addEventListener('hashchange', () => render());
+  store.subscribe(() => {
+    if (current && !current.static) render({ keepScroll: true });
+  });
+  // Uygulama öne gelince eşitle ve günü tazele
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      store.sync();
+      if (current && !current.static) render({ keepScroll: true });
+    }
+  });
+  render();
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+boot();

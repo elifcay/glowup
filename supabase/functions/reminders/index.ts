@@ -1,0 +1,193 @@
+// GlowUp hatırlatıcı fonksiyonu (Supabase Edge Function, adı: reminders)
+// - GET            → bildirim aboneliği için herkese açık VAPID anahtarını döner
+// - POST {action:'test', endpoint} → o cihaza test bildirimi yollar
+// - POST {}        → (5 dakikada bir zamanlayıcı çağırır) saati gelen hatırlatmaları gönderir
+// VAPID anahtarları ilk çalışmada otomatik üretilip app_secrets tablosunda saklanır.
+import webpush from 'npm:web-push@3.6.7';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+  auth: { persistSession: false },
+});
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+const WINDOW_MIN = 10; // zamanlayıcı 5 dk'da bir; 10 dk pencere kaçırmayı önler
+
+async function vapidKeys() {
+  const { data } = await sb.from('app_secrets').select('key,value').in('key', ['vapid_public', 'vapid_private']);
+  const m = Object.fromEntries((data || []).map((r: any) => [r.key, r.value]));
+  if (m.vapid_public && m.vapid_private) return { publicKey: m.vapid_public, privateKey: m.vapid_private };
+  const k = webpush.generateVAPIDKeys();
+  await sb.from('app_secrets').upsert([
+    { key: 'vapid_public', value: k.publicKey },
+    { key: 'vapid_private', value: k.privateKey },
+  ]);
+  // Aynı anda iki çağrı üretmiş olabilir: kayıtlı olanı oku
+  const again = await sb.from('app_secrets').select('key,value').in('key', ['vapid_public', 'vapid_private']);
+  const m2 = Object.fromEntries((again.data || []).map((r: any) => [r.key, r.value]));
+  return { publicKey: m2.vapid_public, privateKey: m2.vapid_private };
+}
+
+type Sub = { endpoint: string; user_id: string; p256dh: string; auth: string };
+
+async function send(sub: Sub, payload: Record<string, unknown>) {
+  try {
+    await webpush.sendNotification(
+      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+      JSON.stringify(payload),
+      { TTL: 3600, urgency: 'high' },
+    );
+    return true;
+  } catch (e: any) {
+    if (e?.statusCode === 404 || e?.statusCode === 410) {
+      await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+    } else console.error('push error', e?.statusCode, e?.body || e?.message);
+    return false;
+  }
+}
+
+function localNow(tz: string) {
+  let parts: Record<string, string>;
+  try {
+    parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23',
+      }).formatToParts(new Date()).map((p) => [p.type, p.value]),
+    );
+  } catch {
+    return localNow('Europe/Istanbul');
+  }
+  const wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday);
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, weekday: wd, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+const toMin = (hm: string) => {
+  const [h, m] = String(hm).split(':').map(Number);
+  return h * 60 + m;
+};
+
+const TXT: Record<string, Record<string, string>> = {
+  tr: { face_yoga: 'Yüz yogası zamanı', skincare: 'Cilt bakımı zamanı', supplement: 'Takviye zamanı', skill: 'Bugünkü hedef', workout: 'Antrenman günü', measure: 'Ölçüm zamanı', measureBody: 'Kilonu ve ölçülerini kaydet', test: 'Bildirimler çalışıyor ✨', goal: 'Hedef' },
+  en: { face_yoga: 'Face yoga time', skincare: 'Skincare time', supplement: 'Supplement time', skill: 'Today\'s goal', workout: 'Workout day', measure: 'Measurement time', measureBody: 'Log your weight and measurements', test: 'Notifications are working ✨', goal: 'Goal' },
+};
+const EMOJI: Record<string, string> = { face_yoga: '🧘‍♀️', skincare: '🧴', supplement: '💊', skill: '🎯', workout: '🏋️', measure: '⚖️' };
+
+async function runReminders() {
+  const { data: subs } = await sb.from('push_subscriptions').select('*');
+  if (!subs?.length) return { users: 0, sent: 0 };
+  const byUser = new Map<string, Sub[]>();
+  for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
+  const userIds = [...byUser.keys()];
+
+  const { data: recs } = await sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['item', 'workout', 'profile', 'move']);
+  const since = new Date(Date.now() - 2 * 864e5).toISOString();
+  const { data: recent } = await sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['log', 'session']).gt('updated_at', since);
+
+  let sent = 0;
+  for (const uid of userIds) {
+    const mine = (recs || []).filter((r: any) => r.user_id === uid && !r.data?.deleted);
+    const profile = mine.find((r: any) => r.kind === 'profile')?.data || {};
+    const lang = profile.lang === 'en' ? 'en' : 'tr';
+    const T = TXT[lang];
+    const now = localNow(profile.tz || 'Europe/Istanbul');
+    const logs = new Map<string, any>();
+    const sessions: any[] = [];
+    for (const r of recent || []) {
+      if (r.user_id !== uid || r.data?.deleted) continue;
+      if (r.kind === 'log') logs.set(r.id, r.data);
+      else sessions.push(r.data);
+    }
+
+    const due: { ref: string; slot: string; title: string; body: string; url: string }[] = [];
+    const inWindow = (time: string, before = 0) => {
+      if (!time) return false;
+      const diff = now.minutes - ((toMin(time) - (Number(before) || 0) + 1440) % 1440);
+      return diff >= 0 && diff < WINDOW_MIN;
+    };
+    const isDue = (days: number[] | undefined, time: string, createdAt?: string, before = 0) => {
+      if (!time) return false;
+      if (createdAt && createdAt.slice(0, 10) > now.day) return false;
+      const d = days?.length ? days : [0, 1, 2, 3, 4, 5, 6];
+      if (!d.includes(now.weekday)) return false;
+      return inWindow(time, before);
+    };
+    // Başka güne taşınan tekrarlar: bugünden taşınanlar atlanır, bugüne gelenler eklenir
+    const moves = mine.filter((r: any) => r.kind === 'move').map((r: any) => r.data);
+    const movedAway = (type: string, ref: string, slot: string) => moves.some((m: any) => m.type === type && m.ref === ref && m.from === now.day && (type === 'workout' || m.slot === slot));
+    const movedIn = (type: string, ref: string) => moves.filter((m: any) => m.type === type && m.ref === ref && m.to === now.day);
+
+    for (const r of mine) {
+      const x = r.data;
+      if (r.kind === 'item') {
+        if (x.active === false || x.remind === false) continue;
+        const occ: { time: string; slot: string }[] = [];
+        for (const time of x.times || []) {
+          const slot = x.section === 'skill' ? '' : time;
+          if (isDue(x.days, time, x.createdAt, x.remindBefore) && !movedAway('item', x.id, slot)) occ.push({ time, slot });
+        }
+        for (const m of movedIn('item', x.id)) {
+          const time = m.slot || (x.times || [])[0];
+          if (inWindow(time, x.remindBefore)) occ.push({ time: `${time}@${m.from}`, slot: `${m.slot}@${m.from}` });
+        }
+        for (const { time, slot } of occ) {
+          if (logs.get(`${x.id}|${now.day}|${slot}`)?.done) continue;
+          let body = x.title;
+          if (x.section === 'supplement') body = [x.title, x.data?.dose, x.data?.usage].filter(Boolean).join(' · ');
+          else if (x.section === 'skill' && x.data?.target) body = `${x.title} · ${T.goal}: ${x.data.target} ${x.data.unit || ''}`;
+          else if (x.data?.rows?.length) body = `${x.title}: ${x.data.rows.map((y: any) => y.name).filter(Boolean).slice(0, 4).join(', ')}`;
+          due.push({ ref: x.id, slot: time, title: `${EMOJI[x.section] || '✨'} ${T[x.section] || 'GlowUp'}`, body, url: './#/today' });
+        }
+      } else if (r.kind === 'workout') {
+        if (x.active === false || x.remind === false) continue;
+        const dueToday = (isDue(x.days, x.time, x.createdAt, x.remindBefore) && !movedAway('workout', x.id, '')) || (movedIn('workout', x.id).length > 0 && inWindow(x.time, x.remindBefore));
+        if (!dueToday) continue;
+        if (sessions.some((s) => s.workoutId === x.id && s.day === now.day)) continue;
+        const names = (x.exercises || []).map((e: any) => e.name).slice(0, 4).join(', ');
+        due.push({ ref: x.id, slot: x.time, title: `${EMOJI.workout} ${T.workout}: ${x.name}`, body: names, url: './#/today' });
+      }
+    }
+    const mr = profile.measureReminder;
+    if (mr && isDue(mr.days, mr.time)) due.push({ ref: 'measure', slot: mr.time, title: `${EMOJI.measure} ${T.measure}`, body: T.measureBody, url: './#/profile' });
+
+    for (const d of due) {
+      // Önce kaydet: kayıt yeni oluştuysa gönder (çift gönderimi önler)
+      const { data: ins } = await sb
+        .from('notification_log')
+        .upsert({ user_id: uid, ref: d.ref, day: now.day, slot: d.slot }, { onConflict: 'user_id,ref,day,slot', ignoreDuplicates: true })
+        .select();
+      if (!ins?.length) continue;
+      for (const s of byUser.get(uid)!) if (await send(s, { title: d.title, body: d.body, tag: `${d.ref}-${d.slot}`, url: d.url })) sent++;
+    }
+  }
+  // Eski kayıtları temizle
+  await sb.from('notification_log').delete().lt('day', new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10));
+  return { users: userIds.length, sent };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try {
+    const keys = await vapidKeys();
+    if (req.method === 'GET') return json({ publicKey: keys.publicKey });
+    webpush.setVapidDetails('mailto:glowup@example.com', keys.publicKey, keys.privateKey);
+    const body = await req.json().catch(() => ({}));
+    if (body.action === 'test' && body.endpoint) {
+      const { data: sub } = await sb.from('push_subscriptions').select('*').eq('endpoint', body.endpoint).maybeSingle();
+      if (!sub) return json({ ok: false, error: 'subscription not found' }, 404);
+      const { data: prof } = await sb.from('records').select('data').eq('user_id', sub.user_id).eq('kind', 'profile').eq('id', 'me').maybeSingle();
+      const T = TXT[prof?.data?.lang === 'en' ? 'en' : 'tr'];
+      const ok = await send(sub, { title: 'GlowUp ✨', body: T.test, tag: 'test', url: './#/today' });
+      return json({ ok });
+    }
+    return json(await runReminders());
+  } catch (e: any) {
+    console.error(e);
+    return json({ error: String(e?.message || e) }, 500);
+  }
+});

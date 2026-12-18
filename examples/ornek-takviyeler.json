@@ -1,0 +1,43 @@
+{
+  "glowup": 1,
+  "mode": "replace",
+  "items": [
+    {
+      "section": "supplement",
+      "title": "D3 + K2",
+      "days": "all",
+      "times": [
+        "09:00"
+      ],
+      "data": {
+        "dose": "1000 IU",
+        "usage": "Kahvaltıyla"
+      }
+    },
+    {
+      "section": "supplement",
+      "title": "Omega-3",
+      "days": "all",
+      "times": [
+        "09:00",
+        "20:00"
+      ],
+      "data": {
+        "dose": "1 kapsül",
+        "usage": "Yemekle"
+      }
+    },
+    {
+      "section": "supplement",
+      "title": "Magnezyum",
+      "days": "all",
+      "times": [
+        "23:00"
+      ],
+      "data": {
+        "dose": "200 mg",
+        "usage": "Yatmadan önce"
+      }
+    }
+  ]
+}
