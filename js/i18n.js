@@ -55,9 +55,9 @@ const dict = {
     signOut: 'Çıkış yap', demoMode: 'Deneme modu: veriler sadece bu cihazda saklanır.', resetDemo: 'Tüm verileri sil', confirmReset: 'Bu cihazdaki tüm veriler silinsin mi?',
     loadSample: 'Örnek verileri yükle', welcome: 'GlowUp\'a hoş geldin', welcomeText: 'Kendi glow up rutinlerini kur, hatırlatıcılarla takip et.', getStarted: 'Başla',
     email: 'E-posta', password: 'Şifre', signIn: 'Giriş yap', signUp: 'Kayıt ol', haveAccount: 'Hesabın var mı? Giriş yap', noAccount: 'Hesabın yok mu? Kayıt ol',
-    checkEmail: 'E-postana gelen doğrulama linkine tıkla, sonra giriş yap.', syncing: 'Eşitleniyor…', offline: 'Çevrimdışı',
+    errLogin: 'E-posta ya da şifre hatalı.', errExists: 'Bu e-postayla zaten bir hesap var. Giriş yap.', errConfirm: 'E-postanı henüz onaylamadın. Gelen kutundaki linke tıkla.', errPassword: 'Şifre en az 6 karakter olmalı.', errRate: 'Çok fazla deneme oldu, birkaç dakika sonra tekrar dene.', checkEmail: 'E-postana gelen doğrulama linkine tıkla, sonra giriş yap.', syncing: 'Eşitleniyor…', offline: 'Çevrimdışı',
     // REP özellikleri
-    wlL1: 'Kendi', wlL2: 'ritmini', wlL3: 'bulmaya', wlQ: 'hazır mısın?', wlPlan: 'Planla', wlTrack: 'Takip et', wlGlow: 'Parla', wlNamePh: 'Adını yaz', wlSample: 'Örnek planla başla',
+    wlL1: 'Kendi', wlL2: 'ritmini', wlL3: 'bulmaya', wlQ: 'hazır mısın?', wlPlan: 'Planla', wlTrack: 'Takip et', wlGlow: 'Parla', username: 'Kullanıcı adı', wlNamePh: 'Sana nasıl hitap edelim?', wlSample: 'Örnek planla başla',
     workoutsTab: 'Antrenmanlar', openYoutube: "YouTube'da aç", removeFromWorkout: 'Antrenmandan çıkar',
     focusMode: 'Odak', listMode: 'Liste', skipped: 'atlandı', warmup: 'Isınma', cooldown: 'Soğuma', warmupPh: 'ör. 10 dk yürüyüş + dinamik esneme', cooldownPh: 'ör. Esneme', watchVideo: 'Videoyu izle',
     stepWord: 'Adım', allSetsDone: 'Tüm setler bitti', greatJob: 'Harika iş!', undoStep: 'Geri al', stop: 'Durdur', startTimer: 'Sayacı başlat',
@@ -126,9 +126,9 @@ const dict = {
     signOut: 'Sign out', demoMode: 'Demo mode: data is stored on this device only.', resetDemo: 'Delete all data', confirmReset: 'Delete all data on this device?',
     loadSample: 'Load sample data', welcome: 'Welcome to GlowUp', welcomeText: 'Build your glow-up routines and track them with reminders.', getStarted: 'Get started',
     email: 'Email', password: 'Password', signIn: 'Sign in', signUp: 'Sign up', haveAccount: 'Have an account? Sign in', noAccount: 'No account? Sign up',
-    checkEmail: 'Click the confirmation link in your email, then sign in.', syncing: 'Syncing…', offline: 'Offline',
+    errLogin: 'Wrong email or password.', errExists: 'An account with this email already exists. Sign in.', errConfirm: 'You have not confirmed your email yet. Click the link in your inbox.', errPassword: 'Password must be at least 6 characters.', errRate: 'Too many attempts, try again in a few minutes.', checkEmail: 'Click the confirmation link in your email, then sign in.', syncing: 'Syncing…', offline: 'Offline',
     // REP features
-    wlL1: 'Ready to', wlL2: 'find your', wlL3: 'rhythm?', wlQ: 'your pace, your glow', wlPlan: 'Plan', wlTrack: 'Track', wlGlow: 'Glow', wlNamePh: 'Your name', wlSample: 'Start with a sample plan',
+    wlL1: 'Ready to', wlL2: 'find your', wlL3: 'rhythm?', wlQ: 'your pace, your glow', wlPlan: 'Plan', wlTrack: 'Track', wlGlow: 'Glow', username: 'Username', wlNamePh: 'What should we call you?', wlSample: 'Start with a sample plan',
     workoutsTab: 'Workouts', openYoutube: 'Open in YouTube', removeFromWorkout: 'Remove from workout',
     focusMode: 'Focus', listMode: 'List', skipped: 'skipped', warmup: 'Warm-up', cooldown: 'Cool-down', warmupPh: 'e.g. 10 min walk + dynamic stretches', cooldownPh: 'e.g. Stretching', watchVideo: 'Watch video',
     stepWord: 'Step', allSetsDone: 'All sets done', greatJob: 'Great job!', undoStep: 'Undo', stop: 'Stop', startTimer: 'Start timer',

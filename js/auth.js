@@ -58,6 +58,18 @@ export async function signOut() {
   location.reload();
 }
 
+// Karşılama ekranındaki form buradan giriş/kayıt yapar
+export function submit(mode, creds) {
+  return mode === 'signin'
+    ? sb.auth.signInWithPassword(creds)
+    : sb.auth.signUp({ ...creds, options: { emailRedirectTo: location.origin + location.pathname } });
+}
+const PENDING = 'glowup:pending';
+export function savePending(p) { try { localStorage.setItem(PENDING, JSON.stringify(p)); } catch {} }
+export function takePending() {
+  try { const p = JSON.parse(localStorage.getItem(PENDING) || 'null'); localStorage.removeItem(PENDING); return p; } catch { return null; }
+}
+
 export function renderLogin(root, onDone) {
   setLang('tr');
   let mode = 'signin';

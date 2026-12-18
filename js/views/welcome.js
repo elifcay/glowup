@@ -5,10 +5,28 @@ import { t, setLang, getLang } from '../i18n.js';
 import { loadSample } from '../sample.js';
 import { render } from '../app.js';
 import { logoHtml } from '../logo.js';
+import * as auth from '../auth.js';
+import { esc } from '../util.js';
 
 
-export function welcomeView() {
+// withAuth: Supabase açıksa giriş/kayıt da bu ekranda yapılır (ayrı giriş ekranı yok)
+let authMode = 'signup';
+let authMsg = '';
+const AUTH_ERR = [[/invalid login/i, 'errLogin'], [/already registered|already exists/i, 'errExists'], [/not confirmed/i, 'errConfirm'], [/password.*(6|short|least)/i, 'errPassword'], [/rate limit|too many/i, 'errRate']];
+const authError = (m) => { const hit = AUTH_ERR.find(([re]) => re.test(m || '')); return hit ? t(hit[1]) : m; };
+export function welcomeView({ withAuth = false } = {}) {
   const lang = getLang();
+  const up = authMode === 'signup';
+  const go = `<button class="wl-go" id="go" type="submit" aria-label="${t('getStarted')}">${icon('right', 20)}</button>`;
+  const form = withAuth
+    ? `${up ? `<label class="wl-field"><span>${t('username')}</span><input id="name" autocomplete="nickname" required maxlength="24" placeholder="${t('wlNamePh')}"></label>` : ''}
+        <label class="wl-field"><span>${t('email')}</span><input id="email" type="email" autocomplete="email" required placeholder="ornek@mail.com"></label>
+        <label class="wl-field"><span>${t('password')}</span><input id="pw" type="password" minlength="6" required autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="••••••" enterkeyhint="go">${go}</label>
+        ${authMsg ? `<p class="wl-msg">${esc(authMsg)}</p>` : ''}
+        <div class="wl-row">${up ? `<label class="wl-tg"><input type="checkbox" id="sample" checked><span class="wl-sw"></span>${t('wlSample')}</label>` : ''}
+        <button type="button" class="wl-sw-mode" id="mode">${up ? t('haveAccount') : t('noAccount')}</button></div>`
+    : `<label class="wl-field"><span>${t('username')}</span><input id="name" autocomplete="nickname" maxlength="24" placeholder="${t('wlNamePh')}" enterkeyhint="go">${go}</label>
+        <label class="wl-tg"><input type="checkbox" id="sample" checked><span class="wl-sw"></span>${t('wlSample')}</label>`;
   const words = [
     ['wl-dot', '●', t('wlPlan')],
     ['wl-chk', '✓', t('wlTrack')],
@@ -29,22 +47,44 @@ export function welcomeView() {
           ${[...words, words[0]].map(([c, s, w]) => `<span><i class="${c}">${s}</i>${w}</span>`).join('')}
         </div></div>
       </div>
-      <form class="wl-login" id="wf">
-        <label class="wl-field"><span>${t('name')}</span><input id="name" autocomplete="given-name" placeholder="${t('wlNamePh')}" enterkeyhint="go">
-          <button class="wl-go" id="go" type="submit" aria-label="${t('getStarted')}">${icon('right', 20)}</button></label>
-        <label class="wl-tg"><input type="checkbox" id="sample" checked><span class="wl-sw"></span>${t('wlSample')}</label>
+      <form class="wl-login${withAuth ? ' wl-auth' : ''}" id="wf">
+        ${form}
       </form>
     </div>`,
     mount(root) {
+      const val = (id) => root.querySelector('#' + id)?.value ?? '';
       root.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => {
-        const name = root.querySelector('#name').value;
-        setLang(b.dataset.l); store.saveProfile({ lang: b.dataset.l }); render();
-        const n = document.querySelector('#name'); if (n) n.value = name;
+        const keep = { name: val('name'), email: val('email') };
+        setLang(b.dataset.l); store.saveProfile({ lang: b.dataset.l }); rerender();
+        for (const [k, v] of Object.entries(keep)) { const n = document.querySelector('#' + k); if (n) n.value = v; }
       }));
-      root.querySelector('#wf').onsubmit = (e) => {
+      const rerender = () => { const v = welcomeView({ withAuth }); root.innerHTML = v.html; v.mount(root); };
+      root.querySelector('#mode')?.addEventListener('click', () => {
+        const keep = { name: val('name'), email: val('email') };
+        authMode = authMode === 'signup' ? 'signin' : 'signup'; authMsg = '';
+        rerender();
+        for (const [k, v] of Object.entries(keep)) { const n = root.querySelector('#' + k); if (n) n.value = v; }
+      });
+      root.querySelector('#wf').onsubmit = async (e) => {
         e.preventDefault();
-        if (root.querySelector('#sample').checked) loadSample();
-        store.saveProfile({ name: root.querySelector('#name').value.trim(), lang: getLang(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, onboarded: true });
+        const sample = !!root.querySelector('#sample')?.checked;
+        if (withAuth) {
+          const btn = root.querySelector('#go');
+          btn.disabled = true;
+          // Ad ve örnek plan tercihi, e-posta onayından sonra da uygulanabilsin diye saklanır
+          if (authMode === 'signup') auth.savePending({ name: val('name').trim(), sample, lang: getLang() });
+          const res = await auth.submit(authMode, { email: val('email').trim(), password: val('pw') });
+          btn.disabled = false;
+          const keep = { name: val('name'), email: val('email') };
+          if (res.error) authMsg = authError(res.error.message);
+          else if (!res.data.session) { authMsg = t('checkEmail'); authMode = 'signin'; }
+          else { location.reload(); return; }
+          rerender();
+          for (const [k, v] of Object.entries(keep)) { const n = root.querySelector('#' + k); if (n) n.value = v; }
+          return;
+        }
+        if (sample) loadSample();
+        store.saveProfile({ name: val('name').trim(), lang: getLang(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, onboarded: true });
         location.hash = '#/today';
         render();
       };

@@ -1,5 +1,5 @@
 // GlowUp service worker: uygulama dosyalarını önbelleğe alır, push bildirimlerini gösterir
-const CACHE = 'glowup-v22';
+const CACHE = 'glowup-v24';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/config.js', './js/store.js', './js/model.js', './js/util.js', './js/i18n.js', './js/ui.js', './js/icons.js',
@@ -22,8 +22,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // no-cache: her açılışta sunucuya sorar (değişmediyse 304, hızlı); güncellemeler hemen görünür
+  const req = e.request.mode === 'navigate' ? new Request(e.request.url, { cache: 'no-cache' }) : new Request(e.request, { cache: 'no-cache' });
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));

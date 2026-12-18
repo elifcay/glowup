@@ -12,6 +12,7 @@ import { progressView } from './views/progress.js';
 import { profileView, importView, bodyView } from './views/profile.js';
 import { welcomeView } from './views/welcome.js';
 import * as auth from './auth.js';
+import { loadSample } from './sample.js';
 import { faceView } from './views/faceyoga.js';
 
 const routes = [
@@ -95,12 +96,24 @@ async function boot() {
   if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
     const user = await auth.init();
     if (!user) {
+      // Giriş/kayıt karşılama ekranının içinde
+      store.openNamespace('local');
+      setLang(store.profile().lang || 'tr');
       $('#tabs').style.display = 'none';
-      auth.renderLogin($('#view'), () => location.reload());
+      const v = welcomeView({ withAuth: true });
+      $('#view').innerHTML = v.html;
+      v.mount($('#view'));
       return;
     }
     store.openNamespace(user.id);
     await store.sync();
+    // İlk girişte ayrı bir ekran gösterme: karşılamada yazılan ad ve örnek plan tercihi uygulanır
+    if (!store.profile().onboarded) {
+      const p = auth.takePending() || {};
+      setLang(p.lang || 'tr');
+      if (p.sample) loadSample();
+      store.saveProfile({ name: p.name || (user.email || '').split('@')[0], lang: p.lang || 'tr', tz: Intl.DateTimeFormat().resolvedOptions().timeZone, onboarded: true });
+    }
   } else {
     store.openNamespace('local');
   }

@@ -138,7 +138,7 @@ export function profileView() {
 function nameSheet(prof) {
   openSheet(
     `<h3>${t('editProfile')}</h3>
-     <label class="field"><span>${t('name')}</span><input id="nm" value="${esc(prof.name || '')}"></label>
+     <label class="field"><span>${t('username')}</span><input id="nm" maxlength="24" value="${esc(prof.name || '')}"></label>
      <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn primary grow" id="ok">${t('save')}</button></div>`,
     (el, close) => {
       el.querySelector('#ok').onclick = () => { store.saveProfile({ name: el.querySelector('#nm').value.trim() }); close(); };
