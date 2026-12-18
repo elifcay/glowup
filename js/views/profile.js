@@ -113,12 +113,13 @@ export function profileView() {
       root.querySelector('[data-lang]').onclick = () => { const l = getLang() === 'tr' ? 'en' : 'tr'; relocalizeSample(getLang(), l); setLang(l); store.saveProfile({ lang: l }); go('#/profile'); };
       root.querySelector('#mset').onclick = () => measureSettings(prof);
       root.querySelector('#notif').onclick = async () => {
-        if (push.status() === 'granted' || push.status() === 'unsupported' || !CONFIG.supabaseUrl) return;
+        if (push.status() === 'unsupported' || !CONFIG.supabaseUrl) return;
+        // İzin önceden verilmiş olsa da aboneliği sunucuya yeniden kaydeder
         const r = await push.enable();
         if (r.message) toast(r.message, 4000);
         go('#/profile');
       };
-      root.querySelector('#testn')?.addEventListener('click', () => push.test());
+      root.querySelector('#testn')?.addEventListener('click', async () => { const r = await push.test(); if (r?.message) toast(r.message, 5000); });
       root.querySelector('#mrem').onchange = (e) => store.saveProfile({ measureReminder: e.target.checked ? { days: [1], time: '08:00' } : null });
       root.querySelector('#exptpl').onclick = () => download(`glowup-sablon-${dayKey()}.json`, importer.exportTemplate());
       root.querySelector('#expall').onclick = () => download(`glowup-yedek-${dayKey()}.json`, importer.exportBackup());

@@ -7,7 +7,14 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+// Yeni projelerde anahtarlar SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS içinde; eski projelerde legacy değişkenler
+const keyOf = (dict: string, legacy: string) => {
+  try { const d = JSON.parse(Deno.env.get(dict) || '{}'); if (d.default) return d.default as string; } catch { /* yok */ }
+  return Deno.env.get(legacy) || '';
+};
+const SECRET_KEY = keyOf('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
+const PUBLIC_KEY = keyOf('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, SECRET_KEY, {
   auth: { persistSession: false },
 });
 
@@ -172,18 +179,32 @@ async function runReminders() {
 }
 
 // Kullanıcı adı + şifre → oturum. Bilinmeyen ad ile yanlış şifre aynı hatayı verir.
-async function login(username: string, password: string) {
+// Şifre kontrolü, uygulamanın kendi gönderdiği publishable/anon anahtarla Supabase Auth'a yapılır.
+async function login(username: string, password: string, apikey: string) {
   const u = username.trim();
   if (!u || !password) return { error: 'invalid' };
-  const { data: row } = await sb.from('usernames').select('user_id').ilike('username', u.replace(/[\\%_]/g, (c) => '\\' + c)).maybeSingle();
+  const { data: row, error: e1 } = await sb.from('usernames').select('user_id').ilike('username', u.replace(/[\\%_]/g, (c) => '\\' + c)).maybeSingle();
+  if (e1) { console.error('lookup', e1); return { error: 'lookup_failed' }; }
   if (!row) return { error: 'invalid' };
-  const { data: au } = await sb.auth.admin.getUserById(row.user_id);
+  const { data: au, error: e2 } = await sb.auth.admin.getUserById(row.user_id);
+  if (e2) { console.error('admin', e2); return { error: 'lookup_failed' }; }
   const email = au?.user?.email;
   if (!email) return { error: 'invalid' };
-  const anon = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false } });
-  const { data, error } = await anon.auth.signInWithPassword({ email, password });
-  if (error || !data.session) return { error: /confirm/i.test(error?.message || '') ? 'not_confirmed' : 'invalid' };
-  return { access_token: data.session.access_token, refresh_token: data.session.refresh_token };
+  const key = PUBLIC_KEY || apikey;
+  const r = await fetch(Deno.env.get('SUPABASE_URL') + '/auth/v1/token?grant_type=password', {
+    method: 'POST',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = String(d.error_description || d.msg || d.message || d.error_code || '');
+    if (/confirm/i.test(msg)) return { error: 'not_confirmed' };
+    if (/invalid.*(grant|credentials)/i.test(msg) || d.error_code === 'invalid_credentials') return { error: 'invalid' };
+    console.error('auth', r.status, msg);
+    return { error: 'auth_failed', status: r.status };
+  }
+  return { access_token: d.access_token, refresh_token: d.refresh_token };
 }
 
 Deno.serve(async (req) => {
@@ -191,7 +212,7 @@ Deno.serve(async (req) => {
   try {
     if (req.method === 'POST') {
       const peek = await req.clone().json().catch(() => ({}));
-      if (peek.action === 'login') return json(await login(String(peek.username || ''), String(peek.password || '')));
+      if (peek.action === 'login') return json(await login(String(peek.username || ''), String(peek.password || ''), req.headers.get('apikey') || ''));
     }
     const keys = await vapidKeys();
     if (req.method === 'GET') return json({ publicKey: keys.publicKey });

@@ -12,6 +12,7 @@ import { progressView } from './views/progress.js';
 import { profileView, importView, bodyView } from './views/profile.js';
 import { welcomeView } from './views/welcome.js';
 import * as auth from './auth.js';
+import * as push from './push.js';
 import { loadSample } from './sample.js';
 import { faceView } from './views/faceyoga.js';
 
@@ -140,6 +141,8 @@ async function boot() {
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // Bildirim izni varsa aboneliği sessizce sunucuya tazele (sunucu sonradan kurulduysa da kayıt olur)
+    if (CONFIG.supabaseUrl && auth.client() && push.status() === 'granted') setTimeout(() => push.enable().catch(() => {}), 3000);
   }
 }
 

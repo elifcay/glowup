@@ -41,16 +41,18 @@ export async function enable() {
 
 export async function test() {
   const reg = await navigator.serviceWorker.ready;
-  if (CONFIG.supabaseUrl) {
+  if (CONFIG.supabaseUrl && auth.client()) {
+    // Önce aboneliğin sunucuda kayıtlı olduğundan emin ol, sonra sunucudan gerçek bir bildirim iste
+    const r = await enable();
+    if (!r.ok) return r;
     const sub = await reg.pushManager.getSubscription();
-    if (sub) {
-      await fetch(fnUrl(), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey },
-        body: JSON.stringify({ action: 'test', endpoint: sub.endpoint }),
-      });
-      return;
-    }
+    const res = await fetch(fnUrl(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey },
+      body: JSON.stringify({ action: 'test', endpoint: sub.endpoint }),
+    }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+    return res.ok ? { ok: true } : { message: res.error || t('notifTestFail') };
   }
   reg.showNotification('GlowUp', { body: t('notifOn'), icon: 'icons/icon-192.png', badge: 'icons/badge.png' });
+  return { ok: true };
 }
