@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1f1f">
+<title>GlowUp nedir, nasıl kullanılır?</title>
+<meta name="description" content="GlowUp'ı telefonuna kur, rutinlerini ve antrenmanlarını ekle, arkadaşlarınla paylaş. Videolu, adım adım rehber.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GlowUp nedir, nasıl kullanılır?">
+<meta property="og:description" content="Telefonuna kurmaktan ilk rutinine kadar, videolu adım adım rehber.">
+<meta property="og:url" content="https://elifcay.github.io/glowup/rehber/">
+<meta property="og:image" content="https://elifcay.github.io/glowup/rehber/m/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-title" content="GlowUp">
+<!-- Biri yanlislikla bu sayfayi ana ekrana eklerse rehber degil uygulama kurulsun -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#1f1f1f;--card:#2a2a2a;--line:#3b3b3d;--text:#f3f3f1;--muted:#a9a9ae;--mg:#c443ad;--orange:#e2450f;--lime:#cfe56e;--grad:linear-gradient(115deg,#9a2ab6 0%,#b3308f 42%,#d03b3a 74%,#e2450f 100%);--nav:54px;--pw:clamp(214px,calc((100svh - 168px)*.4624),min(74vw,286px))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 14px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.btn,.seg button{font-family:Archivo,Inter,sans-serif}
+h1,h2{font-stretch:125%;font-weight:900;text-transform:uppercase;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(27px,9.6vw,66px)}
+h2{font-size:clamp(24px,7.4vw,44px)}
+h3{font-size:20px;font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--lime)}b{font-weight:650}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:8px}
+.in{max-width:980px;margin:0 auto;padding:0 20px}
+.mut{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:16px;border:1px solid var(--line);background:none;color:var(--text);font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--grad);border:0;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+.hero{position:relative;overflow:hidden;padding:26px 0 0}
+.hero:before{content:"";position:absolute;inset:-30% -30% 20%;z-index:-1;background:radial-gradient(46% 46% at 32% 34%,#a32bb4cc,transparent 70%),radial-gradient(44% 44% at 72% 52%,#d8421fb0,transparent 72%);filter:blur(30px)}
+.logo{font:900 20px Archivo;font-stretch:125%;display:inline-flex;align-items:flex-start}
+.logo svg{width:20px;height:20px;margin:-6px 0 0 -1px}
+.hero h1{margin:56px 0 16px}.hero h1 em{font-style:normal;color:var(--lime);display:block}
+.hero p{font-size:18px;max-width:34ch;margin-bottom:24px}
+.hero .ph{margin:38px auto 0;aspect-ratio:auto;height:290px;border-radius:36px 36px 0 0}.hero .ph img{height:auto}
+
+nav{position:sticky;top:0;z-index:20;background:#1f1f1ff2;border-block:1px solid #333}
+nav div{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;height:var(--nav);align-items:center;padding:0 14px;max-width:980px;margin:auto}
+nav div::-webkit-scrollbar{display:none}
+nav a{flex:none;color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px;padding:10px 12px;border-radius:12px;white-space:nowrap}
+nav a.on{color:#fff;background:#38383a}
+
+section{padding:64px 0 8px}
+section>.in>h2{margin-bottom:12px}
+.lead{font-size:17px;color:#d6d6d6;max-width:58ch}
+.feat{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:0}
+.feat li{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:15px 0;border-top:1px solid #343436}
+.feat i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#1c1c1c}
+.feat svg,.tile svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat b{display:block}
+.note{margin-top:22px;padding:15px 17px;border-radius:18px;background:#2b2e20;border:1px solid #59632e;font-size:15.5px}
+.note.w{background:#33241d;border-color:#7a4021}
+.note b{color:var(--lime)}.note.w b{color:#ffa277}
+.note .btn{margin-top:12px;min-height:44px;font-size:15px}
+
+/* telefon + video */
+.ph{position:relative;width:var(--pw);aspect-ratio:640/1384;margin:0 auto;border-radius:36px;background:#141414;box-shadow:0 0 0 2px #4a4a4d,0 0 0 8px #101010,0 24px 50px #0007;overflow:hidden}
+.ph img,.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pb{position:absolute;inset:0;width:100%;background:none;border:0;padding:0;cursor:pointer;color:#fff}
+.pb span{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:50%;background:#000a;display:grid;place-items:center;transition:opacity .2s}
+.pb span:after{content:"";border:13px solid transparent;border-left:21px solid #fff;margin-left:21px}
+.playing .pb span{opacity:0}
+.clip{margin-top:52px;display:grid;gap:20px}
+.clip .hd p{margin-top:7px;color:#d0d0d0;max-width:56ch}
+.clip ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+.clip li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.clip li:before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#3a3a3c;font-weight:700;font-size:14px}
+.clip li>span{padding-top:3px}
+.sg{display:none;gap:5px;width:min(100%,360px);margin:0 auto}
+.sg button{flex:1;height:32px;background:none;border:0;padding:13px 0;cursor:pointer}
+.sg button i{display:block;height:5px;border-radius:5px;background:#454548}
+.sg button.on i{background:var(--lime)}
+@media(prefers-reduced-motion:no-preference){.js .clip .sg{display:flex}}
+@media(max-width:799px) and (prefers-reduced-motion:no-preference){
+ .js .clip{gap:12px}.js .clip .hd{margin-bottom:10px}
+ .js article.clip ol{width:min(100%,360px);margin:0 auto 10px;order:2}.js article.clip .sg{order:1}.js article.clip .ph{order:3}
+ .js article.clip li{grid-area:1/1;opacity:0;transition:opacity .25s}
+ .js article.clip li.on{opacity:1}
+ .js .clip li.on:before{background:var(--lime);color:#1c1c1c}
+}
+@media(min-width:800px){
+ :root{--pw:286px}
+ .clip{grid-template-columns:286px 1fr;column-gap:64px;grid-template-rows:auto auto 1fr;margin-top:84px}
+ .clip .ph{grid-column:1;grid-row:1/4}.clip .hd{grid-column:2;padding-top:40px}.clip ol{grid-column:2;align-content:start}
+ .clip .sg{display:none!important}
+ .clip li{padding:9px 12px;margin-left:-12px;border-radius:14px;cursor:pointer}
+ .clip li.on{background:#2d2d2f}.clip li.on:before{background:var(--lime);color:#1c1c1c}
+ .clip h3{font-size:26px}
+ .hero{padding:34px 0 70px}.hero .in{display:grid;grid-template-columns:1fr 286px;gap:40px;align-items:center}.hero .ph{margin:0;height:auto;aspect-ratio:640/1384;border-radius:36px}
+ .feat{grid-template-columns:1fr 1fr;column-gap:40px}
+ section{padding-top:100px}
+}
+
+/* kurulum cizimleri */
+.seg{display:flex;background:#2c2c2e;border:1px solid var(--line);border-radius:18px;padding:5px;margin:24px 0 4px;max-width:430px}
+.seg button{flex:1;min-height:48px;border:0;border-radius:14px;background:none;color:var(--muted);font-size:16px;font-weight:800;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--grad);color:#fff}
+.ins{list-style:none;margin:0;padding:0;counter-reset:k}
+.ins>li{counter-increment:k;padding:34px 0;border-bottom:1px solid #343436;display:grid;gap:26px}
+.ins>li:last-child{border:0}
+.ins .t{display:grid;grid-template-columns:38px 1fr;column-gap:13px}
+.ins .t:before{content:counter(k);grid-row:1/3;width:38px;height:38px;border-radius:50%;background:var(--lime);color:#1c1c1c;display:grid;place-items:center;font:900 18px Archivo}
+.ins .t h3{align-self:center;min-height:38px;display:flex;align-items:center}
+.ins .t p{grid-column:2;color:#d0d0d0;margin-top:4px}
+.ins .t .row{grid-column:2;margin-top:14px}
+.ins .btn{min-height:46px;padding:0 16px;font-size:15px}
+@media(min-width:800px){.ins>li{grid-template-columns:1fr 330px;gap:50px;align-items:center}}
+.dv{width:min(100%,310px);height:330px;margin:0 auto;position:relative;overflow:hidden;background:#fff;color:#111;font:400 14px/1.3 -apple-system,Roboto,Inter,sans-serif;box-shadow:0 0 0 7px #0f0f0f,0 0 0 9px #4a4a4d;user-select:none}
+.dv.b{border-radius:0 0 34px 34px;margin-bottom:10px}.dv.t{border-radius:34px 34px 0 0;margin-top:10px}.dv.f{border-radius:34px;margin-block:10px}
+.dv svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px;display:block}
+.pg{position:absolute;inset:0;background:#1f1f1f url(m/p-kayit.webp) 50% 8%/100% auto}
+.b .pg{background-position:50% 62%}
+.hit{position:relative;z-index:2}
+.hit:after{content:"";position:absolute;inset:-5px;border:3px solid #ff3d7f;border-radius:inherit;box-shadow:0 0 0 5px #ff3d7f40;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.hit:after{animation:h 1.5s ease-in-out infinite}}
+@keyframes h{50%{box-shadow:0 0 0 11px #ff3d7f1f}}
+.ib{position:absolute;left:12px;right:12px;bottom:20px;display:flex;gap:8px;align-items:center}
+.ib>*{height:46px;border-radius:23px;background:#f4f4f6;display:grid;place-items:center;box-shadow:0 2px 12px #0005}
+.ib .c{width:46px;flex:none}.ib .u{flex:1;font-weight:500;font-size:14px}
+.ibo{position:absolute;left:0;right:0;bottom:0;background:#f4f4f6;color:#0a7aff;display:flex;justify-content:space-around;padding:12px 6px 26px}
+.ibo>span{width:38px;height:34px;border-radius:10px;display:grid;place-items:center}
+.ibo .u{position:absolute;left:12px;right:12px;bottom:78px;width:auto;background:#fff;color:#111;border-radius:12px;height:42px;font-weight:500;box-shadow:0 2px 10px #0003}
+.old{width:min(100%,310px);margin:0 auto;text-align:center;font-size:14.5px;color:var(--muted)}
+.old .dv{height:150px;margin-top:0}
+.mn{position:absolute;right:12px;bottom:20px;width:218px;background:#f8f8fa;border-radius:24px;padding:8px;box-shadow:0 8px 34px #0008}
+.mn div,.sh div.l div{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px}
+.sh{position:absolute;left:0;right:0;bottom:0;top:20px;background:#f2f2f6;border-radius:22px 22px 0 0;padding:14px}
+.sh .h{display:flex;gap:10px;align-items:center;font-size:13px;padding-bottom:12px}.sh .h img,.add img{width:40px;height:40px;border-radius:10px}
+.sh small,.add small{color:#777;display:block}
+.sh .l{background:#fff;border-radius:14px}.sh .l div{justify-content:space-between;border-radius:12px;padding:11px 14px;font-size:15px}
+.sh .l div+div:not(.hit){border-top:1px solid #eee}
+.sh .ap{display:flex;gap:14px;padding:2px 0 14px}.sh .ap i{width:48px;height:48px;border-radius:12px;background:#d9d9e0}
+.add .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;padding:6px 2px 18px}
+.add .top span:first-child{color:#0a7aff;font-weight:400}.add .top .hit{background:#0a7aff;color:#fff;padding:7px 15px;border-radius:17px}
+.add .bx{background:#fff;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:12px;justify-content:space-between}
+.tg{width:48px;height:29px;border-radius:15px;background:#34c759;position:relative;flex:none}.tg:after{content:"";position:absolute;right:2px;top:2px;width:25px;height:25px;border-radius:50%;background:#fff}
+.hm{position:absolute;inset:0;background:linear-gradient(160deg,#3c5a8f,#83628f 60%,#d08a78);display:grid;grid-template-columns:repeat(4,1fr);gap:18px 14px;padding:40px 20px;align-content:start;color:#fff;font-size:11.5px;text-align:center}
+.hm i,.hm img{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#ffffff38;margin-bottom:4px}
+.hm .hit{border-radius:16px}
+.at{position:absolute;left:0;right:0;top:0;background:#fff;display:flex;align-items:center;gap:10px;padding:34px 10px 10px}
+.at .u{flex:1;height:40px;border-radius:20px;background:#eceef3;display:flex;align-items:center;padding:0 15px;font-size:14px}
+.at .d{width:34px;height:38px;border-radius:12px;display:grid;place-items:center}
+.at .n{width:22px;height:22px;border:2px solid #444;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700}
+.am{position:absolute;right:8px;top:36px;width:228px;background:#fff;border-radius:10px;box-shadow:0 6px 30px #0008;padding:8px}
+.am div{padding:11px 12px;border-radius:8px;font-size:15px}
+.dm{position:absolute;inset:0;background:#0009}
+.ad{position:absolute;left:18px;right:18px;top:84px;background:#f5f3f8;border-radius:26px;padding:22px}
+.ad b{font-size:18px;font-weight:500}.ad .x{display:flex;gap:12px;align-items:center;margin:18px 0 22px}.ad img{width:42px;height:42px;border-radius:11px}.ad small{display:block;color:#666}
+.ad .y{display:flex;justify-content:flex-end;gap:12px;color:#1a5fd0;font-weight:600}.ad .y span{padding:9px 14px;border-radius:18px}
+
+/* sekmeler */
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:26px calc(50% - 50vw) 0;padding:12px max(20px,calc(50vw - 470px)) 34px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.tile{flex:none;width:min(80vw,310px);scroll-snap-align:center}
+.tile .ph{width:min(70vw,262px)}
+.tile h3{margin:26px 0 8px;display:flex;align-items:center;gap:9px}.tile h3 svg{color:var(--mg)}
+.tile ul{margin:0;padding-left:18px;color:#d0d0d0}.tile li{margin:4px 0}
+.dots{display:flex;justify-content:center;gap:2px;margin-top:-14px}
+.dots button{width:30px;height:30px;border:0;background:none;padding:11px;cursor:pointer}.dots i{display:block;width:8px;height:8px;border-radius:50%;background:#555}.dots .on i{background:var(--lime)}
+
+.more{margin-top:44px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:22px}
+.more ul{margin:10px 0 0;padding-left:19px;color:#d6d6d6}.more li{margin:8px 0}
+.rx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;padding:0!important;font-size:14.5px;text-align:center}.rx li{margin:0}.rx span{display:block;font-size:26px;line-height:1.3}
+details{border-top:1px solid #3a3a3c}details:last-child{border-bottom:1px solid #3a3a3c}
+summary{padding:17px 34px 17px 0;font-weight:650;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:6px;top:12px;font-size:24px;font-weight:400;color:var(--lime)}details[open] summary:after{content:"–"}
+details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
+.faq{margin-top:22px}
+.end{text-align:center;margin-top:70px;padding:64px 20px calc(70px + env(safe-area-inset-bottom));background:radial-gradient(60% 90% at 50% 100%,#a32bb480,transparent),radial-gradient(50% 70% at 75% 100%,#e2450f70,transparent)}
+.end p{margin:12px auto 24px;max-width:36ch}
+.end .row{justify-content:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="lst" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+ <symbol id="dmb" viewBox="0 0 24 24"><path d="M8 12h8M6 6v12M18 6v12M3 9v6M21 9v6"/></symbol>
+ <symbol id="bar" viewBox="0 0 24 24"><path d="M3 21h18M6 21v-7M12 21V4M18 21V10"/></symbol>
+ <symbol id="usr" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+ <symbol id="frd" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 14a7 7 0 0 1 3 7"/></symbol>
+ <symbol id="bel" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></symbol>
+ <symbol id="shr" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></symbol>
+ <symbol id="bk" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+ <symbol id="fw" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="boo" viewBox="0 0 24 24"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></symbol>
+ <symbol id="tab" viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></symbol>
+ <symbol id="mor" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></symbol>
+ <symbol id="ver" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.6"/></symbol>
+ <symbol id="pls" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+</svg>
+
+<header class="hero"><div class="in">
+ <div>
+  <span class="logo">GLOWUP<svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#fff" d="M90 8c2 60 22 82 84 84-62 2-82 24-84 84-2-60-22-82-84-84 62-2 82-24 84-84z"/><path fill="#d8f45a" d="M140 88c1 33 12 45 46 46-34 1-45 13-46 46-1-33-12-45-46-46 34-1 45-13 46-46z"/></svg></span>
+  <h1>GlowUp nedir, <em>nasıl kullanılır?</em></h1>
+  <p>Telefonuna kurmaktan ilk rutinine kadar her şey, kısa videolarla.</p>
+  <div class="row"><a class="btn p" href="#kurulum">Kuruluma geç</a><a class="btn" href="../">GlowUp'ı aç</a></div>
+ </div>
+ <div class="ph"><img src="m/s-bugun.webp" alt="GlowUp ana ekranı" width="780" height="1688"></div>
+</div></header>
+
+<nav aria-label="Bölümler"><div>
+ <a href="#nedir">Nedir</a><a href="#kurulum">Kurulum</a><a href="#hesap">Hesap</a><a href="#sekmeler">Sekmeler</a><a href="#rutinler">Rutinler</a><a href="#gun">Günlük</a><a href="#antrenman">Antrenman</a><a href="#ilerleme">İlerleme</a><a href="#arkadaslar">Arkadaşlar</a><a href="#plan">Plan yükle</a><a href="#profil">Profil</a><a href="#sorular">Sorular</a>
+</div></nav>
+
+<main>
+<section id="nedir"><div class="in">
+ <h2>GlowUp nedir?</h2>
+ <p class="lead">Kendine iyi gelen her şeyi tek yerde planladığın bir ajanda. Ne zaman ne yapacağını görürsün, yaptıkça işaretlersin, günün dolduğunda konfetiler patlar.</p>
+ <ul class="feat">
+  <li><i style="background:var(--lime)"><svg><use href="#cal"/></svg></i><div><b>Rutinlerini planla</b><span class="mut">Cilt bakımı, yüz yogası, takviyeler, yeni beceriler ve kendi açacağın bölümler.</span></div></li>
+  <li><i style="background:#ee6a3c"><svg><use href="#dmb"/></svg></i><div><b>Antrenmanını yap</b><span class="mut">Setler, kilolar, dinlenme sayacı ve hareket videoları hazır.</span></div></li>
+  <li><i style="background:#e79a3f"><svg><use href="#bel"/></svg></i><div><b>Unutma</b><span class="mut">İstediğin rutin için, istediğin saatte bildirim gelir.</span></div></li>
+  <li><i style="background:#b58be0"><svg><use href="#bar"/></svg></i><div><b>İlerlemeni gör</b><span class="mut">Serin, haftaların ve ölçülerin grafik olarak önünde.</span></div></li>
+  <li><i style="background:#e07fd0"><svg><use href="#frd"/></svg></i><div><b>Arkadaşlarınla yap</b><span class="mut">Birbirinize rutin gönderin, alkış ve alev atın.</span></div></li>
+ </ul>
+ <p class="note"><b>Uygulama mağazasında aramana gerek yok.</b> GlowUp bir linkle açılır, ana ekranına eklersin ve normal bir uygulama gibi kullanırsın.</p>
+</div></section>
+
+<section id="kurulum"><div class="in">
+ <h2>Telefonuna kur</h2>
+ <p class="lead">Yaklaşık bir dakika sürer. Telefonunu seç, adımları sırayla yap.</p>
+ <p class="note w" id="inapp" hidden><b>Bu sayfa başka bir uygulamanın içinde açılmış.</b> Kurulum buradan yapılamaz. Linki kopyalayıp iPhone'da Safari'ye, Android'de Chrome'a yapıştır.</p>
+ <div class="seg" role="tablist" aria-label="Telefon"><button role="tab" id="bi" aria-controls="ios" aria-selected="true">iPhone</button><button role="tab" id="ba" aria-controls="and" aria-selected="false">Android</button></div>
+
+ <ol class="ins" id="ios" role="tabpanel" aria-labelledby="bi">
+  <li><div class="t"><h3>GlowUp'ı Safari'de aç</h3><p>Aşağıdaki düğmeye dokun. Açılan sayfa Safari değilse linki kopyala, Safari'yi aç ve adres çubuğuna yapıştır.</p><div class="row"><a class="btn p" href="../" target="_blank" rel="noopener">GlowUp'ı aç</a><button class="btn cp">Linki kopyala</button></div></div>
+   <div class="dv b" aria-hidden="true"><div class="pg"></div><div class="ib"><span class="c"><svg><use href="#bk"/></svg></span><span class="u hit">elifcay.github.io</span><span class="c"><svg><use href="#mor"/></svg></span></div></div></li>
+  <li><div class="t"><h3>Üç noktaya dokun</h3><p>Ekranın altında, adresin sağında. Sende üç nokta yerine yukarı oklu kare varsa ona dokun ve 4. adıma geç.</p></div>
+   <div><div class="dv b" style="height:230px" aria-hidden="true"><div class="pg"></div><div class="ib"><span class="c"><svg><use href="#bk"/></svg></span><span class="u">elifcay.github.io</span><span class="c hit"><svg><use href="#mor"/></svg></span></div></div>
+   <div class="old" style="margin-top:22px"><p style="margin-bottom:10px">Alt çubuğun böyleyse:</p><div class="dv b" aria-hidden="true"><div class="pg"></div><div class="ibo"><span class="u">elifcay.github.io</span><span><svg><use href="#bk"/></svg></span><span><svg><use href="#fw"/></svg></span><span class="hit"><svg><use href="#shr"/></svg></span><span><svg><use href="#boo"/></svg></span><span><svg><use href="#tab"/></svg></span></div></div></div></div></li>
+  <li><div class="t"><h3>Paylaş'a dokun</h3><p>Açılan menüde, yukarı oklu kare simgesinin yanında.</p></div>
+   <div class="dv b" aria-hidden="true"><div class="pg"></div><div class="dm" style="background:#0004"></div><div class="mn"><div class="hit"><svg><use href="#shr"/></svg>Paylaş</div><div><svg><use href="#boo"/></svg>Yer İşareti Ekle</div><div><svg><use href="#tab"/></svg>Yeni Sekme</div></div></div></li>
+  <li><div class="t"><h3>Ana Ekrana Ekle'yi seç</h3><p>Listeyi aşağı kaydırınca çıkar. Göremezsen en alttaki Eylemleri Düzenle'ye dokunup oradan ekleyebilirsin.</p></div>
+   <div class="dv b" aria-hidden="true"><div class="pg"></div><div class="dm"></div><div class="sh"><div class="h"><img src="../icons/icon-192.png" alt=""><span>GlowUp<small>elifcay.github.io</small></span></div><div class="ap"><i></i><i></i><i></i><i></i></div><div class="l"><div>Kopyala<svg><use href="#tab"/></svg></div><div>Yer İşareti Ekle<svg><use href="#boo"/></svg></div><div class="hit">Ana Ekrana Ekle<svg><use href="#pls"/></svg></div></div></div></div></li>
+  <li><div class="t"><h3>Ekle'ye dokun</h3><p>"Web Uygulaması Olarak Aç" satırı varsa açık kalsın. Bu satır sende yoksa sorun değil.</p></div>
+   <div class="dv b" aria-hidden="true"><div class="pg"></div><div class="dm"></div><div class="sh add"><div class="top"><span>İptal</span><span>Ana Ekrana Ekle</span><span class="hit">Ekle</span></div><div class="bx" style="justify-content:flex-start"><img src="../icons/icon-192.png" alt=""><span>GlowUp<small>elifcay.github.io/glowup</small></span></div><div class="bx"><span>Web Uygulaması Olarak Aç</span><span class="tg"></span></div></div></div></li>
+  <li><div class="t"><h3>Artık hep bu simgeden aç</h3><p>Safari'yi kapat, ana ekrandaki GlowUp'a dokun ve hesabını burada aç. iPhone'da bildirimler sadece buradan açınca çalışır.</p></div>
+   <div class="dv t" style="height:280px" aria-hidden="true"><div class="hm"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span class="hit"><img src="../icons/icon-192.png" alt="">GlowUp</span><span><i></i></span><span><i></i></span></div></div></li>
+ </ol>
+
+ <ol class="ins" id="and" role="tabpanel" aria-labelledby="ba" hidden>
+  <li><div class="t"><h3>GlowUp'ı Chrome'da aç</h3><p>Aşağıdaki düğmeye dokun. Başka bir tarayıcı açılırsa linki kopyalayıp Chrome'a yapıştır.</p><div class="row"><a class="btn p" href="../" target="_blank" rel="noopener">GlowUp'ı aç</a><button class="btn cp">Linki kopyala</button></div></div>
+   <div class="dv t" aria-hidden="true"><div class="pg"></div><div class="at"><span class="u hit">elifcay.github.io/glowup</span><span class="d"><span class="n">1</span></span><span class="d"><svg><use href="#ver"/></svg></span></div></div></li>
+  <li><div class="t"><h3>Üç noktaya dokun</h3><p>Sağ üst köşede. Bu sırada altta "Uygulamayı yükle" diye bir kutu çıkarsa doğrudan ona da dokunabilirsin.</p></div>
+   <div class="dv t" style="height:240px" aria-hidden="true"><div class="pg"></div><div class="at"><span class="u">elifcay.github.io/glowup</span><span class="d"><span class="n">1</span></span><span class="d hit"><svg><use href="#ver"/></svg></span></div></div></li>
+  <li><div class="t"><h3>Ana ekrana ekle'yi seç</h3><p>Bazı telefonlarda adı "Uygulamayı yükle" olarak geçer, ikisi de olur.</p></div>
+   <div class="dv t" aria-hidden="true"><div class="pg"></div><div class="am"><div>Yeni sekme</div><div>Geçmiş</div><div>İndirilenler</div><div>Yer işaretleri</div><div class="hit">Ana ekrana ekle</div><div>Masaüstü sitesi</div></div></div></li>
+  <li><div class="t"><h3>Yükle'ye dokun</h3><p>Birkaç saniye sonra GlowUp ana ekranına ya da uygulama listene gelir.</p></div>
+   <div class="dv t" aria-hidden="true"><div class="pg"></div><div class="dm"></div><div class="ad"><b>Uygulamayı yükle</b><div class="x"><img src="../icons/icon-192.png" alt=""><span>GlowUp<small>elifcay.github.io</small></span></div><div class="y"><span>İptal</span><span class="hit">Yükle</span></div></div></div></li>
+  <li><div class="t"><h3>Simgeden aç</h3><p>GlowUp'a dokun ve hesabını burada aç.</p></div>
+   <div class="dv t" style="height:280px" aria-hidden="true"><div class="hm"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span class="hit"><img src="../icons/icon-192.png" alt="">GlowUp</span><span><i></i></span><span><i></i></span></div></div></li>
+  <li><div class="t"><h3 style="font-size:17px">Samsung Internet kullanıyorsan</h3><p>Menü düğmesine dokun, sayfa ekleme seçeneğinden Ana ekran'ı seç. Takılırsan Chrome ile dene.</p></div></li>
+ </ol>
+ <p class="mut" style="font-size:14px">Bu ekranlar çizimdir. Telefonunun sürümüne göre yerler ve yazılar biraz farklı görünebilir.</p>
+</div></section>
+
+<section id="hesap"><div class="in">
+ <h2>Hesabını aç</h2>
+ <article class="clip" data-v="kayit"><div class="hd"><h3>İlk açılışta kayıt ol</h3><p>Hesabın sayesinde rutinlerin kaybolmaz, başka telefondan da girebilirsin.</p></div>
+  <ol><li><span>Bir <b>kullanıcı adı</b> seç. Arkadaşların seni bu adla bulacak.</span></li><li><span>E-postanı yaz.</span></li><li><span>En az 6 karakterli bir şifre belirle.</span></li><li><span><b>Örnek planla başla</b>: açık kalırsa içi dolu bir örnekle gezersin, kapatırsan bomboş başlarsın.</span></li><li><span>Oka dokun. Onay maili gelirse içindeki linke dokun, sonra uygulamaya dönüp giriş yap.</span></li></ol></article>
+ <p class="note"><b>Örnek plan ne getiriyor?</b> Hazır rutinlerle birlikte geçmiş haftalar ve ölçüler de örnek olarak dolar. Uygulamayı tanımak için güzel, ama sayılar senin değildir. Temiz başlamak istersen kaydolurken kapat.</p>
+ <div class="clip"><div class="hd"><h3>Bildirimleri aç</h3><p>Hatırlatmaların gelmesi için bir kere izin vermen yeterli.</p></div><div class="ph"><img loading="lazy" src="m/s-profil2.webp" alt="Profil ekranında Bildirimler satırı ve Test bildirimi gönder düğmesi" width="780" height="1688"></div>
+  <ol class="all"><li><span><b>Profil</b> sekmesinde aşağı in, <b>Bildirimler</b> satırına dokun.</span></li><li><span>Telefon sorunca <b>İzin ver</b> de. Satırda "Açık" yazar.</span></li><li><span><b>Test bildirimi gönder</b> ile dene.</span></li></ol></div>
+</div></section>
+
+<section id="sekmeler"><div class="in">
+ <h2>Nerede ne var?</h2>
+ <p class="lead">Ekranın altında beş sekme var. Yana kaydırarak bak.</p>
+ <div class="car" tabindex="0" aria-label="Sekmeler">
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-bugun.webp" alt="Bugün sekmesi" width="780" height="1688"></div><h3><svg><use href="#cal"/></svg>Bugün</h3><ul><li>Günün yüzdesi ve kaç gündür seri yaptığın</li><li>Sabahtan geceye sıralı rutinlerin</li><li>Üstte hafta, takvim ve + düğmesi</li></ul></div>
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-rutinler.webp" alt="Rutinler sekmesi" width="780" height="1688"></div><h3><svg><use href="#lst"/></svg>Rutinler</h3><ul><li>Yüz yogası, cilt bakımı, takviyeler, yeni beceri</li><li><b>+</b> ile ekle, <b>kalemle</b> düzenle</li><li>En altta kendi bölümünü aç</li></ul></div>
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-antrenman.webp" alt="Antrenman sekmesi" width="780" height="1688"></div><h3><svg><use href="#dmb"/></svg>Antrenman</h3><ul><li><b>Program</b>: haftanın planı</li><li><b>Antrenmanlar</b>: ekle, düzenle, başlat</li><li><b>Takvim</b>: yaptıkların ve sıradakiler</li><li><b>Hareketler</b>: hareket listen</li></ul></div>
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-ilerleme.webp" alt="İlerleme sekmesi" width="780" height="1688"></div><h3><svg><use href="#bar"/></svg>İlerleme</h3><ul><li>Son 4 haftanın özeti</li><li>Her bölüm için gün gün noktalar</li><li>Becerilerinde topladığın sayılar</li></ul></div>
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-profil.webp" alt="Profil sekmesi" width="780" height="1688"></div><h3><svg><use href="#usr"/></svg>Profil</h3><ul><li>Fotoğrafın, adın, arkadaşların</li><li>Kilo ve ölçülerin</li><li>Plan yükleme, yedek, bildirim, dil</li></ul></div>
+ </div><div class="dots"></div>
+</div></section>
+
+<section id="rutinler"><div class="in">
+ <h2>Rutin ekle, düzenle</h2>
+ <article class="clip" data-v="ekle"><div class="hd"><h3>Yeni rutin ekle</h3><p>Örnek: haftada iki akşam yapılan bir maske.</p></div>
+  <ol><li><span><b>Rutinler</b> sekmesinde bölümün yanındaki <b>+</b>'ya dokun.</span></li><li><span>Adını ve adımlarını yaz. <b>Satır ekle</b> ile istediğin kadar adım olur.</span></li><li><span>Günlerini ve saatini seç. Günde birden fazla saat de ekleyebilirsin.</span></li><li><span><b>Kaydet</b>. Rutinin seçtiğin günlerde Bugün sekmesine düşer.</span></li></ol></article>
+ <article class="clip" data-v="duzenle"><div class="hd"><h3>Var olan rutini değiştir</h3><p>Ürün mü değişti, saat mi kaydı? Kalem her yerde aynı işi yapar.</p></div>
+  <ol><li><span>Rutinin yanındaki <b>kaleme</b> dokun.</span></li><li><span>Adım ekle, sil ya da saati değiştir.</span></li><li><span><b>Hatırlatıcı</b>'yı işaretle. İstersen bildirim birkaç dakika önce gelsin.</span></li><li><span><b>Kaydet</b>. Silmek istersen Sil düğmesi onun altında.</span></li></ol></article>
+ <article class="clip" data-v="bolum"><div class="hd"><h3>Yepyeni bir bölüm aç</h3><p>Saç bakımı, meditasyon, temizlik günü. Aklına ne gelirse.</p></div>
+  <ol><li><span>Rutinler'in en altındaki <b>Yeni bölüm</b>'e dokun.</span></li><li><span>Adını yaz, rengini ve ikonunu seç, kaydet.</span></li><li><span>Hemen ilk rutinini eklemen için form açılır.</span></li><li><span>Bölümün artık diğerleriyle yan yana. Üstündeki kalemle değiştirebilirsin.</span></li></ol></article>
+</div></section>
+
+<section id="gun"><div class="in">
+ <h2>Gününü tamamla</h2>
+ <article class="clip" data-v="tamamla"><div class="hd"><h3>İşaretle, konfetiyi gör</h3><p>Her biten rutinde küçük bir kutlama, hepsi bitince büyüğü.</p></div>
+  <ol><li><span>Yaptığın rutinin yanındaki <b>daireye</b> dokun. Yanlış olduysa tekrar dokun.</span></li><li><span>Sayılı hedeflerde <b>+5</b> gibi düğmeyle ekleyerek ilerle.</span></li><li><span>Günün son rutinini de işaretle ve tadını çıkar.</span></li></ol></article>
+ <article class="clip" data-v="bugun"><div class="hd"><h3>Ayrıntıya ve diğer günlere bak</h3></div>
+  <ol><li><span>Halka günün yüzdesini, yeşil sayı serini gösterir.</span></li><li><span>Bir rutine dokun, adımları açılsın.</span></li><li><span>Takvim simgesine dokun, bütün ayı gör.</span></li><li><span>Bir güne dokun, o gün ne yaptığına bak.</span></li></ol></article>
+ <article class="clip" data-v="tasi"><div class="hd"><h3>Bugün olmuyor mu? Taşı</h3><p>Sadece o günkü taşınır, rutinin kendisi değişmez.</p></div>
+  <ol><li><span>Rutine dokunup ayrıntısını aç.</span></li><li><span><b>Başka güne taşı</b>'ya dokun.</span></li><li><span>Günü seç ve <b>Taşı</b> de.</span></li><li><span>Rutin artık yeni gününde, üstünde küçük ok işaretiyle.</span></li></ol></article>
+</div></section>
+
+<section id="antrenman"><div class="in">
+ <h2>Antrenman</h2>
+ <article class="clip" data-v="antekle"><div class="hd"><h3>Antrenman ekle</h3></div>
+  <ol><li><span><b>Antrenmanlar</b>'da, isimlerin yanındaki <b>+</b>'ya dokun.</span></li><li><span>Adını yaz, günlerini ve saatini seç.</span></li><li><span>Hareketleri ekle: set, tekrar, dinlenme. Kilo, video linki ve form notu da koyabilirsin.</span></li><li><span><b>Kaydet</b>. Antrenmanın günü gelince Bugün'de görünür.</span></li></ol></article>
+ <article class="clip" data-v="antduzenle"><div class="hd"><h3>Antrenmanı düzenle</h3></div>
+  <ol><li><span>Değiştireceğin hareketin <b>kalemine</b> dokun.</span></li><li><span>Seti, tekrarı, kiloyu + ve − ile ayarla, kaydet.</span></li><li><span>Günü, saati ya da adı için yukarıdaki <b>çarka</b> dokun.</span></li></ol></article>
+ <article class="clip" data-v="baslat"><div class="hd"><h3>Başlat ve bitir</h3><p>Telefonu yanına koy, sıradaki seti uygulama söylesin.</p></div>
+  <ol><li><span><b>Antrenmanı başlat</b>'a dokun.</span></li><li><span>Hareketi bilmiyor musun? <b>Oynat</b> simgesi eklediğin videoyu açar.</span></li><li><span>Kiloyu ve tekrarı düzelt, <b>Seti tamamla</b> de.</span></li><li><span>Dinlenme sayacı kendiliğinden başlar. Sonra sıradaki sete geç.</span></li><li><span><b>Bitir</b>, zorluğunu seç, kaydet. Özetin hazır.</span></li></ol></article>
+ <article class="clip" data-v="takvim"><div class="hd"><h3>Planına bak, gün değiştir</h3></div>
+  <ol><li><span><b>Program</b> haftanın hangi günü ne yapacağını gösterir.</span></li><li><span><b>Takvim</b>'de dolu günler yapılmış, halkalı günler planlı.</span></li><li><span>Bir güne dokun, antrenmanın yanındaki <b>Seçenekler</b>'i aç.</span></li><li><span>Yeni günü seç ve <b>Taşı</b> de.</span></li></ol></article>
+ <div class="more"><h3>Bunları da yapabilirsin</h3><ul><li><b>Boş antrenman başlat</b>: plansız gün için, hareketleri yaparken ekle.</li><li><b>Liste</b> görünümü: bütün setleri tek ekranda gör.</li><li><b>Tablodan yapıştır</b>: koçundan gelen tabloyu kopyala, yapıştır.</li><li><b>Haftalık hedef</b>: her hafta için ayrı tekrar yaz, uygulama sırasıyla göstersin.</li><li>Takvimde bir güne dokunup <b>ekstra antrenman</b> ekle.</li></ul></div>
+</div></section>
+
+<section id="ilerleme"><div class="in">
+ <h2>İlerlemeni gör</h2>
+ <article class="clip" data-v="ilerleme"><div class="hd"><h3>Son 4 haftan</h3></div>
+  <ol><li><span>Üstte genel yüzden ve serin var.</span></li><li><span>Her bölümde bir nokta bir gün. Nokta büyüdükçe o gün daha çok tamamlamışsın.</span></li><li><span>En altta becerilerinde bu hafta topladıkların.</span></li></ol></article>
+ <article class="clip" data-v="olcu"><div class="hd"><h3>Kilo ve ölçülerini kaydet</h3><p>Bunları senden başka kimse göremez.</p></div>
+  <ol><li><span><b>Profil</b>'de Vücut kartına dokun.</span></li><li><span><b>Ölçü ekle</b>, değerleri yaz, kaydet. Grafik güncellenir.</span></li><li><span>Sağ üstteki <b>çarktan</b> hedefini ve takip edeceğin ölçüleri seç.</span></li></ol></article>
+ <article class="clip" data-v="hatirlat"><div class="hd"><h3>Ölçüm günün gelsin, haber versin</h3></div>
+  <ol><li><span>Profil'de <b>Ölçüm hatırlatıcısı</b> satırına dokun.</span></li><li><span>Günleri ve saati seç, kaydet.</span></li></ol></article>
+</div></section>
+
+<section id="arkadaslar"><div class="in">
+ <h2>Arkadaşlarınla yap</h2>
+ <article class="clip" data-v="arkadas"><div class="hd"><h3>Arkadaş ekle</h3><p>Profil sekmesinde <b>Arkadaşlarım</b>'a gir.</p></div>
+  <ol><li><span>Arkadaşının kullanıcı adını yaz, <b>İstek gönder</b> de.</span></li><li><span>Kabul edince listende görünür.</span></li><li><span>Sana gelen istekler en üstte çıkar, <b>Kabul et</b>'e dokun.</span></li></ol></article>
+ <article class="clip" data-v="tepki"><div class="hd"><h3>Destek at</h3><p>Birbirinizin gününü görmek için ikinizin de paylaşımı açması gerekir.</p></div>
+  <ol><li><span>Profil'de <b>Arkadaşlarım ilerlememi görsün</b>'ü aç.</span></li><li><span>Arkadaşının satırına dokun, haftası açılsın.</span></li><li><span>Bir tepkiye dokun, anında gider.</span></li><li><span>Sana gelenleri de burada görürsün.</span></li></ol></article>
+ <div class="more"><h3>Altı tepki</h3><ul class="rx"><li><span>👏</span>Alkış</li><li><span>🔥</span>Alev</li><li><span>💃</span>Go girl!</li><li><span>💪</span>Hadi, yaparsın!</li><li><span>✨</span>Parlıyorsun</li><li><span>👑</span>Taç senin</li></ul><p class="mut" style="margin-top:14px;font-size:15px">Aynı tepkiyi aynı kişiye 12 saatte bir atabilirsin.</p></div>
+ <article class="clip" data-v="gonder"><div class="hd"><h3>Rutinini gönder</h3><p>Geçmişin, ölçülerin ve takviyelerin gitmez. Notların da sen eklemedikçe gitmez.</p></div>
+  <ol><li><span>Arkadaşının yanındaki <b>Rutin gönder</b>'e dokun.</span></li><li><span>Göndereceklerini işaretle. Antrenman da olur.</span></li><li><span><b>Gönder</b>, bu kadar.</span></li></ol></article>
+ <article class="clip" data-v="al"><div class="hd"><h3>Gelen rutini al, kendine göre düzenle</h3><p>Kendi rutinlerin değişmez, yenisi yanlarına eklenir.</p></div>
+  <ol><li><span>Gelen kutusunda <b>İncele</b>'ye dokun.</span></li><li><span>İstemediğinin işaretini kaldır.</span></li><li><span><b>Planıma ekle</b> de.</span></li><li><span>Kalemle saatini, günlerini, adımlarını değiştir. Artık senin.</span></li></ol></article>
+</div></section>
+
+<section id="plan"><div class="in">
+ <h2>Hazır plan yükle</h2>
+ <p class="lead">Elinde bir plan kodu ya da dosyası varsa tek tek yazmana gerek yok.</p>
+ <article class="clip" data-v="yukle"><div class="hd"><h3>Kodu yapıştır, yükle</h3></div>
+  <ol><li><span>Profil'de <b>Plan yükle</b>'ye dokun.</span></li><li><span>Kodu yapıştır ya da .json dosyasını seç, <b>Önizle</b> ile ne geleceğini gör.</span></li><li><span><b>Yükle</b>. Rutinler gününe düşer, istediğini kalemle düzenlersin.</span></li></ol></article>
+ <div class="more"><h3>Hangi seçenek ne yapar?</h3><ul><li><b>Aynı isimlileri güncelle, yenileri ekle</b>: çoğu zaman doğru olan bu.</li><li><b>Hepsini yeni olarak ekle</b>: eskilerin durur, yenileri ayrı gelir.</li><li><b>İlgili bölümleri değiştir</b>: o bölümdeki eski rutinlerin silinir, yerine yenileri gelir.</li></ul></div>
+</div></section>
+
+<section id="profil"><div class="in">
+ <h2>Profil ve ayarlar</h2>
+ <article class="clip" data-v="foto"><div class="hd"><h3>Fotoğrafını ekle</h3><p>Fotoğrafını sadece arkadaşların görür.</p></div>
+  <ol><li><span>Adının yanındaki <b>kaleme</b>, sonra <b>Fotoğraf seç</b>'e dokun.</span></li><li><span>Sürükle, yakınlaştır, daireye oturt.</span></li><li><span><b>Kullan</b> de.</span></li></ol></article>
+ <div class="clip"><div class="hd"><h3>Sıfırdan başla</h3><p>Örnek planı temizlemek ya da yeni bir sayfa açmak için.</p></div><div class="ph"><img loading="lazy" src="m/s-sifirla.webp" alt="Yeniden başla penceresi" width="780" height="1688"></div>
+  <ol class="all"><li><span>Profil'in en altında <b>Yeniden başla</b>'ya dokun.</span></li><li><span>Neyin silineceğini işaretle. Serinin de sıfırlanması için <b>Geçmiş</b>'i de seç.</span></li><li><span>Geri alınamaz, o yüzden istersen <b>Önce yedek indir</b>.</span></li></ol></div>
+ <div class="more"><h3>Profil'de başka neler var?</h3><ul><li><b>Yedek al</b>: bütün verilerini dosya olarak indirir. Geri yüklemek için Plan yükle'yi kullan.</li><li><b>Rutinleri paylaş</b>: planını dosya yapar, GlowUp'ta arkadaşın olmayan birine de yollayabilirsin.</li><li><b>Dil</b>: Türkçe ve İngilizce.</li><li><b>Hedefler ve boy</b>: ölçü hedeflerin.</li></ul></div>
+</div></section>
+
+<section id="sorular"><div class="in">
+ <h2>Sık sorulanlar</h2>
+ <div class="faq">
+  <details><summary>Arkadaşlarım neyimi görüyor?</summary><p>Sadece adını ve fotoğrafını. Paylaşımı açarsan o gün kaç rutin tamamladığını, serini ve haftanın noktalarını da görür. Rutinlerinin adları, kilon, ölçülerin, takviyelerin ve notların hiçbir zaman görünmez.</p></details>
+  <details><summary>Bildirim gelmiyor, ne yapayım?</summary><p>iPhone'da uygulamayı ana ekrandaki simgeden açtığından emin ol. Profil'de Bildirimler "Açık" mı, rutinde Hatırlatıcı işaretli mi bak. Sonra Test bildirimi gönder'i dene. Yine gelmezse telefonunun ayarlarından GlowUp bildirimlerine izin ver.</p></details>
+  <details><summary>Ana ekrandan açınca tekrar giriş istedi</summary><p>Normal. iPhone'da Safari ile ana ekrandaki uygulama girişini ayrı tutar. Bir kere giriş yapman yeterli.</p></details>
+  <details><summary>Kullanıcı adımla da giriş yapabilir miyim?</summary><p>Evet, kullanıcı adın ya da e-postan, ikisi de olur.</p></details>
+  <details><summary>Telefonumu değiştirirsem ne olur?</summary><p>Yeni telefonda GlowUp'ı kur ve aynı hesapla giriş yap, planın gelir. Bildirimleri yeni telefonda bir kere daha açman gerekir.</p></details>
+  <details><summary>Arkadaş isteği gelince bildirim alır mıyım?</summary><p>Şimdilik hayır. Uygulamayı açtığında Profil sekmesinde küçük bir nokta görürsün.</p></details>
+  <details><summary>Güncelleme yapmam gerekiyor mu?</summary><p>Hayır. İnternetin varken uygulamayı açman yeterli. Yenilik gelmediyse kapatıp tekrar aç.</p></details>
+ </div>
+</div></section>
+</main>
+
+<footer class="end"><h2>Parlamaya hazır mısın?</h2><p>İlk rutinini ekle, gerisi gelir.</p><div class="row"><a class="btn p" href="../">GlowUp'ı aç</a><a class="btn" href="#kurulum">Kuruluma dön</a></div></footer>
+
+<script>
+(() => {
+ const T = {kayit:[0.35,1.85,3.69,6.18,10.86],bugun:[0.35,1.85,6.15,10.85],ekle:[0.35,1.92,10.52,16.87],duzenle:[0.35,2.12,8.8,10.46],bolum:[0.35,2.95,9.38,13.88],tamamla:[0.35,3.32,8.35],tasi:[0.35,2.41,4.86,8.31],antekle:[0.35,2.02,8.3,18.63],antduzenle:[0.35,2.52,8.17],baslat:[0.36,2.75,7.88,12.01,15.74],takvim:[0.35,3.81,6.86,10.69],ilerleme:[0.35,1.95,4.88],olcu:[0.35,2.71,10.15],hatirlat:[0.35,2.01],foto:[0.4,3.94,7.09],arkadas:[0.35,5.34,7.93],tepki:[0.35,2.71,6.18,10.91],gonder:[0.35,2.21,5.34],al:[0.35,3.41,5.18,7.94],yukle:[0.35,2.02,6.34]};
+ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ua = navigator.userAgent;
+ document.documentElement.classList.add('js');
+ $$('ol.all').forEach((o) => { o.closest('.clip').classList.add('still'); });
+
+ // telefon secimi
+ const pick = (a) => { $('#ios').hidden = a; $('#and').hidden = !a; $('#bi').setAttribute('aria-selected', !a); $('#ba').setAttribute('aria-selected', a); };
+ $('#bi').onclick = () => pick(false); $('#ba').onclick = () => pick(true);
+ pick(/Android/i.test(ua));
+ if (/Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|musical_ly/i.test(ua)) $('#inapp').hidden = false;
+ $$('.cp').forEach((b) => (b.onclick = async () => {
+  const u = new URL('../', location.href).href; let ok = true;
+  try { await navigator.clipboard.writeText(u); } catch { const t = document.createElement('textarea'); t.value = u; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); }
+  if (!ok) prompt('Linki kopyala', u);
+  b.textContent = ok ? 'Kopyalandı' : 'Linki kopyala'; setTimeout(() => (b.textContent = 'Linki kopyala'), 2000);
+ }));
+
+ // videolar: gorununce yuklenir, gorunurken oynar
+ const clips = $$('article.clip').map((el) => {
+  const id = el.dataset.v, t = T[id] || [0], ol = $('ol', el), li = $$('li', ol), name = $('h3', el).textContent;
+  const ph = document.createElement('div'); ph.className = 'ph';
+  ph.innerHTML = `<video muted loop playsinline preload="none" poster="m/p-${id}.webp" aria-label="${name}"></video><button class="pb" aria-label="Videoyu oynat ya da durdur"><span></span></button>`;
+  const sg = document.createElement('div'); sg.className = 'sg';
+  sg.innerHTML = li.map((_, i) => `<button aria-label="${i + 1}. adım"><i></i></button>`).join('');
+  ol.before(ph, sg);
+  const v = $('video', ph), bs = $$('button', sg); v.muted = true; let cur = -1, held = calm, seen = false;
+  const show = () => { let k = 0; t.forEach((x, i) => { if (v.currentTime >= x - 0.05) k = i; }); if (k === cur) return; cur = k; li.forEach((x, i) => x.classList.toggle('on', i === k)); bs.forEach((x, i) => x.classList.toggle('on', i <= k)); };
+  const load = () => { if (!v.src) { v.src = `m/${id}.mp4`; v.defaultPlaybackRate = v.playbackRate = 0.85; } };
+  const play = () => { load(); v.play().catch(() => {}); };
+  const jump = (i) => { load(); held = false; const go = () => { v.currentTime = i ? t[i] : 0; show(); play(); }; v.readyState ? go() : (v.addEventListener('loadedmetadata', go, { once: true }), v.load()); };
+  v.ontimeupdate = show; v.onplaying = () => ph.classList.add('playing'); v.onpause = () => ph.classList.remove('playing');
+  $('.pb', ph).onclick = () => { if (v.paused) { held = false; play(); } else { held = true; v.pause(); } };
+  bs.forEach((b, i) => (b.onclick = () => jump(i))); li.forEach((x, i) => (x.onclick = () => jump(i)));
+  show();
+  return { ph, see(r) { const on = r > 0.5; if (on === seen) return; seen = on; if (on && !held) play(); else if (!on) v.pause(); } };
+ });
+ const vo = new IntersectionObserver((es) => es.forEach((e) => clips.find((c) => c.ph === e.target).see(e.intersectionRatio)), { threshold: [0, 0.5, 0.55] });
+ clips.forEach((c) => vo.observe(c.ph));
+
+ // sekme turu noktalari
+ const car = $('.car'), tl = $$('.tile'), dt = $('.dots');
+ dt.innerHTML = tl.map((_, i) => `<button aria-label="${i + 1}. sekme"><i></i></button>`).join('');
+ const mid = (x) => x.offsetLeft - car.offsetLeft - (car.clientWidth - x.offsetWidth) / 2;
+ $$('button', dt).forEach((b, i) => (b.onclick = () => car.scrollTo({ left: mid(tl[i]), behavior: calm ? 'auto' : 'smooth' })));
+ const dot = () => { const end = car.scrollLeft + car.clientWidth >= car.scrollWidth - 4; let k = 0, m = 1e9; tl.forEach((x, i) => { const d = Math.abs(mid(x) - car.scrollLeft); if (d < m) { m = d; k = i; } }); if (end) k = tl.length - 1; $$('button', dt).forEach((b, i) => b.classList.toggle('on', i === k)); };
+ car.addEventListener('scroll', dot, { passive: true }); dot();
+
+ // ust menu: bulundugun bolum
+ const nb = $('nav div'), na = $$('nav a'), se = na.map((a) => $(a.hash)); let at = -1;
+ const spy = () => { let k = -1; se.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.35) k = i; }); if (k === at) return; at = k; na.forEach((a, i) => { a.classList.toggle('on', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const m = Math.max(k, 0); nb.scrollTo({ left: na[m].offsetLeft - nb.offsetLeft - (nb.clientWidth - na[m].offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); };
+ addEventListener('scroll', spy, { passive: true }); spy();
+})();
+</script>
+</body>
+</html>
