@@ -51,6 +51,17 @@ export function sampleData(lang = getLang()) {
   };
 }
 
+// Sadece planı ekler: geçmiş kayıt, ölçü ya da hedef üretmez. Aynı isimli olanlara dokunmaz.
+// Eklenen rutin + antrenman sayısını döndürür.
+export function addSamplePlan() {
+  const parsed = importer.parse(sampleData());
+  parsed.items = parsed.items.filter((i) => !importer.findItem(i));
+  parsed.workouts = parsed.workouts.filter((w) => !importer.findWorkout(w));
+  const n = parsed.items.length + parsed.workouts.length;
+  if (n) importer.apply(parsed, 'add');
+  return n;
+}
+
 export function loadSample() {
   const past = new Date(Date.now() - 35 * 864e5).toISOString();
   const parsed = importer.parse(sampleData());

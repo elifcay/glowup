@@ -527,8 +527,8 @@ export function workoutEditView(id) {
       <div id="rows">${(w.exercises || []).map((e, i) => row(e, i)).join('') || row({}, 0)}</div>
       <button type="button" class="btn ghost block" id="add">${icon('plus', 15)} ${t('addExercise')}</button>
       ${phase('cooldown', w.cooldown)}
-      <div class="eb-save"><button class="btn primary block" type="submit">${t('save')}</button></div>
       ${isNew ? '' : `<button class="btn danger ghost block" type="button" id="del">${t('delete')}</button>`}
+      <div class="eb-save"><button class="btn primary block" type="submit">${t('save')}</button></div>
     </form>`;
 
   return {

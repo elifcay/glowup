@@ -9,7 +9,7 @@ import { t, setLang, getLang } from '../i18n.js';
 import { esc, dayKey, addDays, num, round1, toast, download, isIOS, isStandalone } from '../util.js';
 import { header, openSheet, confirmSheet, lineChart, fmtDay } from '../ui.js';
 import { go } from '../app.js';
-import { loadSample, relocalizeSample } from '../sample.js';
+import { loadSample, addSamplePlan, relocalizeSample } from '../sample.js';
 import { parseWorkbook } from '../sheet-import.js';
 import { secLabel } from '../sections.js';
 
@@ -84,6 +84,7 @@ export function profileView() {
       <button class="qa-tile" id="expall"><span class="qa-ic">${icon('file', 18)}</span><b>${t('backup')}</b><small>${t('backupSub')}</small></button>
       <a class="qa-tile" href="#/sections"><span class="qa-ic">${icon('list', 18)}</span><b>${t('tabSections')}</b><small>${t('addRoutine')}</small></a>
     </div>
+    <button class="btn ghost block pf-sample" id="addsample">${icon('sparkle', 16)} ${t('addSample')}</button>
 
     <h3 class="sub">${t('general')}</h3>
     <div class="set-list">
@@ -124,6 +125,12 @@ export function profileView() {
       root.querySelector('#mrem').onchange = (e) => store.saveProfile({ measureReminder: e.target.checked ? { days: [1], time: '08:00' } : null });
       root.querySelector('#exptpl').onclick = () => download(`glowup-sablon-${dayKey()}.json`, importer.exportTemplate());
       root.querySelector('#expall').onclick = () => download(`glowup-yedek-${dayKey()}.json`, importer.exportBackup());
+      root.querySelector('#addsample').onclick = async () => {
+        if (!(await confirmSheet(t('addSampleAsk'), t('addSampleOk'), false))) return;
+        const n = addSamplePlan();
+        toast(t(n ? 'sampleAdded' : 'sampleExists'));
+        if (n) go('#/today');
+      };
       root.querySelector('#signout')?.addEventListener('click', () => auth.signOut());
       root.querySelector('#sample')?.addEventListener('click', () => { loadSample(); toast(t('importDone')); go('#/today'); });
       root.querySelector('#reset')?.addEventListener('click', async () => {

@@ -13,6 +13,8 @@ import { playVideo } from './video.js';
 
 let monthOpen = false;
 let filter = 'all';
+// Başka sayfaya geçince filtre sıfırlanır; yoksa yeni eklenen rutin Bugün'de gizli kalıyordu
+addEventListener('hashchange', () => { if (!/^#?\/?(today|$)/.test(location.hash)) filter = 'all'; });
 
 const BASE_ORDER = ['face_yoga', 'workout', 'skincare', 'supplement', 'skill'];
 const order = () => [...BASE_ORDER, ...customSections().map((s) => s.id)];
@@ -144,6 +146,8 @@ function calendar(day, today) {
 export function todayView(dayParam) {
   const today = dayKey();
   const day = dayParam || today;
+  // Bildirimden gelen rutin filtre yüzünden gizli kalmasın
+  if (/[?&]focus=/.test(location.hash)) filter = 'all';
   const prof = store.profile();
   const d = parseDay(day);
   const isToday = day === today;
@@ -182,6 +186,7 @@ export function todayView(dayParam) {
         <h1 class="month-title">${monthName(d.getMonth())} <span>${d.getFullYear()}</span></h1>
       </div>
       <div class="head-act">
+        <a class="cal-btn add" id="addr" href="#/sections" aria-label="${t('addRoutine')}">${icon('plus', 20)}</a>
         <span class="cal-btn ${monthOpen ? 'on' : ''}">${icon(monthOpen ? 'up' : 'calendar', 18)}</span>
       </div>
     </header>
@@ -216,19 +221,18 @@ export function todayView(dayParam) {
         </div>
       </div>
       <div class="pbars">${groups.map((g) => `<button class="pbar ${filter === g.sec ? 'on' : ''} ${filter !== 'all' && filter !== g.sec ? 'dim' : ''}" data-filter="${g.sec}" style="--c:${g.color}" aria-label="${esc(secLabel(g.sec))}">
-        <span class="pbar-track"><i style="height:${g.ratio ? Math.max(g.ratio * 100, 14) : 0}%"></i></span><span class="pbar-ic">${icon(g.sec, 14)}</span></button>`).join('')}</div>
+        <span class="pbar-track"><i style="height:${g.ratio ? Math.max(g.ratio * 100, 14) : 0}%"></i></span><span class="pbar-ic">${icon(secIcon(g.sec), 14)}</span></button>`).join('')}</div>
       ${isToday ? `<div class="glow-next" ${next ? `style="--c:${colorOf(next.sec)}"` : ''}><i></i><span>${next ? `<b>${t('upNext')}</b> · ${next.time ? next.time + ' ' : ''}${esc(next.kind === 'workout' ? next.w.name : next.item.title)}` : ratio >= 1 ? t('allDoneText') : t('todayPlan').replace('{n}', all.length)}</span></div>` : ''}` : ''}
     </section>
 
 
     ${all.length ? `
-      ${filter !== 'all' ? `<div class="filter-note" style="--c:${colorOf(filter)}"><i></i><b>${esc(secLabel(filter))}</b><button class="pill-btn" data-filter="all">${t('all')}</button></div>` : ''}
+      ${filter !== 'all' ? `<div class="filter-note" style="--c:${colorOf(filter)}"><i></i><b>${esc(secLabel(filter))}</b><button class="pill-btn" data-filter="all">${t('showAll')}</button></div>` : ''}
       <div class="tl">
         ${byPart.filter(([, , list]) => list.length).map(([k, ic, list]) => part(k, ic, list)).join('')}
         ${untimed.length ? part('anytime', 'clock', untimed) : ''}
       </div>`
-      : `<div class="empty">${icon('sparkle', 28)}<p>${t('nothingToday')}</p><a class="btn primary" href="#/sections">${icon('plus', 17)} ${t('addRoutine')}</a></div>`}
-    <a class="fab" href="#/sections" aria-label="${t('addRoutine')}">${icon('plus', 26)}</a>`;
+      : `<div class="empty">${icon('sparkle', 28)}<p>${t('nothingToday')}</p><a class="btn primary" href="#/sections">${icon('plus', 17)} ${t('addRoutine')}</a></div>`}`;
 
   return {
     html,
@@ -236,6 +240,7 @@ export function todayView(dayParam) {
       const toggleCal = () => { monthOpen = !monthOpen; go(location.hash || '#/today'); };
       root.querySelector('#calmode').onclick = toggleCal;
       root.querySelector('#calhead').onclick = toggleCal;
+      root.querySelector('#addr').onclick = (ev) => ev.stopPropagation();
       root.querySelectorAll('[data-pick]').forEach((a) => a.addEventListener('click', () => { monthOpen = false; }));
       root.querySelector('#lang').onclick = (ev) => { ev.stopPropagation(); const l = getLang() === 'tr' ? 'en' : 'tr'; relocalizeSample(getLang(), l); setLang(l); store.saveProfile({ lang: l }); go(location.hash || '#/today'); };
       root.querySelectorAll('[data-jump]').forEach((b) => (b.onclick = () => {
