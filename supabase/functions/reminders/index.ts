@@ -84,6 +84,7 @@ const TXT: Record<string, Record<string, string>> = {
   tr: { face_yoga: 'Yüz yogası zamanı', skincare: 'Cilt bakımı zamanı', supplement: 'Takviye zamanı', skill: 'Bugünkü hedef', workout: 'Antrenman günü', measure: 'Ölçüm zamanı', measureBody: 'Kilonu ve ölçülerini kaydet', test: 'Bildirimler çalışıyor ✨', goal: 'Hedef' },
   en: { face_yoga: 'Face yoga time', skincare: 'Skincare time', supplement: 'Supplement time', skill: 'Today\'s goal', workout: 'Workout day', measure: 'Measurement time', measureBody: 'Log your weight and measurements', test: 'Notifications are working ✨', goal: 'Goal' },
 };
+const ICON_EMOJI: Record<string, string> = { sparkle: '✨', heart: '💖', book: '📖', leaf: '🌿', drop: '💧', music: '🎵', sun: '☀️', moon: '🌙', flame: '🔥', coffee: '☕' };
 const EMOJI: Record<string, string> = { face_yoga: '🧘‍♀️', skincare: '🧴', supplement: '💊', skill: '🎯', workout: '🏋️', measure: '⚖️' };
 
 async function runReminders() {
@@ -93,7 +94,7 @@ async function runReminders() {
   for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
   const userIds = [...byUser.keys()];
 
-  const { data: recs } = await sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['item', 'workout', 'profile', 'move']);
+  const { data: recs } = await sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['item', 'workout', 'profile', 'move', 'section']);
   const since = new Date(Date.now() - 2 * 864e5).toISOString();
   const { data: recent } = await sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['log', 'session']).gt('updated_at', since);
 
@@ -127,6 +128,8 @@ async function runReminders() {
     };
     // Başka güne taşınan tekrarlar: bugünden taşınanlar atlanır, bugüne gelenler eklenir
     const moves = mine.filter((r: any) => r.kind === 'move').map((r: any) => r.data);
+    // Kullanıcının kendi bölümleri: bildirim başlığı bölüm adı + ikonuna uygun emoji
+    const customSec = new Map(mine.filter((r: any) => r.kind === 'section').map((r: any) => [r.id, r.data]));
     const movedAway = (type: string, ref: string, slot: string) => moves.some((m: any) => m.type === type && m.ref === ref && m.from === now.day && (type === 'workout' || m.slot === slot));
     const movedIn = (type: string, ref: string) => moves.filter((m: any) => m.type === type && m.ref === ref && m.to === now.day);
 
@@ -149,7 +152,10 @@ async function runReminders() {
           if (x.section === 'supplement') body = [x.title, x.data?.dose, x.data?.usage].filter(Boolean).join(' · ');
           else if (x.section === 'skill' && x.data?.target) body = `${x.title} · ${T.goal}: ${x.data.target} ${x.data.unit || ''}`;
           else if (x.data?.rows?.length) body = `${x.title}: ${x.data.rows.map((y: any) => y.name).filter(Boolean).slice(0, 4).join(', ')}`;
-          due.push({ ref: x.id, slot: time, title: `${EMOJI[x.section] || '✨'} ${T[x.section] || 'GlowUp'}`, body, url: './#/today' });
+          const url = x.section === 'face_yoga' ? `./#/face/${x.id}` : `./#/today?focus=${x.id}`;
+          const cs: any = customSec.get(x.section);
+          const title = cs ? `${ICON_EMOJI[cs.icon] || '✨'} ${cs.name}` : `${EMOJI[x.section] || '✨'} ${T[x.section] || 'GlowUp'}`;
+          due.push({ ref: x.id, slot: time, title, body, url });
         }
       } else if (r.kind === 'workout') {
         if (x.active === false || x.remind === false) continue;
@@ -157,11 +163,11 @@ async function runReminders() {
         if (!dueToday) continue;
         if (sessions.some((s) => s.workoutId === x.id && s.day === now.day)) continue;
         const names = (x.exercises || []).map((e: any) => e.name).slice(0, 4).join(', ');
-        due.push({ ref: x.id, slot: x.time, title: `${EMOJI.workout} ${T.workout}: ${x.name}`, body: names, url: './#/today' });
+        due.push({ ref: x.id, slot: x.time, title: `${EMOJI.workout} ${T.workout}: ${x.name}`, body: names, url: `./#/workout/workouts?w=${x.id}` });
       }
     }
     const mr = profile.measureReminder;
-    if (mr && isDue(mr.days, mr.time)) due.push({ ref: 'measure', slot: mr.time, title: `${EMOJI.measure} ${T.measure}`, body: T.measureBody, url: './#/profile' });
+    if (mr && isDue(mr.days, mr.time)) due.push({ ref: 'measure', slot: mr.time, title: `${EMOJI.measure} ${T.measure}`, body: T.measureBody, url: './#/body' });
 
     for (const d of due) {
       // Önce kaydet: kayıt yeni oluştuysa gönder (çift gönderimi önler)

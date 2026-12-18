@@ -1,6 +1,6 @@
 import * as store from '../store.js';
 import * as M from '../model.js';
-import { SECTIONS, WORKOUT_META, quickSteps } from '../sections.js';
+import { secMeta, secColor, secIcon, secLabel, customSections, quickSteps } from '../sections.js';
 import { t, dayLong, dayShort, DAY_ORDER, monthName, getLang, setLang } from '../i18n.js';
 import { relocalizeSample } from '../sample.js';
 import { esc, dayKey, addDays, weekday, num, parseDay, toast } from '../util.js';
@@ -14,8 +14,9 @@ import { playVideo } from './video.js';
 let monthOpen = false;
 let filter = 'all';
 
-const ORDER = ['face_yoga', 'workout', 'skincare', 'supplement', 'skill'];
-const colorOf = (sec) => (sec === 'workout' ? WORKOUT_META.color : SECTIONS[sec]?.color);
+const BASE_ORDER = ['face_yoga', 'workout', 'skincare', 'supplement', 'skill'];
+const order = () => [...BASE_ORDER, ...customSections().map((s) => s.id)];
+const colorOf = (sec) => secColor(sec);
 
 function buildEntries(day, today) {
   const out = [];
@@ -95,7 +96,7 @@ export function gradRing(ratio, size = 110, sw = 9) {
 function dayCell(key, selected, today, inMonth = true, label = '') {
   const list = buildEntries(key, today);
   // Bölüm başına bir nokta: o bölümün hepsi bittiyse dolu
-  const dots = ORDER.filter((s) => list.some((e) => e.sec === s)).map((s) => {
+  const dots = order().filter((s) => list.some((e) => e.sec === s)).map((s) => {
     const full = key <= today && list.filter((e) => e.sec === s).every((e) => isDone(e, key));
     return `<i style="--c:${colorOf(s)}" class="${full ? 'on' : ''}"></i>`;
   }).join('');
@@ -108,7 +109,7 @@ function gridCell(key, selected, today, inMonth, idx) {
   const list = buildEntries(key, today);
   const past = key <= today;
   const r = past ? M.dayRatio(key) : null;
-  const secs = ORDER.filter((x) => list.some((e) => e.sec === x));
+  const secs = order().filter((x) => list.some((e) => e.sec === x));
   const dots = secs.map((x) => {
     const full = past && list.filter((e) => e.sec === x).every((e) => isDone(e, key));
     return `<i style="--c:${colorOf(x)}" class="${full ? 'on' : ''}"></i>`;
@@ -137,7 +138,7 @@ function calendar(day, today) {
   const avg = inMonth.length ? Math.round((inMonth.reduce((a, b) => a + b, 0) / inMonth.length) * 100) : 0;
   return `<div class="wk7 head">${DAY_ORDER.map((x) => `<small>${dayShort(x)}</small>`).join('')}</div><div class="mgrid">${cells.join('')}</div>
     <div class="m-foot"><span>${t('monthSum').replace('{d}', perfect).replace('{p}', avg)}</span>
-      <span class="m-legend">${ORDER.map((x) => `<i style="--c:${colorOf(x)}" title="${t('sec_' + x)}"></i>`).join('')}</span></div>`;
+      <span class="m-legend">${order().map((x) => `<i style="--c:${colorOf(x)}" title="${esc(secLabel(x))}"></i>`).join('')}</span></div>`;
 }
 
 export function todayView(dayParam) {
@@ -150,7 +151,7 @@ export function todayView(dayParam) {
 
   const all = buildEntries(day, today);
   all.forEach((e, i) => (e.idx = i));
-  const secs = ORDER.filter((s) => all.some((e) => e.sec === s));
+  const secs = order().filter((s) => all.some((e) => e.sec === s));
   if (filter !== 'all' && !secs.includes(filter)) filter = 'all';
   const doneCount = all.filter((e) => isDone(e, day)).length;
   const ratio = all.length ? doneCount / all.length : 0;
@@ -214,14 +215,14 @@ export function todayView(dayParam) {
           <div>${groups.filter((g) => g.done === g.total).length}<small>/${groups.length} ${t('tabSections').toLowerCase()}</small></div>
         </div>
       </div>
-      <div class="pbars">${groups.map((g) => `<button class="pbar ${filter === g.sec ? 'on' : ''} ${filter !== 'all' && filter !== g.sec ? 'dim' : ''}" data-filter="${g.sec}" style="--c:${g.color}" aria-label="${t('sec_' + g.sec)}">
+      <div class="pbars">${groups.map((g) => `<button class="pbar ${filter === g.sec ? 'on' : ''} ${filter !== 'all' && filter !== g.sec ? 'dim' : ''}" data-filter="${g.sec}" style="--c:${g.color}" aria-label="${esc(secLabel(g.sec))}">
         <span class="pbar-track"><i style="height:${g.ratio ? Math.max(g.ratio * 100, 14) : 0}%"></i></span><span class="pbar-ic">${icon(g.sec, 14)}</span></button>`).join('')}</div>
       ${isToday ? `<div class="glow-next" ${next ? `style="--c:${colorOf(next.sec)}"` : ''}><i></i><span>${next ? `<b>${t('upNext')}</b> · ${next.time ? next.time + ' ' : ''}${esc(next.kind === 'workout' ? next.w.name : next.item.title)}` : ratio >= 1 ? t('allDoneText') : t('todayPlan').replace('{n}', all.length)}</span></div>` : ''}` : ''}
     </section>
 
 
     ${all.length ? `
-      ${filter !== 'all' ? `<div class="filter-note" style="--c:${colorOf(filter)}"><i></i><b>${t('sec_' + filter)}</b><button class="pill-btn" data-filter="all">${t('all')}</button></div>` : ''}
+      ${filter !== 'all' ? `<div class="filter-note" style="--c:${colorOf(filter)}"><i></i><b>${esc(secLabel(filter))}</b><button class="pill-btn" data-filter="all">${t('all')}</button></div>` : ''}
       <div class="tl">
         ${byPart.filter(([, , list]) => list.length).map(([k, ic, list]) => part(k, ic, list)).join('')}
         ${untimed.length ? part('anytime', 'clock', untimed) : ''}
@@ -262,6 +263,15 @@ export function todayView(dayParam) {
       root.querySelectorAll('[data-amount]').forEach((b) => (b.onclick = () => { const [id, slot] = b.dataset.amount.split('|'); amountSheet(store.get('item', id), day, slot || ''); }));
       root.querySelectorAll('[data-occ]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); occSheet(all[Number(b.dataset.occ)], day, today); }));
       root.querySelectorAll('[data-expand]').forEach((b) => (b.onclick = () => b.closest('.tli').classList.toggle('open')));
+      // Bildirimden gelince (#/today?focus=<id>) o rutini aç ve göster
+      const focus = new URLSearchParams(location.hash.split('?')[1] || '').get('focus');
+      const ft = focus && root.querySelector(`.tli[data-ref="${CSS.escape(focus)}"]`);
+      if (ft) {
+        if (ft.querySelector('[data-expand]')) ft.classList.add('open');
+        ft.classList.add('tli-flash');
+        setTimeout(() => ft.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+        history.replaceState(null, '', location.pathname + '#/today');
+      }
       root.querySelectorAll('[data-fyvid]').forEach((b) => (b.onclick = () => playVideo(b.dataset.fyvid, b.dataset.vname)));
       root.querySelectorAll('[data-start]').forEach((b) => (b.onclick = () => startWorkout(store.get('workout', b.dataset.start))));
     },
@@ -273,9 +283,9 @@ function row(e, day, today, isNext) {
   const done = isDone(e, day);
   const color = colorOf(e.sec);
   const open = (main, action, extra = '') =>
-    `<div class="tli ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}" style="--c:${color}">
+    `<div class="tli ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''}" data-ref="${e.item?.id || e.w?.id || ''}" style="--c:${color}">
       <span class="tli-time">${e.time || ''}</span>
-      <button class="tli-cap" data-occ="${e.idx}" aria-label="${t('options')}">${icon(e.sec, 19)}${e.moved ? `<span class="mv-badge">${icon('right', 10)}</span>` : ''}</button>
+      <button class="tli-cap" data-occ="${e.idx}" aria-label="${t('options')}">${icon(secIcon(e.sec), 19)}${e.moved ? `<span class="mv-badge">${icon('right', 10)}</span>` : ''}</button>
       <div class="tli-main">${isNext ? `<span class="next-tag">${t('upNext')}</span>` : ''}${main}${extra}</div>
       ${action}</div>`;
   const meta = (txt) => `<div class="tli-meta">${txt}</div>`;
@@ -304,7 +314,7 @@ function row(e, day, today, isNext) {
 
   const details = detailsHtml(e.item);
   const sub = e.item.section === 'supplement' ? [e.item.data?.dose, e.item.data?.usage].filter(Boolean).join(' · ')
-    : e.item.data?.rows?.length ? `${e.item.data.rows.length} ${t('n_' + e.item.section)}` : '';
+    : e.item.data?.rows?.length ? `${e.item.data.rows.length} ${t(secMeta(e.item.section)?.custom ? 'n_custom' : 'n_' + e.item.section)}` : '';
   return open(
     `<div class="item-title" ${details ? 'data-expand role="button"' : ''}>${esc(e.item.title)}${details ? `<span class="caret">${icon('down', 14)}</span>` : ''}</div>${sub ? meta(esc(sub)) : ''}`,
     check(`data-toggle="${e.item.id}|${e.slot}"`),
@@ -322,7 +332,7 @@ function celebrate() {
 }
 
 function detailsHtml(item) {
-  const sec = SECTIONS[item.section];
+  const sec = secMeta(item.section) || { cols: [] };
   const parts = [];
   const rowsList = (item.data?.rows || []).filter((r) => Object.values(r).some(Boolean));
   if (rowsList.length && sec.cols.length) {

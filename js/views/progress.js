@@ -1,12 +1,12 @@
 import { icon } from '../icons.js';
 import * as M from '../model.js';
-import { SECTIONS, WORKOUT_META } from '../sections.js';
+import { SECTIONS, secMeta } from '../sections.js';
 import { t, dayShort, DAY_ORDER } from '../i18n.js';
 import { esc, dayKey, addDays, weekday } from '../util.js';
 import { header } from '../ui.js';
 import { gradRing } from './today.js';
 
-const meta = (k) => (k === 'workout' ? WORKOUT_META : SECTIONS[k]);
+const meta = (k) => secMeta(k) || { color: '#888', icon: 'sparkle', label: k };
 
 export function progressView() {
   const today = dayKey();
@@ -18,7 +18,7 @@ export function progressView() {
   const overall = days.filter((d) => d <= today).map((d) => M.dayRatio(d)).filter((r) => r != null);
   const avg = overall.length ? overall.reduce((a, b) => a + b, 0) / overall.length : null;
 
-  const secs = M.ALL_SECTIONS.map((key) => {
+  const secs = M.allSections().map((key) => {
     const ratios = days.map((d) => (d > today ? undefined : M.dayRatio(d, key)));
     const past = ratios.filter((r) => r != null);
     if (!past.length) return null;
@@ -28,7 +28,7 @@ export function progressView() {
 
   // Her bölüm: başlık satırı + ince çubuk + 28 günlük nokta matrisi (nokta boyutu = tamamlanma)
   const cards = secs.map((g) => `<div class="pcard" style="--c:${g.m.color}">
-      <div class="pc-head"><span class="cap-ic sm">${icon(g.key, 15)}</span><b>${t('sec_' + g.key)}</b>
+      <div class="pc-head"><span class="cap-ic sm">${icon(meta(g.key).icon, 15)}</span><b>${esc(meta(g.key).label)}</b>
         <span class="pc-streak">${icon('flame', 12)} ${g.streak}</span><span class="pc-pct">${Math.round(g.avg * 100)}<small>%</small></span></div>
       <div class="pc-bar"><i style="width:${g.avg * 100}%"></i></div>
       <div class="pmx">${DAY_ORDER.map((d) => `<small>${dayShort(d).slice(0, 2)}</small>`).join('')}
@@ -52,7 +52,7 @@ export function progressView() {
           <div class="glow-stats">
             <div class="glow-label">${t('last4weeks')}</div>
             <div class="lime">${M.streak()}<small>${t('streakLabel')}</small></div>
-            ${best ? `<div class="best" style="color:${best.m.color}">${Math.round(best.avg * 100)}<small>% ${t('sec_' + best.key)}</small></div>` : ''}
+            ${best ? `<div class="best" style="color:${best.m.color}">${Math.round(best.avg * 100)}<small>% ${esc(meta(best.key).label)}</small></div>` : ''}
           </div>
         </div>
       </section>

@@ -11,6 +11,7 @@ import { header, openSheet, confirmSheet, lineChart, fmtDay } from '../ui.js';
 import { go } from '../app.js';
 import { loadSample, relocalizeSample } from '../sample.js';
 import { parseWorkbook } from '../sheet-import.js';
+import { secLabel } from '../sections.js';
 
 const UNITS = { weight: 'kg', bodyFat: '%' };
 const unitOf = (k) => UNITS[k] || 'cm';
@@ -273,7 +274,7 @@ export function importView() {
         const lines = parsed.backup
           ? Object.entries(parsed.summary).map(([k, n]) => `<li>${esc(k)}: ${n}</li>`)
           : [
-              ...parsed.items.map((i) => `<li>${t('sec_' + i.section)}: <b>${esc(i.title)}</b> ${i.times.join(', ')}${tag(importer.findItem(i))}</li>`),
+              ...parsed.items.map((i) => `<li>${esc(secLabel(i.section))}: <b>${esc(i.title)}</b> ${i.times.join(', ')}${tag(importer.findItem(i))}</li>`),
               ...parsed.workouts.map((w) => `<li>${t('sec_workout')}: <b>${esc(w.name)}</b> (${w.exercises.length} ${t('n_moves')})${tag(importer.findWorkout(w))}</li>`),
               ...(parsed.exercises.length ? [`<li>${t('library')}: ${parsed.exercises.length}</li>`] : []),
               ...(parsed.measurements.length ? [`<li>${t('measurements')}: ${parsed.measurements.length}</li>`] : []),

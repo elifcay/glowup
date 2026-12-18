@@ -1,7 +1,7 @@
 // İçe / dışa aktarma. Format: docs/ICE_AKTARMA.md
 import * as store from './store.js';
 import * as M from './model.js';
-import { SECTION_KEYS } from './sections.js';
+import { SECTION_KEYS, sectionKeys, customSections } from './sections.js';
 import { dayKey } from './util.js';
 
 const DAY_NAMES = {
@@ -53,7 +53,10 @@ const SECTION_ALIASES = {
 function normSection(s) {
   const v = String(s || '').toLocaleLowerCase('tr').trim();
   for (const [k, al] of Object.entries(SECTION_ALIASES)) if (al.includes(v)) return k;
-  return SECTION_KEYS.includes(v) ? v : null;
+  if (SECTION_KEYS.includes(v)) return v;
+  // Kullanıcının kendi bölümü: kimliği ya da adıyla eşleşir
+  const c = customSections().find((x) => x.id === String(s || '').trim() || String(x.name || '').toLocaleLowerCase('tr').trim() === v);
+  return c ? c.id : null;
 }
 
 export function parse(text) {
@@ -138,7 +141,7 @@ export function apply(parsed, mode = 'update') {
   }
   // 'update': aynı isimli rutin/antrenman varsa onun yerine geçer (id ve geçmiş korunur), yoksa eklenir
   const upd = mode === 'update';
-  const base = Object.fromEntries(SECTION_KEYS.map((k) => [k, M.items(k).length]));
+  const base = Object.fromEntries(sectionKeys().map((k) => [k, M.items(k).length]));
   store.putMany('item', parsed.items.map((i) => {
     const old = upd && findItem(i);
     return old ? { ...i, id: old.id, sort: old.sort, createdAt: old.createdAt, active: old.active } : { ...i, sort: base[i.section]++ };

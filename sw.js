@@ -1,5 +1,5 @@
 // GlowUp service worker: uygulama dosyalarını önbelleğe alır, push bildirimlerini gösterir
-const CACHE = 'glowup-v26';
+const CACHE = 'glowup-v28';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/config.js', './js/store.js', './js/model.js', './js/util.js', './js/i18n.js', './js/ui.js', './js/icons.js',
@@ -56,7 +56,7 @@ self.addEventListener('notificationclick', (e) => {
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {
         if (c.url.startsWith(self.registration.scope)) {
-          c.navigate(target).catch(() => {});
+          c.postMessage({ type: 'open', url: target });
           return c.focus();
         }
       }

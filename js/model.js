@@ -1,7 +1,7 @@
 // Uygulama mantığı: günün planı, kayıtlar, istatistikler, antrenman yardımcıları
 import * as store from './store.js';
 import { weekday, addDays, dayKey, e1rm, parseDay } from './util.js';
-import { SECTION_KEYS } from './sections.js';
+import { sectionKeys } from './sections.js';
 
 const created = (r) => (r.createdAt || '0000').slice(0, 10);
 
@@ -269,7 +269,7 @@ export function skillWeekTotal(item, endDay = dayKey()) {
   return sum;
 }
 
-export const ALL_SECTIONS = [...SECTION_KEYS.slice(0, 1), 'workout', ...SECTION_KEYS.slice(1)];
+export const allSections = () => { const k = sectionKeys(); return [k[0], 'workout', ...k.slice(1)]; };
 
 // ---------- Ölçüler ----------
 export const MEASURES = ['weight', 'bodyFat', 'waist', 'hip', 'chest', 'arm', 'thigh', 'neck'];

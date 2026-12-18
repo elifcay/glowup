@@ -1,4 +1,8 @@
 // Basit bölümler (antrenman ayrı modülde). Metinler i18n anahtarlarıdır.
+// Kullanıcının eklediği bölümler 'section' kaydı olarak saklanır (ad, renk, ikon).
+import * as store from './store.js';
+import { t } from './i18n.js';
+
 export const SECTIONS = {
   face_yoga: {
     color: '#b8399f',
@@ -43,6 +47,32 @@ export const SECTIONS = {
 };
 export const SECTION_KEYS = Object.keys(SECTIONS);
 export const WORKOUT_META = { color: '#d8452a' };
+
+// Özel bölümler
+export const CUSTOM_COLORS = ['#c443ad', '#9a2ab6', '#e2450f', '#d03b3a', '#cfe56e', '#38d9c0', '#4f8cff', '#f2b84b'];
+export const CUSTOM_ICONS = ['sparkle', 'heart', 'book', 'leaf', 'drop', 'music', 'sun', 'moon', 'flame', 'coffee'];
+const CUSTOM_BASE = {
+  rowsKey: 'rows_custom',
+  cols: [
+    { k: 'name', l: 'col_step' },
+    { k: 'note', l: 'col_note' },
+  ],
+  fields: [],
+  defaults: { times: ['09:00'] },
+};
+export const customSections = () => store.all('section').sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+// Her bölüm için tek kaynak: renk, ikon, ad, satır sütunları
+export function secMeta(key) {
+  if (SECTIONS[key]) return { ...SECTIONS[key], icon: key, label: t('sec_' + key) };
+  if (key === 'workout') return { ...WORKOUT_META, icon: 'workout', label: t('sec_workout'), cols: [], fields: [] };
+  const c = store.get('section', key);
+  if (!c) return null;
+  return { ...CUSTOM_BASE, color: c.color || CUSTOM_COLORS[0], icon: c.icon || 'sparkle', label: c.name || '?', custom: true };
+}
+export const secLabel = (key) => secMeta(key)?.label || key;
+export const secColor = (key) => secMeta(key)?.color || '#888';
+export const secIcon = (key) => secMeta(key)?.icon || 'sparkle';
+export const sectionKeys = () => [...SECTION_KEYS, ...customSections().map((s) => s.id)];
 
 // Beceride hızlı ekleme butonları
 export function quickSteps(unit = '', target = 0) {

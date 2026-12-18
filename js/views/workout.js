@@ -19,6 +19,8 @@ export const wkTone = (w) => WK_TONES[Math.max(0, M.workouts().findIndex((x) => 
 let selWorkout = null;
 
 export function workoutView(tab) {
+  const qw = new URLSearchParams(location.hash.split('?')[1] || '').get('w');
+  if (qw) selWorkout = qw;
   const nav = `<div class="seg">${TABS.map((k) => `<a href="#/workout/${k}" class="${k === tab ? 'on' : ''}">${t(TAB_LABEL[k])}</a>`).join('')}</div>`;
   if (tab === 'records') tab = 'workouts';
   const body = { program: programTab, workouts: workoutsTab, calendar: calendarTab, library: libraryTab }[tab]();

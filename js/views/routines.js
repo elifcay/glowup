@@ -1,10 +1,10 @@
 import { icon } from '../icons.js';
 import * as store from '../store.js';
 import * as M from '../model.js';
-import { SECTIONS, SECTION_KEYS } from '../sections.js';
+import { secMeta, sectionKeys, customSections, CUSTOM_COLORS, CUSTOM_ICONS } from '../sections.js';
 import { t, dayShort, DAY_ORDER } from '../i18n.js';
 import { esc, toast, num } from '../util.js';
-import { header, dayChips, bindDayChips, readDayChips, confirmSheet, remindBeforeField, shiftTime } from '../ui.js';
+import { header, dayChips, bindDayChips, readDayChips, confirmSheet, remindBeforeField, shiftTime, openSheet } from '../ui.js';
 import { go } from '../app.js';
 
 export function daysText(days) {
@@ -25,24 +25,72 @@ function itemCard(i) {
 }
 
 export function sectionsView() {
-  const groups = SECTION_KEYS.map((key) => {
-    const sec = SECTIONS[key];
+  const groups = sectionKeys().map((key) => {
+    const sec = secMeta(key);
     const list = M.items(key);
     return `<section class="rgroup" style="--c:${sec.color}">
-      <div class="rg-head"><span class="cap-ic">${icon(key, 18)}</span>
-        <div class="grow"><h2>${t('sec_' + key)}</h2><small>${list.length} ${t('nRoutines')}</small></div>
+      <div class="rg-head"><span class="cap-ic">${icon(sec.icon, 18)}</span>
+        <div class="grow"><h2>${esc(sec.label)}</h2><small>${list.length} ${t('nRoutines')}</small></div>
+        ${sec.custom ? `<button class="rg-add ghosty" data-secedit="${key}" aria-label="${t('editSection')}">${icon('edit', 16)}</button>` : ''}
         <a class="rg-add" href="#/item/new/${key}" aria-label="${t('addRoutine')}">${icon('plus', 18)}</a></div>
       <div class="rg-list">${list.map(itemCard).join('') || `<a class="ritem empty-row" href="#/item/new/${key}"><span class="rbar"></span><div class="grow rmeta">${t('noRoutines')} ${t('addRoutine')}</div></a>`}</div>
     </section>`;
   }).join('');
-  return { html: header(t('tabSections')) + groups };
+  return {
+    html: header(t('tabSections')) + groups +
+      `<button class="rg-new" id="newsec"><span class="rg-new-ic">${icon('plus', 22)}</span><span><b>${t('newSection')}</b><small>${t('newSectionHint')}</small></span></button>`,
+    mount(root) {
+      root.querySelector('#newsec').onclick = () => sectionSheet();
+      root.querySelectorAll('[data-secedit]').forEach((b) => (b.onclick = () => sectionSheet(store.get('section', b.dataset.secedit))));
+    },
+  };
+}
+
+// Yeni bölüm oluştur / düzenle: ad, renk, ikon
+export function sectionSheet(existing) {
+  let color = existing?.color || CUSTOM_COLORS[customSections().length % CUSTOM_COLORS.length];
+  let ic = existing?.icon || 'sparkle';
+  openSheet(
+    `<h3>${existing ? t('editSection') : t('newSection')}</h3>
+     <label class="field"><span>${t('sectionName')}</span><input id="sname" maxlength="28" value="${esc(existing?.name || '')}" placeholder="${t('sectionNamePh')}"></label>
+     <div class="field"><span>${t('color')}</span><div class="sw-row">${CUSTOM_COLORS.map((c) => `<button type="button" class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div></div>
+     <div class="field"><span>${t('iconLabel')}</span><div class="ic-row">${CUSTOM_ICONS.map((k) => `<button type="button" class="icb ${k === ic ? 'on' : ''}" data-i="${k}" aria-label="${k}">${icon(k, 20)}</button>`).join('')}</div></div>
+     <div class="sec-prev" id="sprev"></div>
+     <button class="btn primary block" id="ok">${t('save')}</button>
+     ${existing ? `<button class="btn danger ghost block" id="sdel">${icon('trash', 15)} ${t('deleteSection')}</button>` : ''}`,
+    (el, close) => {
+      const prev = () => {
+        el.querySelector('#sprev').innerHTML = `<div class="rgroup" style="--c:${color}"><div class="rg-head"><span class="cap-ic">${icon(ic, 18)}</span><div class="grow"><h2>${esc(el.querySelector('#sname').value || t('sectionNamePh'))}</h2></div></div></div>`;
+      };
+      el.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { color = b.dataset.c; el.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); prev(); }));
+      el.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { ic = b.dataset.i; el.querySelectorAll('[data-i]').forEach((x) => x.classList.toggle('on', x === b)); prev(); }));
+      el.querySelector('#sname').oninput = prev;
+      prev();
+      el.querySelector('#ok').onclick = () => {
+        const name = el.querySelector('#sname').value.trim();
+        if (!name) return el.querySelector('#sname').focus();
+        const rec = store.put('section', { ...(existing || { sort: customSections().length }), name, color, icon: ic });
+        close();
+        toast(t('saved'));
+        if (!existing) go(`#/item/new/${rec.id}`);
+      };
+      el.querySelector('#sdel')?.addEventListener('click', async () => {
+        const n = M.items(existing.id).length;
+        if (!(await confirmSheet(n ? t('deleteSectionConfirmN').replace('{n}', n) : t('deleteSectionConfirm')))) return;
+        M.items(existing.id).forEach((i) => store.remove('item', i.id));
+        store.remove('section', existing.id);
+        close();
+        go('#/sections');
+      });
+    }
+  );
 }
 
 export function sectionView(key) {
-  const sec = SECTIONS[key];
+  const sec = secMeta(key);
   if (!sec) return { html: '' };
   return {
-    html: header(t('sec_' + key), { back: '#/sections' }) +
+    html: header(sec.label, { back: '#/sections' }) +
       `<section class="rgroup" style="--c:${sec.color}"><div class="rg-list">${M.items(key).map(itemCard).join('') || `<div class="empty">${t('noRoutines')}</div>`}</div></section>
        <a class="btn primary block" href="#/item/new/${key}">${icon('plus', 17)} ${t('newRoutine')}</a>`,
   };
@@ -52,7 +100,7 @@ export function itemEditView(id, sectionKey) {
   const isNew = id === 'new';
   const existing = isNew ? null : store.get('item', id);
   const key = existing?.section || sectionKey;
-  const sec = SECTIONS[key];
+  const sec = secMeta(key);
   if (!sec) return { html: '' };
   const item = existing || { section: key, title: '', notes: '', days: [0, 1, 2, 3, 4, 5, 6], times: [...(sec.defaults.times || [])], remind: true, active: true, data: { rows: [] } };
   const data = item.data || {};
@@ -63,7 +111,7 @@ export function itemEditView(id, sectionKey) {
 
   const html = header(isNew ? t('newRoutine') : item.title, { back: '#/sections' }) + `
     <form class="form" id="f">
-      <label class="field"><span>${t('title')}</span><input name="title" required value="${esc(item.title)}" placeholder="${t('sec_' + key)}"></label>
+      <label class="field"><span>${t('title')}</span><input name="title" required value="${esc(item.title)}" placeholder="${esc(sec.label)}"></label>
       ${sec.fields.map((f) => `<label class="field"><span>${t(f.l)}</span>
         <input name="f_${f.k}" ${f.type === 'number' ? 'type="number" inputmode="decimal"' : ''} value="${esc(data[f.k] ?? '')}" placeholder="${esc(f.ph ? (f.ph.startsWith('ph_') ? t(f.ph) : f.ph) : '')}" ${f.list ? `list="dl_${f.k}"` : ''}>
         ${f.list ? `<datalist id="dl_${f.k}">${f.list.map((v) => `<option value="${esc(v)}">`).join('')}</datalist>` : ''}</label>`).join('')}
@@ -118,7 +166,7 @@ export function itemEditView(id, sectionKey) {
         const days = readDayChips(root);
         store.put('item', {
           ...item,
-          title: String(fd.get('title')).trim() || t('sec_' + key),
+          title: String(fd.get('title')).trim() || sec.label,
           notes: String(fd.get('notes') || ''),
           days: days.length ? days : [0, 1, 2, 3, 4, 5, 6],
           times: [...new Set(times)].sort(),

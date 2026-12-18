@@ -19,8 +19,8 @@ import { faceView } from './views/faceyoga.js';
 const routes = [
   [/^$|^today(?:\/(\d{4}-\d{2}-\d{2}))?$/, (m) => todayView(m[1]), 'today'],
   [/^sections$/, () => sectionsView(), 'sections'],
-  [/^section\/(\w+)$/, (m) => sectionView(m[1]), 'sections'],
-  [/^item\/([\w-]+)(?:\/(\w+))?$/, (m) => itemEditView(m[1], m[2]), 'sections'],
+  [/^section\/([\w-]+)$/, (m) => sectionView(m[1]), 'sections'],
+  [/^item\/([\w-]+)(?:\/([\w-]+))?$/, (m) => itemEditView(m[1], m[2]), 'sections'],
   [/^face\/([\w-]+)$/, (m) => faceView(m[1]), 'sections'],
   [/^workout(?:\/(program|workouts|calendar|records|library))?$/, (m) => workoutView(m[1] || 'program'), 'workout'],
   [/^workout\/edit\/([\w-]+)$/, (m) => workoutEditView(m[1]), 'workout', { static: true }],
@@ -141,6 +141,10 @@ async function boot() {
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // Bildirime dokununca açık uygulama ilgili sayfaya gider
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data?.type === 'open' && e.data.url) { const h = new URL(e.data.url).hash; if (h) { if (location.hash === h) render(); else location.hash = h; } }
+    });
     // Bildirim izni varsa aboneliği sessizce sunucuya tazele (sunucu sonradan kurulduysa da kayıt olur)
     if (CONFIG.supabaseUrl && auth.client() && push.status() === 'granted') setTimeout(() => push.enable().catch(() => {}), 3000);
   }
