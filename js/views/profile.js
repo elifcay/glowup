@@ -101,6 +101,7 @@ export function profileView() {
       ${setRow('sparkle', t('language'), `<span class="lang-btn sm" id="plang"><span class="${getLang() === 'tr' ? 'on' : ''}">TR</span><span class="${getLang() === 'en' ? 'on' : ''}">EN</span></span>`, 'data-lang')}
       ${setRow('bell', t('notifications'), notifState === 'granted' ? `<span class="pill-on">${t('notifStatusOn')}</span>` : `<span class="muted small">${notifState === 'unsupported' || !CONFIG.supabaseUrl ? t('notifStatusOff') : t('enableNotifications')}</span>${icon('right', 16)}`, 'id="notif"')}
       ${setRow('clock', `${t('measureReminder')}<small class="set-sub">${t('m_weight')} · Pzt 08:00</small>`, `<label class="tgl"><input type="checkbox" id="mrem" ${prof.measureReminder ? 'checked' : ''}><i></i></label>`, 'data-noop')}
+      ${fr.ready && fr.progress.ready ? setRow('users', `${t('pgShare')}<small class="set-sub">${t('pgShareSub')}</small>`, `<label class="tgl"><input type="checkbox" id="pgon" aria-label="${t('pgShare')}" ${fr.progress.on ? 'checked' : ''}><i></i></label>`, 'data-noop') : ''}
       ${setRow('measure', t('goalsHeight'), `<span class="muted small">${prof.height ? prof.height + ' cm' : ''}</span>${icon('right', 16)}`, 'id="mset"')}
       ${setRow('calendar', t('timezone'), `<span class="muted small">${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</span>`, 'data-noop')}
     </div>
@@ -135,6 +136,13 @@ export function profileView() {
       };
       root.querySelector('#testn')?.addEventListener('click', async () => { const r = await push.test(); if (r?.message) toast(r.message, 5000); });
       root.querySelector('#mrem').onchange = (e) => store.saveProfile({ measureReminder: e.target.checked ? { days: [1], time: '08:00' } : null });
+      root.querySelector('#pgon')?.addEventListener('change', async (e) => {
+        const box = e.target, on = box.checked;
+        box.disabled = true;
+        try { await social.shareProgress(on); toast(t(on ? 'pgOnOk' : 'pgOffOk'), 3000); } catch { box.checked = !on; toast(t('frError'), 3000); }
+        box.disabled = false;
+        social.load();
+      });
       root.querySelector('#exptpl').onclick = () => download(`glowup-sablon-${dayKey()}.json`, importer.exportTemplate());
       root.querySelector('#expall').onclick = () => download(`glowup-yedek-${dayKey()}.json`, importer.exportBackup());
       root.querySelector('#addsample').onclick = async () => {

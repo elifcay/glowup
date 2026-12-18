@@ -3,8 +3,8 @@ import * as store from '../store.js';
 import * as M from '../model.js';
 import * as social from '../social.js';
 import { icon } from '../icons.js';
-import { t } from '../i18n.js';
-import { esc, toast } from '../util.js';
+import { t, getLang } from '../i18n.js';
+import { esc, toast, dayKey, addDays } from '../util.js';
 import { header, openSheet, confirmSheet, workoutDaysText, fmtDur } from '../ui.js';
 import { secMeta } from '../sections.js';
 import { daysText } from './routines.js';
@@ -28,16 +28,40 @@ async function run(btn, fn) {
 const named = (key, n) => t(key).replace('{n}', n);
 const summary = (p) => [...p.items.map((i) => i.title), ...p.workouts.map((w) => w.name)];
 
+// Arkadaşın bugünkü halkası, serisi ve alkış düğmesi; dokununca haftanın 7 noktası açılır
+function progressRow(p, g, open) {
+  const x = g.friends.find((f) => f.id === p.id);
+  if (!x) return '';
+  const today = dayKey(), fresh = x.day === today;
+  const ratio = fresh && x.total ? x.done / x.total : 0;
+  const C = 2 * Math.PI * 11;
+  const text = !fresh ? t('pgNotYet') : x.total ? t('pgToday').replace('{d}', x.done).replace('{n}', x.total) : t('pgNoPlan');
+  const streak = x.day >= addDays(today, -1) ? x.streak : 0;
+  const clapped = g.clapped.includes(p.id);
+  const monday = M.mondayOf(today), sameWeek = x.day && M.mondayOf(x.day) === monday;
+  const dots = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+    const d = addDays(monday, i), v = sameWeek ? String(x.week)[i] : '-';
+    const name = new Date(`${d}T12:00`).toLocaleDateString(getLang() === 'tr' ? 'tr-TR' : 'en-GB', { weekday: 'short' });
+    return `<span class="pg-day ${d === today ? 'now' : ''}" aria-label="${name}: ${t(v === '1' ? 'pgDone' : v === '0' ? 'pgNot' : 'pgNone')}"><i class="${v === '1' ? 'on' : v === '0' ? 'off' : ''}"></i>${name}</span>`;
+  }).join('');
+  return `<div class="pg-row"><button class="pg-main" data-week="${p.id}" aria-expanded="${open}">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="4"/>${ratio ? `<circle cx="14" cy="14" r="11" fill="none" stroke="var(--lime)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - ratio)}" transform="rotate(-90 14 14)"/>` : ''}</svg>
+      <span>${text}</span>${streak ? `<span class="pg-streak">🔥 ${t('pgStreak').replace('{n}', streak)}</span>` : ''}</button>
+    <button class="pg-clap" data-clap="${p.id}" ${clapped ? 'disabled' : ''} aria-label="${esc(named(clapped ? 'pgClapped' : 'pgClap', p.name))}">👏</button></div>
+    ${open ? `<div class="pg-week">${dots}</div>` : ''}`;
+}
+
 export function friendsView() {
   return {
     html: header(t('friends'), { back: '#/profile' }) + '<div id="fr"></div>',
     mount(root) {
       const box = root.querySelector('#fr');
-      const person = (p, right) => `<div class="set-row fr-row">${social.avatar(p, 'sm')}<span class="grow fr-name">${esc(p.name)}</span><span class="fr-act">${right}</span></div>`;
+      const opened = new Set();
+      const person = (p, right, more = '') => `<div class="set-row fr-row">${social.avatar(p, 'sm')}<span class="grow fr-name">${esc(p.name)}</span><span class="fr-act">${right}</span>${more}</div>`;
       const block = (title, rows) => (rows.length ? `<h3 class="sub">${title}</h3><div class="set-list">${rows.join('')}</div>` : '');
       const btn = (cls, attr, id, label) => `<button class="btn small ${cls}" data-${attr}="${id}">${t(label)}</button>`;
       const draw = () => {
-        const S = social.state();
+        const S = social.state(), G = S.progress;
         if (!S.ready) { box.innerHTML = `<div class="empty">${t('frOffline')}</div>`; return; }
         const old = box.querySelector('#fu');
         const typed = old?.value || '', focused = old && document.activeElement === old;
@@ -47,9 +71,10 @@ export function friendsView() {
             <div class="row gap"><button class="btn ghost grow" data-drop="${s.id}">${t('frDrop')}</button><button class="btn primary grow" data-look="${s.id}">${t('frLook')}</button></div></div>`;
         }).join('');
         box.innerHTML = `
+          ${G.claps.length ? `<div class="card pg-claps"><span class="pg-hands">👏</span><b class="grow">${G.claps.map((c) => esc(named('pgGot', c.name))).join('<br>')}</b><button class="btn small ghost" data-seen="1">${t('pgOk')}</button></div>` : ''}
           ${shares ? `<h3 class="sub">${t('frShares')}</h3>${shares}` : ''}
           ${block(t('frIncoming'), S.incoming.map((p) => person(p, btn('ghost', 'no', p.id, 'frReject') + btn('primary', 'yes', p.id, 'frAccept'))))}
-          ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`)))}
+          ${block(t('friends'), S.friends.map((p) => person(p, `${btn('primary', 'give', p.id, 'frGive')}<button class="icon-btn small" data-more="${p.id}" aria-label="${t('options')}: ${esc(p.name)}">${icon('more', 18)}</button>`, progressRow(p, G, opened.has(p.id)))))}
           ${S.friends.length ? '' : `<div class="empty">${t('frNone')}</div>`}
           <h3 class="sub">${t('frAdd')}</h3>
           <form class="card form" id="fadd"><input id="fu" maxlength="24" aria-label="${t('username')}" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${t('frNamePh')}" value="${esc(typed)}">
@@ -57,7 +82,7 @@ export function friendsView() {
             <p class="small muted">${t('frMyName')} <b>${esc(S.me.name || store.profile().name || '–')}</b></p></form>
           ${block(t('frOutgoing'), S.outgoing.map((p) => person(p, btn('ghost', 'cancel', p.id, 'frCancel'))))}
           ${block(t('frBlocked'), S.blocked.map((p) => person(p, btn('ghost', 'unblock', p.id, 'frUnblock'))))}
-          <p class="small muted pf-note">${t('frPrivacy')}</p>`;
+          <p class="small muted pf-note">${t(G.on ? 'frPrivacyOn' : 'frPrivacy')}</p>`;
         if (focused) box.querySelector('#fu').focus();
         const on = (k, fn) => box.querySelectorAll(`[data-${k}]`).forEach((b) => (b.onclick = () => fn(b.dataset[k], b)));
         on('yes', (id, b) => run(b, () => social.respond(id, true)));
@@ -67,6 +92,12 @@ export function friendsView() {
         ]));
         on('cancel', (id, b) => run(b, () => social.remove(id)));
         on('unblock', (id, b) => run(b, () => social.unblock(id)));
+        on('seen', (_, b) => run(b, () => social.clapsSeen()));
+        on('week', (id) => { if (!opened.delete(id)) opened.add(id); draw(); box.querySelector(`[data-week="${id}"]`)?.focus(); });
+        on('clap', async (id, b) => {
+          const r = await run(b, () => social.clap(id));
+          if (r !== undefined) toast(named(r ? 'pgClapped' : 'pgClapWait', S.friends.find((x) => x.id === id).name));
+        });
         on('give', (id) => sendSheet({ to: [id] }));
         on('look', (id) => receiveSheet(S.shares.find((s) => s.id === id)));
         on('drop', async (id, b) => { if (await confirmSheet(t('frDropAsk'), t('frDrop'))) run(b, () => social.dismiss(id)); });

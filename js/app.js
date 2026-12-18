@@ -131,6 +131,7 @@ async function boot() {
 
   window.addEventListener('hashchange', () => render());
   store.subscribe(() => {
+    social.progressSoon();
     if (current && !current.static) render({ keepScroll: true });
   });
   // Arkadaş isteği, gelen rutin ya da fotoğraf değişince

@@ -5,15 +5,17 @@ import * as store from './store.js';
 import * as M from './model.js';
 import * as importer from './importer.js';
 import { SECTION_KEYS, CUSTOM_COLORS, CUSTOM_ICONS, customSections } from './sections.js';
-import { esc } from './util.js';
+import { esc, dayKey, addDays } from './util.js';
 
-let S = { ready: false, me: {}, friends: [], incoming: [], outgoing: [], blocked: [], shares: [] };
+// progress.sql çalıştırılmamışsa ready false kalır; ilerleme ve alkış hiç görünmez
+const NO_PROGRESS = { ready: false, on: false, friends: [], claps: [], clapped: [] };
+let S = { ready: false, me: {}, friends: [], incoming: [], outgoing: [], blocked: [], shares: [], progress: NO_PROGRESS };
 const photos = new Map(); // id -> { at, img }
 const listeners = new Set();
 const IMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 
 export const state = () => S;
-export const pending = () => S.incoming.length + S.shares.length;
+export const pending = () => S.incoming.length + S.shares.length + S.progress.claps.length;
 export function onChange(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -32,7 +34,10 @@ export async function load() {
   if (!auth.client() || !auth.currentUser()) return false;
   if (!photos.size) try { const c = JSON.parse(localStorage.getItem(myKey())); if (IMG_RE.test(c?.img)) photos.set(auth.currentUser().id, c); } catch {}
   let next;
-  try { next = { ...(await rpc('social_overview')), ready: true }; } catch { return false; }
+  try {
+    const [o, p] = await Promise.all([rpc('social_overview'), rpc('progress_overview').catch(() => null)]);
+    next = { ...o, ready: true, progress: p ? { ...NO_PROGRESS, ...p, ready: true } : S.progress };
+  } catch { return false; }
   const want = [next.me, ...next.friends];
   for (const p of want) if (!p.avatar_at) photos.delete(p.id);
   const ids = want.filter((p) => p.avatar_at && photos.get(p.id)?.at !== p.avatar_at).map((p) => p.id);
@@ -50,6 +55,7 @@ export async function load() {
   const changed = fresh || JSON.stringify(next) !== JSON.stringify(S);
   S = next;
   if (changed) listeners.forEach((fn) => fn());
+  progressSoon();
   return true;
 }
 
@@ -68,6 +74,41 @@ export const block = (id) => rpc('friend_block', { p_user: id });
 export const unblock = (id) => rpc('friend_unblock', { p_user: id });
 export const send = (ids, payload) => rpc('share_send', { p_to: ids, p_payload: payload });
 export const dismiss = (id) => rpc('share_dismiss', { p_id: id });
+
+// ---------- İlerleme ----------
+// Giden tek şey bu: gün, biten sayısı, toplam, seri ve haftanın 7 işareti. Rutin adı, ölçü, not gitmez.
+export function daySummary(today = dayKey()) {
+  const u = M.dayUnits(today);
+  const monday = M.mondayOf(today);
+  let week = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(monday, i);
+    const r = d > today ? null : M.dayRatio(d);
+    week += r === null ? '-' : r === 1 ? '1' : '0';
+  }
+  return { p_day: today, p_done: u.filter((x) => x.done).length, p_total: u.length, p_streak: M.streak(), p_week: week };
+}
+let pushTimer = null, lastPush = '';
+// Her işaretlemede çağrılır; arka arkaya işaretlemeler tek istekte toplanır. Paylaşım kapalıysa hiçbir şey gönderilmez.
+export function progressSoon() {
+  if (!S.progress.on) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    if (!S.progress.on) return;
+    const sum = daySummary(), key = JSON.stringify(sum);
+    if (key === lastPush) return;
+    try { if (await rpc('progress_push', sum)) lastPush = key; } catch {}
+  }, 1500);
+}
+export async function shareProgress(on) {
+  clearTimeout(pushTimer);
+  if (!(await rpc('progress_share', { p_on: on }))) throw new Error('progress');
+  lastPush = '';
+  S = { ...S, progress: { ...S.progress, on } };
+  if (on) { const sum = daySummary(); if (await rpc('progress_push', sum)) lastPush = JSON.stringify(sum); }
+}
+export const clap = (id) => rpc('clap_send', { p_user: id });
+export const clapsSeen = () => rpc('claps_seen');
 
 // Ayarlanan kareyi (views/crop.js) küçültüp yükler; null = fotoğrafı kaldır. Yeniden çizildiği için konum gibi gizli bilgiler (EXIF) gitmez.
 export async function setPhoto(crop) {

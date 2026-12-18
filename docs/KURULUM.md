@@ -12,7 +12,7 @@ Toplam süre yaklaşık 20 dakika, maliyet 0 TL.
 6. **Authentication → URL Configuration → Site URL**: uygulamanın adresi (ör. `https://KULLANICI.github.io/glowup/`).
 7. **Project Settings → API**: **Project URL** ve **anon / publishable key** değerlerini `js/config.js` içine yaz. `service_role` / secret anahtarını asla yazma.
 
-8. **Arkadaşlar (isteğe bağlı):** **SQL Editor**'de `supabase/usernames.sql` daha önce çalıştırıldıysa, `supabase/friends.sql` dosyasının tamamını yapıştır → **Run**. Çalıştırılmazsa uygulama arkadaşlar bölümünü göstermez.
+8. **Arkadaşlar (isteğe bağlı):** **SQL Editor**'de `supabase/usernames.sql` daha önce çalıştırıldıysa, `supabase/friends.sql` dosyasının tamamını yapıştır → **Run**. Çalıştırılmazsa uygulama arkadaşlar bölümünü göstermez. İlerleme ve alkış için ardından `supabase/progress.sql` dosyasını da aynı şekilde çalıştır.
 
 ## 2. Yayınlama (GitHub Pages)
 
