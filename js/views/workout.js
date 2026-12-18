@@ -144,14 +144,19 @@ function calendarTab() {
   let cells = '';
   for (let i = 0; i < startOffset; i++) cells += '<span></span>';
   let monthCount = 0;
+  const shown = new Map(); // bu ay planda olan antrenmanlar: renk açıklaması için
   for (let d = 1; d <= daysIn; d++) {
     const key = dayKey(new Date(y, m, d));
     const ss = byDay[key] || [];
     monthCount += ss.length;
     const pl = M.workoutsForDay(key);
     const missed = pl.length && !ss.length && key < today;
-    cells += `<button class="cal-day ${ss.length ? 'has' : ''} ${pl.length && !ss.length && !missed ? 'planned' : ''} ${missed ? 'missed' : ''} ${pl.some((w) => w._move) ? 'moved' : ''} ${key === today ? 'today' : ''}" data-day="${key}">${d}</button>`;
+    cells += `<button class="cal-day ${ss.length ? 'has' : ''} ${pl.length && !ss.length && !missed ? 'planned' : ''} ${missed ? 'missed' : ''} ${pl.some((w) => w._move) ? 'moved' : ''} ${key === today ? 'today' : ''}" data-day="${key}" aria-label="${esc([`${d} ${monthName(m)}`, ...pl.map((w) => w.name)].join(', '))}">${d}<span class="cal-dots">${pl.slice(0, 3).map((w) => `<i style="--c:${wkTone(w)}"></i>`).join('')}</span></button>`;
+    pl.forEach((w) => shown.set(w.id, w));
   }
+  // Önümüzdeki 7 gün: planın adıyla görünsün
+  const next = Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d) => [d, M.workoutsForDay(d)]).filter(([, l]) => l.length)
+    .map(([d, l]) => `<button type="button" class="week-row cal-next ${d === today ? 'today' : ''}" data-next="${d}"><span class="wd">${dayShort(weekday(d))}</span><span class="grow">${l.map((w) => `<span class="pill" style="--c:${wkTone(w)}">${esc(w.name)}</span>`).join(' ')}</span><span class="muted small">${fmtDay(d)}</span></button>`).join('');
   const recent = M.sessions().slice(0, 15).map(sessionCard).join('');
   return {
     html: `
@@ -160,14 +165,17 @@ function calendarTab() {
         <div class="cal-grid head">${DAY_ORDER.map((d) => `<span>${dayShort(d)}</span>`).join('')}</div>
         <div class="cal-grid">${cells}</div>
         <div class="muted small center-text">${t('thisMonth')}: ${monthCount} ${t('workoutsCount')}</div>
+        ${shown.size ? `<div class="cal-legend cal-names">${[...shown.values()].map((w) => `<span><i style="background:${wkTone(w)}"></i>${esc(w.name)}</span>`).join('')}</div>` : ''}
         <div class="cal-legend"><span><i class="lg-done"></i>${t('done')}</span><span><i class="lg-plan"></i>${t('planned')}</span><span><i class="lg-miss"></i>${t('missed')}</span><span class="muted">${t('tapToMove')}</span></div>
       </div>
+      ${next ? `<h3 class="sub">${t('next7days')}</h3><div class="card week">${next}</div>` : ''}
       <h3 class="sub">${t('history')}</h3>
       <div class="list">${recent || `<div class="empty">${t('noSessions')}</div>`}</div>`,
     mount(root) {
       root.querySelector('#pm').onclick = () => { calMonth = m === 0 ? { y: y - 1, m: 11 } : { y, m: m - 1 }; go('#/workout/calendar'); };
       root.querySelector('#nm').onclick = () => { calMonth = m === 11 ? { y: y + 1, m: 0 } : { y, m: m + 1 }; go('#/workout/calendar'); };
       root.querySelectorAll('.cal-day').forEach((b) => (b.onclick = () => daySheet(b.dataset.day, byDay[b.dataset.day] || [])));
+      root.querySelectorAll('[data-next]').forEach((b) => (b.onclick = () => daySheet(b.dataset.next, byDay[b.dataset.next] || [])));
     },
   };
 }

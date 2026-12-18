@@ -35,7 +35,7 @@ const dict = {
     summary: 'Özet', totalTime: 'Toplam süre', volume: 'Hacim', setsDone: 'Tamamlanan set', newPRs: 'Yeni rekorlar', difficulty: 'Zorluk (1-10)',
     workoutSaved: 'Antrenman kaydedildi', emptyWorkout: 'Boş antrenman başlat', noSessions: 'Henüz kayıtlı antrenman yok.',
     bestWeight: 'En yüksek ağırlık', est1rm: 'Tahmini 1RM', progressFor: 'Gelişim', pickExercise: 'Hareket seç', search: 'Ara',
-    newExercise: 'Yeni hareket', library: 'Hareket kütüphanesi', trainingDays: 'Antrenman günleri', evenWeeks: 'Çift haftalarda farklı günler', evenWeeksDays: 'Çift haftaların günleri', evenWeeksShort: 'çift hafta', evenWeeksHint: 'Programın 2., 4., 6. haftalarında bu günler geçerli olur.', moveUp: 'Yukarı', moveDown: 'Aşağı',
+    newExercise: 'Yeni hareket', library: 'Hareket kütüphanesi', trainingDays: 'Antrenman günleri', evenWeeks: 'Çift haftalarda farklı günler', next7days: 'Önümüzdeki 7 gün', evenWeeksDays: 'Çift haftaların günleri', evenWeeksShort: 'çift hafta', evenWeeksHint: 'Programın 2., 4., 6. haftalarında bu günler geçerli olur.', moveUp: 'Yukarı', moveDown: 'Aşağı',
     thisMonth: 'Bu ay', workoutsCount: 'antrenman', viewSession: 'Antrenman detayı',
     // İlerleme
     last4weeks: 'Son 4 hafta', streak: 'Seri', streakDays: 'gün', thisWeek: 'Bu hafta', completion: 'Tamamlanma',
@@ -109,7 +109,7 @@ const dict = {
     summary: 'Summary', totalTime: 'Total time', volume: 'Volume', setsDone: 'Sets done', newPRs: 'New records', difficulty: 'Difficulty (1-10)',
     workoutSaved: 'Workout saved', emptyWorkout: 'Start empty workout', noSessions: 'No workouts logged yet.',
     bestWeight: 'Best weight', est1rm: 'Est. 1RM', progressFor: 'Progress', pickExercise: 'Pick exercise', search: 'Search',
-    newExercise: 'New exercise', library: 'Exercise library', trainingDays: 'Training days', evenWeeks: 'Different days in even weeks', evenWeeksDays: 'Days in even weeks', evenWeeksShort: 'even weeks', evenWeeksHint: 'Used in weeks 2, 4, 6… of your program.', moveUp: 'Up', moveDown: 'Down',
+    newExercise: 'New exercise', library: 'Exercise library', trainingDays: 'Training days', evenWeeks: 'Different days in even weeks', next7days: 'Next 7 days', evenWeeksDays: 'Days in even weeks', evenWeeksShort: 'even weeks', evenWeeksHint: 'Used in weeks 2, 4, 6… of your program.', moveUp: 'Up', moveDown: 'Down',
     thisMonth: 'This month', workoutsCount: 'workouts', viewSession: 'Workout details',
     last4weeks: 'Last 4 weeks', streak: 'Streak', streakDays: 'days', thisWeek: 'This week', completion: 'Completion',
     profile: 'Profile', measurements: 'Measurements', addMeasurement: 'Add measurement', bodyFat: 'Body fat (%)', height: 'Height (cm)',

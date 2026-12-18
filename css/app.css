@@ -1066,3 +1066,13 @@ input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .redit { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); }
 .ritem-details { display: none; padding: 10px 0 2px; }
 .ritem.open .caret { transform: rotate(180deg); }
+
+/* Takvim: planlı günler belirgin, altında antrenmanın rengi */
+.cal-day { position: relative; padding: 0; }
+.cal-day.planned { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.34); }
+.cal-dots { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; gap: 2px; justify-content: center; pointer-events: none; }
+.cal-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+.cal-day.has .cal-dots i { background: #fff; }
+.cal-legend i.lg-plan { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5); }
+.cal-names { color: var(--text); }
+.cal-next { width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
