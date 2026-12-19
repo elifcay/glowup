@@ -62,6 +62,7 @@ export function welcomeView({ withAuth = false } = {}) {
       <form class="wl-login${withAuth ? ' wl-auth' : ''}" id="wf">
         ${form}
       </form>
+      <p class="wl-by">created by elfcy</p>
     </div>`,
     mount(root) {
       const val = (id) => root.querySelector('#' + id)?.value ?? '';

@@ -1161,3 +1161,6 @@ button.avatar { cursor: pointer; }
 .tab-t { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab { min-width: 0; }
 .pf-by { display: inline-block; margin-top: 4px; font-size: 11.5px; opacity: .75; }
+.wl { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+.wl-by { flex: none; margin: 16px 0 0; text-align: center; font: 500 11.5px/1.3 Inter, sans-serif; color: rgba(255, 255, 255, .55); }
+@media (max-height: 600px) { .wl-rot { display: none; } .wl-by { margin-top: 6px; } .wl { padding-bottom: calc(6px + env(safe-area-inset-bottom)); } }
