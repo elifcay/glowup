@@ -2,7 +2,7 @@
 import { icon } from '../icons.js';
 import * as store from '../store.js';
 import * as M from '../model.js';
-import { SECTIONS } from '../sections.js';
+import { secColor, secLabel } from '../sections.js';
 import { t, dayShort, DAY_ORDER } from '../i18n.js';
 import { esc, dayKey, addDays, toast } from '../util.js';
 import { header, openSheet, confirmSheet, dayChips, bindDayChips, readDayChips, remindBeforeField, shiftTime } from '../ui.js';
@@ -10,7 +10,6 @@ import { go, render } from '../app.js';
 import { playVideo } from './video.js';
 import { withFx } from '../fx.js';
 
-const COLOR = SECTIONS.face_yoga.color;
 
 // "3 dk" / "60 sn" / "2 min" / "45" -> saniye
 export function secOf(v) {
@@ -45,7 +44,7 @@ function weekDots(item) {
 
 export function faceView(id) {
   const item = store.get('item', id);
-  if (!item) return { html: header(t('sec_face_yoga'), { back: '#/sections' }) + `<div class="empty">—</div>` };
+  if (!item) return { html: header(secLabel('face_yoga'), { back: '#/sections' }) + `<div class="empty">—</div>` };
   const rows = rowsOf(item);
   const doneToday = !!M.getLog(item.id, dayKey(), slotOf(item))?.done;
   const days = (item.days || []).length && item.days.length < 7 ? DAY_ORDER.filter((d) => item.days.includes(d)).map(dayShort).join(' · ') : t('everyDay');
@@ -61,8 +60,8 @@ export function faceView(id) {
       <div class="wd-btns">${r.video ? vid(r.video, r.name) : ''}<button class="wd-vid wd-edit" data-edr="${i}" aria-label="${t('edit')}">${icon('edit', 14)}</button></div>
     </div>`).join('');
   return {
-    html: header(t('sec_face_yoga'), { back: '#/sections' }) + `
-      <section class="wd fy" style="--c:${COLOR}">
+    html: header(secLabel('face_yoga'), { back: '#/sections' }) + `
+      <section class="wd fy" style="--c:${secColor('face_yoga')}">
         <div class="wd-head"><h2>${esc(item.title)}</h2><small>${sub}${bell ? ` · <span class="fy-bell">${bell}</span>` : ''}</small></div>
         <div class="row gap wd-actions">
           ${doneToday

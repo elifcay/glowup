@@ -174,7 +174,7 @@ export function sendSheet({ to = [], item = null, workout = null }) {
      ${fixed
       ? `<p class="small muted">${t('frWho')}</p><div class="fr-list">${friends.map((f) => `<label class="switch fr-opt"><input type="checkbox" data-f="${f.id}" ${friends.length === 1 ? 'checked' : ''}>${social.avatar(f, 'sm')}<span class="grow">${esc(f.name)}</span></label>`).join('')}</div>`
       : `<p class="small muted">${esc(named('frTo', friends.find((f) => f.id === to[0])?.name || ''))}</p>
-         <div class="fr-list">${items.map((i) => opt('i', i, `${secMeta(i.section)?.label || ''} · ${daysText(i.days)}`)).join('')}${wos.map((w) => opt('w', w, `${t('sec_workout')} · ${workoutDaysText(w)}`)).join('')}${items.length + wos.length ? '' : `<div class="empty">${t('noRoutines')}</div>`}</div>`}
+         <div class="fr-list">${items.map((i) => opt('i', i, `${secMeta(i.section)?.label || ''} · ${daysText(i.days)}`)).join('')}${wos.map((w) => opt('w', w, `${secMeta('workout').label} · ${workoutDaysText(w)}`)).join('')}${items.length + wos.length ? '' : `<div class="empty">${t('noRoutines')}</div>`}</div>`}
      <label class="switch"><input type="checkbox" id="nts"><span>${t('frWithNotes')}</span></label>
      <p class="small muted">${t('frWhatGoes')}</p>
      <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn primary grow" id="ok">${t('frSendBtn')}</button></div>`,

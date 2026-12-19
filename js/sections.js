@@ -63,8 +63,11 @@ const CUSTOM_BASE = {
 export const customSections = () => store.all('section').sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 // Her bölüm için tek kaynak: renk, ikon, ad, satır sütunları
 export function secMeta(key) {
-  if (SECTIONS[key]) return { ...SECTIONS[key], icon: key, label: t('sec_' + key) };
-  if (key === 'workout') return { ...WORKOUT_META, icon: 'workout', label: t('sec_workout'), cols: [], fields: [] };
+  if (BUILTIN.includes(key)) {
+    const e = store.profile().secEdits?.[key] || {}; // kullanıcının verdiği ad, renk, ikon
+    const base = key === 'workout' ? { ...WORKOUT_META, cols: [], fields: [] } : SECTIONS[key];
+    return { ...base, color: e.color || base.color, icon: e.icon || key, label: e.name || t('sec_' + key) };
+  }
   const c = store.get('section', key);
   if (!c) return null;
   return { ...CUSTOM_BASE, color: c.color || CUSTOM_COLORS[0], icon: c.icon || 'sparkle', label: c.name || '?', custom: true };
@@ -76,6 +79,7 @@ export const sectionKeys = () => [...SECTION_KEYS, ...customSections().map((s) =
 
 // Hazır bölümler kaldırılabilir (profile.hidden). İçine sonradan kayıt gelirse (arkadaştan, içe aktarmadan) bölüm yine görünür.
 export const BUILTIN = [...SECTION_KEYS, 'workout'];
+export const BUILTIN_COLORS = { ...Object.fromEntries(SECTION_KEYS.map((k) => [k, SECTIONS[k].color])), workout: WORKOUT_META.color };
 export function isRemoved(key) {
   if (!store.profile().hidden?.includes(key)) return false;
   return key === 'workout' ? !store.all('workout').length : !store.all('item').some((i) => i.section === key);
@@ -84,6 +88,12 @@ export const removedSections = () => BUILTIN.filter(isRemoved);
 export const visibleSections = () => sectionKeys().filter((k) => !isRemoved(k));
 export function restoreSection(key) {
   store.saveProfile({ hidden: (store.profile().hidden || []).filter((k) => k !== key) });
+}
+// Yalnızca hazır halinden farklı olanlar saklanır; ad boşsa ya da aynıysa dile göre hazır ad kullanılır
+export function editSection(key, { name, color, icon }) {
+  const base = key === 'workout' ? WORKOUT_META : SECTIONS[key];
+  const e = { ...(name && name !== t('sec_' + key) ? { name } : {}), ...(color !== base.color ? { color } : {}), ...(icon !== key ? { icon } : {}) };
+  store.saveProfile({ secEdits: { ...(store.profile().secEdits || {}), [key]: e } });
 }
 // Bölümü ve planını siler; yapılmış kayıtlar (log, antrenman geçmişi, rekorlar) kalır.
 export function removeSection(key) {

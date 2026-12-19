@@ -2,7 +2,7 @@ import { icon as svg } from './icons.js';
 // Uygulama girişi: yönlendirme, sekmeler, açılış
 import * as store from './store.js';
 import { t, setLang } from './i18n.js';
-import { $ } from './util.js';
+import { $, esc } from './util.js';
 import { CONFIG } from './config.js';
 import { todayView } from './views/today.js';
 import { sectionsView, sectionView, itemEditView } from './views/routines.js';
@@ -14,7 +14,7 @@ import { welcomeView, setAuthMode } from './views/welcome.js';
 import * as auth from './auth.js';
 import * as push from './push.js';
 import { loadSample } from './sample.js';
-import { isRemoved } from './sections.js';
+import { isRemoved, secMeta } from './sections.js';
 import { faceView } from './views/faceyoga.js';
 import { friendsView } from './views/friends.js';
 import * as social from './social.js';
@@ -51,7 +51,7 @@ let cleanup = null;
 function renderTabs(active) {
   $('#tabs').innerHTML = TABS.filter(([k]) => k !== 'workout' || active === 'workout' || !isRemoved('workout')).map(
     ([k, href, ic, label]) =>
-      `<a href="${href}" class="tab ${k === active ? 'on' : ''}"><span class="tab-ic">${svg(ic, 22)}${k === 'profile' && social.pending() ? '<i class="tab-dot"></i>' : ''}</span><span>${t(label)}</span></a>`
+      `<a href="${href}" class="tab ${k === active ? 'on' : ''}"><span class="tab-ic">${svg((k === 'workout' && store.profile().secEdits?.workout?.icon) || ic, 22)}${k === 'profile' && social.pending() ? '<i class="tab-dot"></i>' : ''}</span><span class="tab-t">${esc((k === 'workout' && store.profile().secEdits?.workout?.name) || t(label))}</span></a>`
   ).join('');
 }
 

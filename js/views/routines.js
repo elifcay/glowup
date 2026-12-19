@@ -1,7 +1,7 @@
 import { icon } from '../icons.js';
 import * as store from '../store.js';
 import * as M from '../model.js';
-import { secMeta, visibleSections, removedSections, isRemoved, removeSection, restoreSection, customSections, CUSTOM_COLORS, CUSTOM_ICONS } from '../sections.js';
+import { secMeta, visibleSections, removedSections, isRemoved, removeSection, restoreSection, editSection, customSections, BUILTIN_COLORS, CUSTOM_COLORS, CUSTOM_ICONS } from '../sections.js';
 import { t, dayShort, DAY_ORDER } from '../i18n.js';
 import { esc, toast, num } from '../util.js';
 import { header, dayChips, bindDayChips, readDayChips, confirmSheet, remindBeforeField, shiftTime, openSheet } from '../ui.js';
@@ -91,41 +91,31 @@ export function sectionsView() {
     mount(root) {
       bindCards(root);
       root.querySelector('#newsec').onclick = () => sectionSheet();
-      root.querySelectorAll('[data-secedit]').forEach((b) => (b.onclick = () => { const own = store.get('section', b.dataset.secedit); own ? sectionSheet(own) : removeSheet(b.dataset.secedit); }));
+      root.querySelectorAll('[data-secedit]').forEach((b) => (b.onclick = () => { const own = store.get('section', b.dataset.secedit); sectionSheet(own, own ? null : b.dataset.secedit); }));
       root.querySelectorAll('[data-secback]').forEach((b) => (b.onclick = () => { restoreSection(b.dataset.secback); toast(t('secBack')); }));
     },
   };
 }
 
-// Hazır bölümü kaldır: ne silineceğini söyler, onay bu sayfadaki düğmedir
-function removeSheet(key) {
-  const sec = secMeta(key);
-  const n = key === 'workout' ? M.workouts().length : M.items(key).length;
-  const what = key === 'workout' ? t('secRemoveWorkout') : n ? t('secRemoveN').replace('{n}', n) : t('secRemoveEmpty');
+// Yeni bölüm oluştur / düzenle: ad, renk, ikon. key verilirse hazır bölüm düzenlenir.
+export function sectionSheet(existing, key = null) {
+  const own = key ? secMeta(key) : existing;
+  let color = own?.color || CUSTOM_COLORS[customSections().length % CUSTOM_COLORS.length];
+  let ic = own?.icon || 'sparkle';
+  const colors = key ? [...new Set([BUILTIN_COLORS[key], ...CUSTOM_COLORS])] : CUSTOM_COLORS;
+  const icons = key ? [key, ...CUSTOM_ICONS] : CUSTOM_ICONS;
+  const ph = key ? t('sec_' + key) : t('sectionNamePh');
   openSheet(
-    `<h3>${esc(sec.label)}</h3><p class="sheet-msg">${what}</p><p class="small muted">${t('secRemoveBack')}</p>
-     <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn danger grow" id="ok">${t('secRemove')}</button></div>`,
-    (el, close) => {
-      el.querySelector('#ok').onclick = () => { close(); removeSection(key); toast(t('secGone')); };
-    }
-  );
-}
-
-// Yeni bölüm oluştur / düzenle: ad, renk, ikon
-export function sectionSheet(existing) {
-  let color = existing?.color || CUSTOM_COLORS[customSections().length % CUSTOM_COLORS.length];
-  let ic = existing?.icon || 'sparkle';
-  openSheet(
-    `<h3>${existing ? t('editSection') : t('newSection')}</h3>
-     <label class="field"><span>${t('sectionName')}</span><input id="sname" maxlength="28" value="${esc(existing?.name || '')}" placeholder="${t('sectionNamePh')}"></label>
-     <div class="field"><span>${t('color')}</span><div class="sw-row">${CUSTOM_COLORS.map((c) => `<button type="button" class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div></div>
-     <div class="field"><span>${t('iconLabel')}</span><div class="ic-row">${CUSTOM_ICONS.map((k) => `<button type="button" class="icb ${k === ic ? 'on' : ''}" data-i="${k}" aria-label="${k}">${icon(k, 20)}</button>`).join('')}</div></div>
+    `<h3>${own ? t('editSection') : t('newSection')}</h3>
+     <label class="field"><span>${t('sectionName')}</span><input id="sname" maxlength="28" value="${esc(key ? own.label : existing?.name || '')}" placeholder="${ph}"></label>
+     <div class="field"><span>${t('color')}</span><div class="sw-row">${colors.map((c) => `<button type="button" class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div></div>
+     <div class="field"><span>${t('iconLabel')}</span><div class="ic-row">${icons.map((k) => `<button type="button" class="icb ${k === ic ? 'on' : ''}" data-i="${k}" aria-label="${k}">${icon(k, 20)}</button>`).join('')}</div></div>
      <div class="sec-prev" id="sprev"></div>
      <button class="btn primary block" id="ok">${t('save')}</button>
-     ${existing ? `<button class="btn danger ghost block" id="sdel">${icon('trash', 15)} ${t('deleteSection')}</button>` : ''}`,
+     ${own ? `<button class="btn danger ghost block" id="sdel">${icon('trash', 15)} ${t('deleteSection')}</button>` : ''}`,
     (el, close) => {
       const prev = () => {
-        el.querySelector('#sprev').innerHTML = `<div class="rgroup" style="--c:${color}"><div class="rg-head"><span class="cap-ic">${icon(ic, 18)}</span><div class="grow"><h2>${esc(el.querySelector('#sname').value || t('sectionNamePh'))}</h2></div></div></div>`;
+        el.querySelector('#sprev').innerHTML = `<div class="rgroup" style="--c:${color}"><div class="rg-head"><span class="cap-ic">${icon(ic, 18)}</span><div class="grow"><h2>${esc(el.querySelector('#sname').value || ph)}</h2></div></div></div>`;
       };
       el.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { color = b.dataset.c; el.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); prev(); }));
       el.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { ic = b.dataset.i; el.querySelectorAll('[data-i]').forEach((x) => x.classList.toggle('on', x === b)); prev(); }));
@@ -133,6 +123,11 @@ export function sectionSheet(existing) {
       prev();
       el.querySelector('#ok').onclick = () => {
         const name = el.querySelector('#sname').value.trim();
+        if (key) {
+          close();
+          editSection(key, { name, color, icon: ic });
+          return toast(t('saved'));
+        }
         if (!name) return el.querySelector('#sname').focus();
         const rec = store.put('section', { ...(existing || { sort: customSections().length }), name, color, icon: ic });
         close();
@@ -140,6 +135,14 @@ export function sectionSheet(existing) {
         if (!existing) go(`#/item/new/${rec.id}`);
       };
       el.querySelector('#sdel')?.addEventListener('click', async () => {
+        if (key) {
+          const n = key === 'workout' ? M.workouts().length : M.items(key).length;
+          const what = key === 'workout' ? t('secRemoveWorkout') : n ? t('secRemoveN').replace('{n}', n) : t('secRemoveEmpty');
+          if (!(await confirmSheet(`${what} ${t('secRemoveBack')}`))) return;
+          close();
+          removeSection(key);
+          return toast(t('secGone'));
+        }
         const n = M.items(existing.id).length;
         if (!(await confirmSheet(n ? t('deleteSectionConfirmN').replace('{n}', n) : t('deleteSectionConfirm')))) return;
         M.items(existing.id).forEach((i) => store.remove('item', i.id));

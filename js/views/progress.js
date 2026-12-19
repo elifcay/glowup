@@ -1,6 +1,6 @@
 import { icon } from '../icons.js';
 import * as M from '../model.js';
-import { SECTIONS, secMeta } from '../sections.js';
+import { secMeta } from '../sections.js';
 import { t, dayShort, DAY_ORDER } from '../i18n.js';
 import { esc, dayKey, addDays, weekday } from '../util.js';
 import { header } from '../ui.js';
@@ -36,7 +36,7 @@ export function progressView() {
       </div></div>`).join('');
 
   const skills = M.items('skill').filter((i) => i.active !== false);
-  const skillHtml = skills.length ? `<h3 class="sub">${t('sec_skill')} · ${t('thisWeek')}</h3><div class="pcard" style="--c:${SECTIONS.skill.color}">${skills.map((s) => {
+  const skillHtml = skills.length ? `<h3 class="sub">${esc(meta('skill').label)} · ${t('thisWeek')}</h3><div class="pcard" style="--c:${meta('skill').color}">${skills.map((s) => {
     const total = M.skillWeekTotal(s);
     const target = (Number(s.data?.target) || 0) * (s.days?.length || 7);
     const r = target ? Math.min(1, total / target) : 0;

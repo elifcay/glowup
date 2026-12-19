@@ -1158,3 +1158,5 @@ button.avatar { cursor: pointer; }
 .rg-gone > small { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
 .rg-gone .chip { display: inline-flex; align-items: center; gap: 6px; }
 .rg-head a.grow { color: inherit; }
+.tab-t { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab { min-width: 0; }

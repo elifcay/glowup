@@ -154,7 +154,9 @@ async function runReminders() {
           else if (x.data?.rows?.length) body = `${x.title}: ${x.data.rows.map((y: any) => y.name).filter(Boolean).slice(0, 4).join(', ')}`;
           const url = x.section === 'face_yoga' ? `./#/face/${x.id}` : `./#/today?focus=${x.id}`;
           const cs: any = customSec.get(x.section);
-          const title = cs ? `${ICON_EMOJI[cs.icon] || '✨'} ${cs.name}` : `${EMOJI[x.section] || '✨'} ${T[x.section] || 'GlowUp'}`;
+          const ed: any = profile.secEdits?.[x.section]; // hazır bölüme verilen ad ve ikon
+          const em = ICON_EMOJI[ed?.icon] || EMOJI[x.section] || '✨';
+          const title = cs ? `${ICON_EMOJI[cs.icon] || '✨'} ${cs.name}` : `${em} ${ed?.name || T[x.section] || 'GlowUp'}`;
           due.push({ ref: x.id, slot: time, title, body, url });
         }
       } else if (r.kind === 'workout') {
@@ -167,7 +169,7 @@ async function runReminders() {
         if (!dueToday) continue;
         if (sessions.some((s) => s.workoutId === x.id && s.day === now.day)) continue;
         const names = (x.exercises || []).map((e: any) => e.name).slice(0, 4).join(', ');
-        due.push({ ref: x.id, slot: x.time, title: `${EMOJI.workout} ${T.workout}: ${x.name}`, body: names, url: `./#/workout/workouts?w=${x.id}` });
+        due.push({ ref: x.id, slot: x.time, title: `${ICON_EMOJI[profile.secEdits?.workout?.icon] || EMOJI.workout} ${profile.secEdits?.workout?.name || T.workout}: ${x.name}`, body: names, url: `./#/workout/workouts?w=${x.id}` });
       }
     }
     const mr = profile.measureReminder;

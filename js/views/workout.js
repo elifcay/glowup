@@ -1,7 +1,7 @@
 import { icon } from '../icons.js';
 import * as store from '../store.js';
 import * as M from '../model.js';
-import { WORKOUT_META } from '../sections.js';
+import { secColor, secLabel, secIcon } from '../sections.js';
 import { t, dayShort, dayLong, DAY_ORDER, monthName } from '../i18n.js';
 import { esc, toast, num, dayKey, parseDay, fmtDuration, weekday, addDays } from '../util.js';
 import { header, dayChips, bindDayChips, readDayChips, evenDaysField, bindEvenDays, readEvenDays, workoutDaysText, confirmSheet, openSheet, fmtDay, lineChart, remindBeforeField, fmtDur } from '../ui.js';
@@ -27,7 +27,7 @@ export function workoutView(tab) {
   if (tab === 'records') tab = 'workouts';
   const body = { program: programTab, workouts: workoutsTab, calendar: calendarTab, library: libraryTab }[tab]();
   return {
-    html: header(t('sec_workout')) + nav + body.html,
+    html: header(secLabel('workout')) + nav + body.html,
     mount: body.mount,
   };
 }
@@ -188,7 +188,7 @@ function daySheet(day, ss) {
   const pl = M.workoutsForDay(day);
   openSheet(
     `<h3>${dayLong(weekday(day))}, ${fmtDay(day, true)}</h3>
-     ${pl.map((w, i) => { const done = ss.find((x) => x.workoutId === w.id); return `<div class="set-row" style="--c:${WORKOUT_META.color}"><span class="set-ic">${icon('workout', 16)}</span><span class="grow">${esc(w.name)}<small class="set-sub">${w.time || ''}${w._move ? ` · ${w._move.from ? t('movedFrom') + ' ' + fmtDay(w._move.from) : t('extra')}` : ''}${done ? ' · ' + t('done') : ''}</small></span>${done ? `<a class="btn small ghost" href="#/workout/session/${done.id}">${t('view')}</a>` : `<button class="btn small ghost" data-opt="${i}">${t('options')}</button>`}</div>`; }).join('')}
+     ${pl.map((w, i) => { const done = ss.find((x) => x.workoutId === w.id); return `<div class="set-row" style="--c:${secColor('workout')}"><span class="set-ic">${icon(secIcon('workout'), 16)}</span><span class="grow">${esc(w.name)}<small class="set-sub">${w.time || ''}${w._move ? ` · ${w._move.from ? t('movedFrom') + ' ' + fmtDay(w._move.from) : t('extra')}` : ''}${done ? ' · ' + t('done') : ''}</small></span>${done ? `<a class="btn small ghost" href="#/workout/session/${done.id}">${t('view')}</a>` : `<button class="btn small ghost" data-opt="${i}">${t('options')}</button>`}</div>`; }).join('')}
      ${ss.filter((x) => !pl.some((w) => w.id === x.workoutId)).map(sessionCard).join('')}
      ${!pl.length && !ss.length ? `<p class="muted small">${t('restDay')}</p>` : ''}
      ${day >= addDays(today, -7) ? `<button class="btn ghost block" id="extra">${icon('plus', 15)} ${t('addExtra')}</button>` : ''}`,
