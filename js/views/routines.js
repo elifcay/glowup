@@ -1,7 +1,7 @@
 import { icon } from '../icons.js';
 import * as store from '../store.js';
 import * as M from '../model.js';
-import { secMeta, sectionKeys, customSections, CUSTOM_COLORS, CUSTOM_ICONS } from '../sections.js';
+import { secMeta, visibleSections, removedSections, isRemoved, removeSection, restoreSection, customSections, CUSTOM_COLORS, CUSTOM_ICONS } from '../sections.js';
 import { t, dayShort, DAY_ORDER } from '../i18n.js';
 import { esc, toast, num } from '../util.js';
 import { header, dayChips, bindDayChips, readDayChips, confirmSheet, remindBeforeField, shiftTime, openSheet } from '../ui.js';
@@ -68,26 +68,47 @@ function itemCard(i) {
 }
 
 export function sectionsView() {
-  const groups = sectionKeys().map((key) => {
+  const groups = visibleSections().map((key) => {
     const sec = secMeta(key);
     const list = M.items(key);
     return `<section class="rgroup" style="--c:${sec.color}">
       <div class="rg-head"><span class="cap-ic">${icon(sec.icon, 18)}</span>
         <div class="grow"><h2>${esc(sec.label)}</h2><small>${list.length} ${t('nRoutines')}</small></div>
-        ${sec.custom ? `<button class="rg-add ghosty" data-secedit="${key}" aria-label="${t('editSection')}">${icon('edit', 16)}</button>` : ''}
+        <button class="rg-add ghosty" data-secedit="${key}" aria-label="${t('editSection')}: ${esc(sec.label)}">${icon('edit', 16)}</button>
         <a class="rg-add" href="#/item/new/${key}" aria-label="${t('addRoutine')}">${icon('plus', 18)}</a></div>
       <div class="rg-list">${list.map(itemCard).join('') || `<a class="ritem empty-row" href="#/item/new/${key}"><span class="rbar"></span><div class="grow rmeta">${t('noRoutines')} ${t('addRoutine')}</div></a>`}</div>
     </section>`;
   }).join('');
+  const wo = secMeta('workout');
+  const woHtml = isRemoved('workout') ? '' : `<section class="rgroup" style="--c:${wo.color}"><div class="rg-head"><span class="cap-ic">${icon(wo.icon, 18)}</span>
+      <a class="grow" href="#/workout"><h2>${esc(wo.label)}</h2><small>${M.workouts().length} ${t('workoutsCount')} · ${t('secOwnTab')}</small></a>
+      <button class="rg-add ghosty" data-secedit="workout" aria-label="${t('editSection')}: ${esc(wo.label)}">${icon('edit', 16)}</button></div></section>`;
+  const gone = removedSections();
+  const goneHtml = gone.length ? `<div class="rg-gone"><small>${t('secRemoved')}</small><div class="chips">${gone.map((k) => `<button class="chip" data-secback="${k}">${icon('plus', 14)} ${esc(secMeta(k).label)}</button>`).join('')}</div></div>` : '';
   return {
-    html: header(t('tabSections')) + groups +
-      `<button class="rg-new" id="newsec"><span class="rg-new-ic">${icon('plus', 22)}</span><span><b>${t('newSection')}</b><small>${t('newSectionHint')}</small></span></button>`,
+    html: header(t('tabSections')) + groups + woHtml +
+      `<button class="rg-new" id="newsec"><span class="rg-new-ic">${icon('plus', 22)}</span><span><b>${t('newSection')}</b><small>${t('newSectionHint')}</small></span></button>` + goneHtml,
     mount(root) {
       bindCards(root);
       root.querySelector('#newsec').onclick = () => sectionSheet();
-      root.querySelectorAll('[data-secedit]').forEach((b) => (b.onclick = () => sectionSheet(store.get('section', b.dataset.secedit))));
+      root.querySelectorAll('[data-secedit]').forEach((b) => (b.onclick = () => { const own = store.get('section', b.dataset.secedit); own ? sectionSheet(own) : removeSheet(b.dataset.secedit); }));
+      root.querySelectorAll('[data-secback]').forEach((b) => (b.onclick = () => { restoreSection(b.dataset.secback); toast(t('secBack')); }));
     },
   };
+}
+
+// Hazır bölümü kaldır: ne silineceğini söyler, onay bu sayfadaki düğmedir
+function removeSheet(key) {
+  const sec = secMeta(key);
+  const n = key === 'workout' ? M.workouts().length : M.items(key).length;
+  const what = key === 'workout' ? t('secRemoveWorkout') : n ? t('secRemoveN').replace('{n}', n) : t('secRemoveEmpty');
+  openSheet(
+    `<h3>${esc(sec.label)}</h3><p class="sheet-msg">${what}</p><p class="small muted">${t('secRemoveBack')}</p>
+     <div class="row gap"><button class="btn ghost grow" data-close>${t('cancel')}</button><button class="btn danger grow" id="ok">${t('secRemove')}</button></div>`,
+    (el, close) => {
+      el.querySelector('#ok').onclick = () => { close(); removeSection(key); toast(t('secGone')); };
+    }
+  );
 }
 
 // Yeni bölüm oluştur / düzenle: ad, renk, ikon

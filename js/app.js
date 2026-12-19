@@ -14,6 +14,7 @@ import { welcomeView, setAuthMode } from './views/welcome.js';
 import * as auth from './auth.js';
 import * as push from './push.js';
 import { loadSample } from './sample.js';
+import { isRemoved } from './sections.js';
 import { faceView } from './views/faceyoga.js';
 import { friendsView } from './views/friends.js';
 import * as social from './social.js';
@@ -48,7 +49,7 @@ let current = null;
 let cleanup = null;
 
 function renderTabs(active) {
-  $('#tabs').innerHTML = TABS.map(
+  $('#tabs').innerHTML = TABS.filter(([k]) => k !== 'workout' || active === 'workout' || !isRemoved('workout')).map(
     ([k, href, ic, label]) =>
       `<a href="${href}" class="tab ${k === active ? 'on' : ''}"><span class="tab-ic">${svg(ic, 22)}${k === 'profile' && social.pending() ? '<i class="tab-dot"></i>' : ''}</span><span>${t(label)}</span></a>`
   ).join('');

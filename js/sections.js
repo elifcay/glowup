@@ -74,6 +74,27 @@ export const secColor = (key) => secMeta(key)?.color || '#888';
 export const secIcon = (key) => secMeta(key)?.icon || 'sparkle';
 export const sectionKeys = () => [...SECTION_KEYS, ...customSections().map((s) => s.id)];
 
+// Hazır bölümler kaldırılabilir (profile.hidden). İçine sonradan kayıt gelirse (arkadaştan, içe aktarmadan) bölüm yine görünür.
+export const BUILTIN = [...SECTION_KEYS, 'workout'];
+export function isRemoved(key) {
+  if (!store.profile().hidden?.includes(key)) return false;
+  return key === 'workout' ? !store.all('workout').length : !store.all('item').some((i) => i.section === key);
+}
+export const removedSections = () => BUILTIN.filter(isRemoved);
+export const visibleSections = () => sectionKeys().filter((k) => !isRemoved(k));
+export function restoreSection(key) {
+  store.saveProfile({ hidden: (store.profile().hidden || []).filter((k) => k !== key) });
+}
+// Bölümü ve planını siler; yapılmış kayıtlar (log, antrenman geçmişi, rekorlar) kalır.
+export function removeSection(key) {
+  const kind = key === 'workout' ? 'workout' : 'item';
+  const ids = store.all(kind).filter((r) => kind === 'workout' || r.section === key).map((r) => r.id);
+  store.removeMany('move', store.all('move').filter((m) => m.type === kind && ids.includes(m.ref)).map((m) => m.id));
+  store.removeMany(kind, ids);
+  if (kind === 'workout') store.setActive(null);
+  store.saveProfile({ hidden: [...new Set([...(store.profile().hidden || []), key])], ...(kind === 'workout' ? { program: null } : {}) });
+}
+
 // Beceride hızlı ekleme butonları
 export function quickSteps(unit = '', target = 0) {
   const u = unit.toLowerCase();

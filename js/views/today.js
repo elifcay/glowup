@@ -1,6 +1,6 @@
 import * as store from '../store.js';
 import * as M from '../model.js';
-import { secMeta, secColor, secIcon, secLabel, customSections, quickSteps } from '../sections.js';
+import { secMeta, secColor, secIcon, secLabel, customSections, isRemoved, quickSteps } from '../sections.js';
 import { t, dayLong, dayShort, DAY_ORDER, monthName, getLang, setLang } from '../i18n.js';
 import { relocalizeSample } from '../sample.js';
 import { esc, dayKey, addDays, weekday, num, parseDay, toast } from '../util.js';
@@ -144,7 +144,7 @@ function calendar(day, today) {
   const avg = inMonth.length ? Math.round((inMonth.reduce((a, b) => a + b, 0) / inMonth.length) * 100) : 0;
   return `<div class="wk7 head">${DAY_ORDER.map((x) => `<small>${dayShort(x)}</small>`).join('')}</div><div class="mgrid">${cells.join('')}</div>
     <div class="m-foot"><span>${t('monthSum').replace('{d}', perfect).replace('{p}', avg)}</span>
-      <span class="m-legend">${order().map((x) => `<i style="--c:${colorOf(x)}" title="${esc(secLabel(x))}"></i>`).join('')}</span></div>`;
+      <span class="m-legend">${order().filter((x) => !isRemoved(x)).map((x) => `<i style="--c:${colorOf(x)}" title="${esc(secLabel(x))}"></i>`).join('')}</span></div>`;
 }
 
 export function todayView(dayParam) {
