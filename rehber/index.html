@@ -104,6 +104,66 @@ section>.in>h2{margin-bottom:12px}
  section{padding-top:100px}
 }
 
+/* telefonda: her ornek kendi yazisiyla birlikte tek ekrana sigar */
+@media(max-width:799px){
+ :root{--vh:calc(100vh - 150px)}
+ @supports(height:1svh){:root{--vh:calc(100svh - var(--nav))}}
+ html{scroll-padding-top:var(--nav)}
+ h1{font-size:8.6vw}section>.in>h2{font-size:5.7vw;margin-bottom:6px}h3{font-size:18.5px}
+ section{padding:18px 0 0}.lead{font-size:15.5px;line-height:1.48}
+ .hero{padding-top:20px}.hero .in{display:flex;flex-direction:column;height:calc(var(--vh) + 20px);min-height:520px}
+ .hero h1{margin:20px 0 10px}.hero p{font-size:16px;line-height:1.45;margin:0;max-width:none}
+ .hero .ph{flex:1 1 0;min-height:0;max-height:618px;width:auto;margin:24px auto 22px}
+ .ne .ph{width:auto;height:clamp(280px,calc(var(--vh) - 236px),618px);margin:22px auto 24px}
+ .feat{margin-top:0;padding-top:8px}.feat li{padding:12px 0}.feat li:first-child{border:0}.feat .mut{font-size:15px}
+ .note{font-size:15px;margin:14px 0 18px}
+ .tile{display:flex;flex-direction:column;height:max(440px,calc(var(--vh) - 112px))}
+ main .car{margin-top:8px;padding-block:4px 14px}main .tile h3{order:-2;margin:0 0 4px}main .tile ul{order:-1;font-size:14.5px;line-height:1.4;margin-bottom:18px}main .tile li{margin:2px 0}
+ main .tile .ph{flex:1 1 0;min-height:0;max-height:540px;width:min(68vw,270px);aspect-ratio:auto;margin:10px auto 8px;border-radius:30px}.tile .ph img{object-position:50% 0}main .dots{margin-top:-6px}
+ .js .clip{display:flex;flex-direction:column;justify-content:center;gap:8px;height:var(--vh);min-height:470px;margin:0;padding:12px 0 16px}
+ .js h2+.clip{height:calc(var(--vh) - 48px)}
+ .clip .hd p{font-size:14.5px;line-height:1.4;margin-top:3px}
+ .clip li{grid-template-columns:26px 1fr;gap:10px;font-size:15px;line-height:1.4}.clip li:before{width:26px;height:26px;font-size:13px}.clip li>span{padding-top:2px}
+ .js .clip .ph{flex:1 1 0;min-height:0;max-height:618px;width:auto;margin:10px auto 8px}
+ .js .clip.still .ph{width:calc(100% - 16px);max-width:340px;max-height:480px;aspect-ratio:auto;border-radius:28px}.clip.still img{object-position:50% var(--y,50%)}.clip.still ol{gap:7px}.clip.still li{font-size:14.5px}
+ /* video solda, o anki adim saginda */
+ .js article.clip{--h:min(calc(var(--vh) - 122px),116.8vw);display:grid;grid-template-columns:calc(var(--h)*.4624) minmax(0,1fr);grid-template-rows:auto .7fr 1.3fr;align-content:center;gap:0 24px;height:auto;min-height:var(--vh)}
+ .js h2+article.clip{--h:min(calc(var(--vh) - 170px),116.8vw);height:auto;min-height:calc(var(--vh) - 48px)}
+ .js article.clip .hd{grid-column:1/-1;margin:0 0 18px}
+ .js article.clip .ph{grid-column:1;grid-row:2/4;width:auto;height:var(--h);max-height:none;margin:0 0 8px;border-radius:28px}
+ .js article.clip .sg{grid-column:2;grid-row:2;align-self:end;width:100%;margin:0 0 10px;gap:4px}
+ .js article.clip ol{grid-column:2;grid-row:3;width:100%;margin:0;align-content:start}
+ .js article.clip li{grid-template-columns:1fr;align-content:start;gap:10px;font-size:16px;line-height:1.38;overflow-wrap:break-word}
+ .js article.clip li:before{width:30px;height:30px;font-size:14px}
+ .js article.clip .sg button{height:26px;padding:10px 0}
+ .ins>li{padding:16px 0 18px;gap:20px}.ins .t p{font-size:15px;line-height:1.42;margin-top:0}.ins .t .row{margin-top:10px}.ins .t h3{min-height:34px}.ins .t:before{width:34px;height:34px;font-size:16px}.ins .t{grid-template-columns:34px 1fr}
+ .ins .dv{height:clamp(190px,calc(var(--vh) - 285px),320px)!important}.ins .two .dv{height:clamp(120px,calc(var(--vh)/2 - 130px),180px)!important}.ins .two .old{margin-top:14px!important}.two .old p{margin-bottom:4px!important}
+ .seg{margin:12px 0 0}.more{margin:14px 0 18px;padding:16px}.more ul{font-size:15px}.more li{margin:6px 0}
+ .end{margin-top:30px;padding-top:44px}
+}
+@media(max-width:799px) and (prefers-reduced-motion:no-preference){
+ html{scroll-snap-type:y proximity}
+ section,.clip,.ins>li,.ne .feat,.more,.jx{scroll-snap-align:start}
+}
+@media(max-width:799px) and (max-height:620px){.js .clip.still{height:auto!important}.js .clip.still .ph{flex:none;height:230px}.ins .t p{font-size:14.5px}h1{font-size:7.4vw}.hero{padding-top:14px}.hero h1{margin:12px 0 6px}.hero p{font-size:15px}.hero .ph{margin:18px auto 16px}}
+@media(max-width:359px){.js article.clip{--h:min(calc(var(--vh) - 150px),112vw);gap:0 20px}.js article.clip li{font-size:14px;overflow-wrap:anywhere}}
+@media(max-width:799px) and (prefers-reduced-motion:reduce){.js .clip.still{height:auto!important}.js .clip.still .ph{flex:none;height:340px}.js article.clip{grid-template-rows:auto 1fr}.js article.clip .ph,.js article.clip ol{grid-row:2}}
+
+/* yapay zeka cizimleri */
+.ct{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;background:#f7f7f9;font-size:13.5px}
+.ct .me{align-self:flex-end;background:#e3e0f5;border-radius:18px 18px 4px 18px;padding:10px 13px;max-width:86%}
+.ct .fl{align-self:flex-end;display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #dcdce2;border-radius:14px;padding:9px 13px}
+.ct .fl i{width:26px;height:32px;border-radius:5px;background:#e2450f;color:#fff;font:700 9px/32px Inter;text-align:center}
+.ct .in2{display:flex;align-items:center;justify-content:space-between;border:1px solid #d5d5dc;background:#fff;border-radius:24px;padding:7px 8px 7px 16px;color:#888}
+.ct .in2 b{width:32px;height:32px;border-radius:50%;background:#1f1f1f;color:#fff;display:grid;place-items:center}
+.ct .cd{border-radius:12px;background:#23232a;color:#e9e9ee;overflow:hidden}.ct .cd>div{display:flex;justify-content:space-between;align-items:center;background:#34343d;padding:8px 10px 8px 13px;font-size:12px}
+.ct .cd .hit{padding:5px 10px;border-radius:8px}.ct pre{margin:0;padding:11px 13px;font:11.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.jx{margin-top:56px;padding:0 0 4px}@media(max-width:799px){.jx{margin-top:8px;padding-top:14px}}.jx h3{margin-bottom:6px}.jx>p{color:#d0d0d0;font-size:15px}
+.jx .say{margin:12px 0;padding:12px 15px;border-radius:16px 16px 16px 4px;background:#33303f;font-size:15px}
+pre.js0{margin:0;padding:14px;border-radius:16px;background:#151517;border:1px solid var(--line);font:12px/1.5 ui-monospace,Consolas,monospace;color:#dfe6c0;white-space:pre-wrap;overflow-wrap:anywhere}
+.jx .btn{margin-top:12px;min-height:46px;font-size:15px}
+.pr{margin-top:12px;grid-column:2}.pr pre{max-height:300px;overflow:auto}
+
 /* kurulum cizimleri */
 .seg{display:flex;background:#2c2c2e;border:1px solid var(--line);border-radius:18px;padding:5px;margin:24px 0 4px;max-width:430px}
 .seg button{flex:1;min-height:48px;border:0;border-radius:14px;background:none;color:var(--muted);font-size:16px;font-weight:800;cursor:pointer}
@@ -244,7 +304,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
   <li><div class="t"><h3>GlowUp'ı Safari'de aç</h3><p>Aşağıdaki düğmeye dokun. Açılan sayfa Safari değilse linki kopyala, Safari'yi aç ve adres çubuğuna yapıştır.</p><div class="row"><a class="btn p" href="../" target="_blank" rel="noopener">GlowUp'ı aç</a><button class="btn cp">Linki kopyala</button></div></div>
    <div class="dv b" aria-hidden="true"><div class="pg"></div><div class="ib"><span class="c"><svg><use href="#bk"/></svg></span><span class="u hit">elifcay.github.io</span><span class="c"><svg><use href="#mor"/></svg></span></div></div></li>
   <li><div class="t"><h3>Üç noktaya dokun</h3><p>Ekranın altında, adresin sağında. Sende üç nokta yerine yukarı oklu kare varsa ona dokun ve 4. adıma geç.</p></div>
-   <div><div class="dv b" style="height:230px" aria-hidden="true"><div class="pg"></div><div class="ib"><span class="c"><svg><use href="#bk"/></svg></span><span class="u">elifcay.github.io</span><span class="c hit"><svg><use href="#mor"/></svg></span></div></div>
+   <div class="two"><div class="dv b" style="height:230px" aria-hidden="true"><div class="pg"></div><div class="ib"><span class="c"><svg><use href="#bk"/></svg></span><span class="u">elifcay.github.io</span><span class="c hit"><svg><use href="#mor"/></svg></span></div></div>
    <div class="old" style="margin-top:22px"><p style="margin-bottom:10px">Alt çubuğun böyleyse:</p><div class="dv b" aria-hidden="true"><div class="pg"></div><div class="ibo"><span class="u">elifcay.github.io</span><span><svg><use href="#bk"/></svg></span><span><svg><use href="#fw"/></svg></span><span class="hit"><svg><use href="#shr"/></svg></span><span><svg><use href="#boo"/></svg></span><span><svg><use href="#tab"/></svg></span></div></div></div></div></li>
   <li><div class="t"><h3>Paylaş'a dokun</h3><p>Açılan menüde, yukarı oklu kare simgesinin yanında.</p></div>
    <div class="dv b" aria-hidden="true"><div class="pg"></div><div class="dm" style="background:#0004"></div><div class="mn"><div class="hit"><svg><use href="#shr"/></svg>Paylaş</div><div><svg><use href="#boo"/></svg>Yer İşareti Ekle</div><div><svg><use href="#tab"/></svg>Yeni Sekme</div></div></div></li>
@@ -275,16 +335,16 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 <section id="hesap"><div class="in">
  <h2>Hesabını aç</h2>
  <article class="clip" data-v="kayit"><div class="hd"><h3>İlk açılışta kayıt ol</h3><p>Hesabın sayesinde rutinlerin kaybolmaz, başka telefondan da girebilirsin.</p></div>
-  <ol><li><span>Dilini seç: sağ üstten <b>Türkçe</b> ya da <b>İngilizce</b>. Sonradan Profil'den de değiştirebilirsin.</span></li><li><span>Bir <b>kullanıcı adı</b> seç. Arkadaşların seni bu adla bulacak.</span></li><li><span>E-postanı yaz. Şifreni unutursan yenileme linki buraya gelir.</span></li><li><span>En az 6 karakterli bir şifre belirle.</span></li><li><span><b>Örnek planla başla</b> açık kalsın mı, karar ver. Farkı hemen aşağıda.</span></li><li><span>Sana bir onay maili gelir. İçindeki linke dokun, sonra uygulamaya dönüp giriş yap. Görmüyorsan spam klasörüne de bak.</span></li></ol></article>
- <div class="clip"><div class="hd"><h3>Örnek plan mı, boş sayfa mı?</h3><p>Örnek plan, uygulamayı dolu halde görüp neyin ne işe yaradığını hemen anlaman için.</p></div><div class="ph"><img loading="lazy" src="m/s-ornek.webp" alt="Örnek planla dolu bir gün: cilt bakımı, yüz yogası, takviyeler" width="780" height="1688"></div>
-  <ol class="all"><li><span><b>Açık bırakırsan</b> sabah ve akşam cilt bakımı, yüz yogası, takviyeler, kitap okuma ve iki antrenman hazır gelir. Saatlerini ve adımlarını kendine göre değiştirirsin.</span></li><li><span>Grafikler boş görünmesin diye geçmiş haftalar ve ölçüler de örnekle dolar. Bu sayılar senin değildir.</span></li><li><span><b>Kapatırsan</b> tertemiz başlar, sadece kendi yazdıklarını görürsün.</span></li><li><span>Fikrin değişirse sorun değil: <b>Profil</b>'de Örnek planı yükle de var, hepsini silen Yeniden başla da.</span></li></ol></div>
- <div class="clip"><div class="hd"><h3>Bildirimleri aç</h3><p>Hatırlatmaların gelmesi için bir kere izin vermen yeterli.</p></div><div class="ph"><img loading="lazy" src="m/s-profil2.webp" alt="Profil ekranında Bildirimler satırı ve Test bildirimi gönder düğmesi" width="780" height="1688"></div>
+  <ol><li><span>Sağ üstten dilini seç: <b>Türkçe</b> ya da <b>İngilizce</b>.</span></li><li><span>Bir <b>kullanıcı adı</b> seç. Arkadaşların seni bu adla bulacak.</span></li><li><span>E-postanı yaz. Şifreni unutursan yenileme linki buraya gelir.</span></li><li><span>En az 6 karakterli bir şifre belirle.</span></li><li><span><b>Örnek planla başla</b> açık kalsın mı, karar ver. Farkı hemen aşağıda.</span></li><li><span>Gelen onay mailindeki linke dokun, sonra uygulamada giriş yap. Mail yoksa spam'e bak.</span></li></ol></article>
+ <div class="clip"><div class="hd"><h3>Örnek plan mı, boş sayfa mı?</h3><p>Uygulamayı dolu halde görüp neyin ne işe yaradığını hemen anlaman için.</p></div><div class="ph" style="--y:78%"><img loading="lazy" src="m/s-ornek.webp" alt="Örnek planla dolu bir gün: cilt bakımı, yüz yogası, takviyeler" width="780" height="1688"></div>
+  <ol class="all"><li><span><b>Açıksa</b> bakım, yüz yogası, takviye, kitap ve antrenmanlar hazır gelir. Kendine göre değiştirirsin.</span></li><li><span>Geçmiş günler ve ölçüler de örnek dolar, o sayılar senin değildir.</span></li><li><span><b>Kapalıysa</b> boş başlar, sadece kendi yazdıklarını görürsün.</span></li><li><span>Sonradan Profil'den örnek planı yükleyebilir ya da Yeniden başla ile silebilirsin.</span></li></ol></div>
+ <div class="clip"><div class="hd"><h3>Bildirimleri aç</h3><p>Hatırlatmaların gelmesi için bir kere izin vermen yeterli.</p></div><div class="ph" style="--y:60%"><img loading="lazy" src="m/s-profil2.webp" alt="Profil ekranında Bildirimler satırı ve Test bildirimi gönder düğmesi" width="780" height="1688"></div>
   <ol class="all"><li><span><b>Profil</b> sekmesinde aşağı in, <b>Bildirimler</b> satırına dokun.</span></li><li><span>Telefon sorunca <b>İzin ver</b> de. Satırda "Açık" yazar.</span></li><li><span><b>Test bildirimi gönder</b> ile dene.</span></li></ol></div>
 </div></section>
 
 <section id="sekmeler"><div class="in">
  <h2>Nerede ne var?</h2>
- <p class="lead">Ekranın altında beş sekme var. Yana kaydırarak bak.</p>
+ <p class="lead">Ekranın altında beş sekme var. Yana kaydır.</p>
  <div class="car" tabindex="0" aria-label="Sekmeler">
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-bugun.webp" alt="Bugün sekmesi" width="780" height="1688"></div><h3><svg><use href="#cal"/></svg>Bugün</h3><ul><li>Günün yüzdesi ve kaç gündür seri yaptığın</li><li>Sabahtan geceye sıralı rutinlerin</li><li><b>Takvim simgesine</b> dokun, bütün ayı geniş gör</li></ul></div>
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-rutinler.webp" alt="Rutinler sekmesi" width="780" height="1688"></div><h3><svg><use href="#lst"/></svg>Rutinler</h3><ul><li>Yüz yogası, cilt bakımı, takviyeler, yeni beceri</li><li><b>+</b> ile ekle, <b>kalemle</b> düzenle</li><li>İstersen yeni bir rutin ekle, var olanı değiştir ya da kaldır</li></ul></div>
@@ -302,7 +362,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
   <ol><li><span>Değiştireceğin satırın yanındaki <b>kaleme</b> dokun.</span></li><li><span>Adım ekle, sil ya da saati değiştir.</span></li><li><span><b>Hatırlatıcı</b>'yı işaretle. İstersen bildirim birkaç dakika önce gelsin.</span></li><li><span><b>Kaydet</b>. Silmek istersen Sil düğmesi onun altında.</span></li></ol></article>
  <article class="clip" data-v="bolum"><div class="hd"><h3>Kendine yeni bir rutin ekle</h3><p>Saç bakımı, meditasyon, temizlik günü. Aklına ne gelirse.</p></div>
   <ol><li><span>Rutinler'in en altındaki <b>Yeni rutin</b>'e dokun.</span></li><li><span>Adını yaz, rengini ve ikonunu seç, kaydet.</span></li><li><span>Açılan formda adımlarını, günlerini ve saatini yaz.</span></li><li><span>Yeni rutinin artık diğerleriyle yan yana.</span></li></ol></article>
- <article class="clip" data-v="kaldir"><div class="hd"><h3>Rutini kendine uydur ya da kaldır</h3><p>Hazır gelenler dahil hepsinin adını, rengini ve ikonunu değiştirebilirsin. Yapmadığın rutin listende durmasın.</p></div>
+ <article class="clip" data-v="kaldir"><div class="hd"><h3>Rutini kendine uydur ya da kaldır</h3><p>Hazır gelenler dahil hepsini değiştirebilir, yapmadığını silebilirsin.</p></div>
   <ol><li><span>Rutinin başlığındaki <b>kaleme</b> dokun.</span></li><li><span>Adını, rengini, ikonunu seç ve kaydet.</span></li><li><span>Kullanmadığını <b>Rutini sil</b> ile kaldır. İçindekiler de silinir.</span></li><li><span>Hazır rutinleri sonra en alttaki <b>Sildiğin rutinler</b>'den geri ekleyebilirsin, boş gelir.</span></li></ol></article>
 </div></section>
 
@@ -354,9 +414,57 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 
 <section id="plan"><div class="in">
  <h2>Hazır plan yükle</h2>
- <p class="lead">Elinde bir plan kodu ya da dosyası varsa tek tek yazmana gerek yok.</p>
- <article class="clip" data-v="yukle"><div class="hd"><h3>Kodu yapıştır, yükle</h3></div>
-  <ol><li><span>Profil'de <b>Plan yükle</b>'ye dokun.</span></li><li><span>Kodu yapıştır ya da .json dosyasını seç, <b>Önizle</b> ile ne geleceğini gör.</span></li><li><span><b>Yükle</b>. Rutinler gününe düşer, istediğini kalemle düzenlersin.</span></li></ol></article>
+ <p class="lead">Koçunun programı, cilt bakım listen ya da telefonundaki bir not. Elindeki plan ne şekilde olursa olsun tek tek yazman gerekmez: yapay zekâ onu GlowUp'ın okuduğu koda (JSON) çevirir, sen yapıştırırsın.</p>
+ <p class="note"><b>Elinde hazır kod mu var?</b> Biri sana .json dosyası ya da GU1. ile başlayan bir kod gönderdiyse yapay zekâya gerek yok, <a href="#yukle">yükleme adımına geç</a>.</p>
+ <ol class="ins">
+  <li><div class="t"><h3>Talimatı kopyala</h3><p>Yapay zekâya planını hangi biçimde yazacağını bu metin anlatır. Her plan için aynısını kullanırsın.</p><div class="row"><button class="btn p cx" data-c="#prompt">Talimatı kopyala</button></div><details class="pr"><summary>Talimatta ne yazıyor?</summary><pre class="js0" id="prompt">Sana göndereceğim planı, GlowUp uygulamasına yükleyebileceğim JSON'a çevir.
+
+Kurallar:
+- Sadece planda yazanları kullan, kendin bir şey ekleme.
+- Gün ya da saat yazmıyorsa önce bana sor, cevabımdan sonra JSON'u ver.
+- JSON'u tek bir kod kutusunda ver. Geçerli JSON olsun, içinde yorum ya da üç nokta olmasın.
+- Bakım, takviye ve alışkanlıkları "items", spor programını "workouts" içine yaz. Planda olmayan listeyi boş bırak.
+- "section" yalnızca şunlardan biri olabilir: skincare (cilt, saç, vücut bakımı), face_yoga (yüz yogası), supplement (vitamin, takviye), skill (okuma, dil, meditasyon ve diğer alışkanlıklar).
+- skincare adımları: rows içinde name ve note. face_yoga adımları: rows içinde name ve duration. supplement: dose ve usage. skill: günlük hedef sayısı target, birimi unit. Hedef yoksa target 1, unit "kez" yaz.
+- days: "all" ya da "Pzt","Sal","Çar","Per","Cum","Cmt","Paz" listesi. Saatler 24 saat biçiminde, "08:00" gibi.
+- Tekrarlı harekette reps, süreli harekette "type":"time" ve saniye olarak duration kullan. rest saniyedir, weight kilogramdır.
+
+Biçim:
+{"items":[
+{"section":"skincare","title":"Akşam bakımı","days":"all","times":["22:00"],"data":{"rows":[{"name":"Temizleyici"},{"name":"Serum","note":"3 damla"}]}},
+{"section":"supplement","title":"Magnezyum","days":"all","times":["21:30"],"data":{"dose":"1 tablet","usage":"Yemekten sonra"}},
+{"section":"skill","title":"Kitap okuma","days":["Pzt","Çar"],"times":["20:00"],"data":{"target":20,"unit":"sayfa"}}
+],"workouts":[
+{"name":"Bacak günü","days":["Sal"],"time":"18:30","exercises":[{"name":"Squat","muscle":"Bacak","sets":3,"reps":"10-12","weight":20,"rest":90},{"name":"Plank","type":"time","sets":3,"duration":45,"rest":45}]}
+]}
+
+Planım:
+</pre></details></div></li>
+  <li><div class="t"><h3>Planınla birlikte gönder</h3><p>ChatGPT, Claude, Gemini, hangisini kullanıyorsan. Talimatı yapıştır, altına planını yaz ya da fotoğrafını, ekran görüntüsünü, PDF'ini ekle. Gün veya saat eksikse sana sorar.</p></div>
+   <div class="dv f" aria-hidden="true"><div class="ct"><div class="fl"><i>PDF</i><span>cilt-bakim-planim.pdf</span></div><div class="me">… Planım: ekte. Sabahları 08:00, akşamları 22:00'de yapıyorum.</div><div class="in2"><span>Mesaj yaz</span><b class="hit">↑</b></div></div></div></li>
+  <li><div class="t"><h3>Verdiği kodu kopyala</h3><p>Cevapta koyu bir kutu çıkar. Köşesindeki <b>kopyala</b> düğmesine dokun. Kodu anlaman gerekmez.</p></div>
+   <div class="dv f" aria-hidden="true"><div class="ct"><span>Planını çevirdim:</span><div class="cd"><div><span>json</span><span class="hit">Kopyala</span></div><pre>{"items":[
+ {"section":"skincare",
+  "title":"Sabah bakımı",
+  "days":"all",
+  "times":["08:00"], …</pre></div></div></div></li>
+ </ol>
+ <article class="clip" id="yukle" data-v="yukle"><div class="hd"><h3>Kodu GlowUp'a yapıştır</h3></div>
+  <ol><li><span>Profil'de <b>Plan yükle</b>'ye dokun.</span></li><li><span>Kodu yapıştır ya da .json dosyasını seç, <b>Önizle</b>'ye dokun.</span></li><li><span>Adları ve saatleri kontrol et, <b>Yükle</b> de. Sonra kalemle düzenleyebilirsin.</span></li></ol></article>
+ <div class="jx"><h3>Bu kod neye benziyor?</h3><p>Diyelim ki notlarında şu yazıyor:</p><p class="say">Her gece 22:45 dudak bakımı: peeling, sonra balm. Hafta içi 20:00'de 10 İngilizce kelime.</p><p style="margin-bottom:10px">Yapay zekâ bunu şuna çevirir:</p>
+  <pre class="js0" id="ornek">{"items":[
+ {"section":"skincare",
+  "title":"Dudak bakımı",
+  "days":"all","times":["22:45"],
+  "data":{"rows":[{"name":"Peeling"},
+   {"name":"Dudak balmı"}]}},
+ {"section":"skill",
+  "title":"İngilizce kelime",
+  "days":["Pzt","Sal","Çar","Per","Cum"],
+  "times":["20:00"],
+  "data":{"target":10,"unit":"kelime"}}
+]}</pre><button class="btn cx" data-c="#ornek">Bu örneği kopyala ve dene</button></div>
+ <div class="more"><h3>Takılırsan</h3><ul><li><b>"Dosya okunamadı" çıkarsa</b> kodun başı ya da sonu eksiktir. Yapay zekâya "Sadece geçerli JSON'u, tek kod kutusunda baştan ver" yaz.</li><li><b>Yapay zekâ yanlış okuyabilir.</b> Takviye dozlarını, günleri ve kiloları kendi planınla karşılaştır.</li><li><b>Beğenmediysen</b> eklenenleri Rutinler'den kalemle düzelt ya da sil.</li></ul></div>
  <div class="more"><h3>Hangi seçenek ne yapar?</h3><ul><li><b>Aynı isimlileri güncelle, yenileri ekle</b>: çoğu zaman doğru olan bu.</li><li><b>Hepsini yeni olarak ekle</b>: eskilerin durur, yenileri ayrı gelir.</li><li><b>İlgili rutinleri değiştir</b>: o rutinin içindekiler silinir, yerine yenileri gelir.</li></ul></div>
 </div></section>
 
@@ -364,7 +472,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
  <h2>Profil ve ayarlar</h2>
  <article class="clip" data-v="foto"><div class="hd"><h3>Fotoğrafını ekle</h3><p>Fotoğrafını sadece arkadaşların görür.</p></div>
   <ol><li><span>Adının yanındaki <b>kaleme</b>, sonra <b>Fotoğraf seç</b>'e dokun.</span></li><li><span>Sürükle, yakınlaştır, daireye oturt.</span></li><li><span><b>Kullan</b> de.</span></li></ol></article>
- <div class="clip"><div class="hd"><h3>Sıfırdan başla</h3><p>Örnek planı temizlemek ya da yeni bir sayfa açmak için.</p></div><div class="ph"><img loading="lazy" src="m/s-sifirla.webp" alt="Yeniden başla penceresi" width="780" height="1688"></div>
+ <div class="clip"><div class="hd"><h3>Sıfırdan başla</h3><p>Örnek planı temizlemek ya da yeni bir sayfa açmak için.</p></div><div class="ph" style="--y:88%"><img loading="lazy" src="m/s-sifirla.webp" alt="Yeniden başla penceresi" width="780" height="1688"></div>
   <ol class="all"><li><span>Profil'in en altında <b>Yeniden başla</b>'ya dokun.</span></li><li><span>Neyin silineceğini işaretle. Serinin de sıfırlanması için <b>Geçmiş</b>'i de seç.</span></li><li><span>Geri alınamaz, o yüzden istersen <b>Önce yedek indir</b>.</span></li></ol></div>
  <div class="more"><h3>Profil'de başka neler var?</h3><ul><li><b>Yedek al</b>: bütün verilerini dosya olarak indirir. Geri yüklemek için Plan yükle'yi kullan.</li><li><b>Rutinleri paylaş</b>: planını dosya yapar, GlowUp'ta arkadaşın olmayan birine de yollayabilirsin.</li><li><b>Dil</b>: Türkçe ve İngilizce.</li><li><b>Hedefler ve boy</b>: ölçü hedeflerin.</li></ul></div>
 </div></section>
@@ -388,7 +496,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 
 <script>
 (() => {
- const T = {kayit:[0.35,5.35,6.84,8.69,11.17,15.85],bugun:[0.35,1.85,6.15,10.85],ekle:[0.35,1.92,10.52,16.88],duzenle:[0.35,2.11,8.82,10.49],bolum:[0.35,2.95,9.38,13.87],kaldir:[0.35,2.95,9.68,15.37],tamamla:[0.35,3.32,8.35],tasi:[0.35,2.41,4.86,8.31],antekle:[0.35,2.02,8.3,18.63],antduzenle:[0.35,2.52,8.17],baslat:[0.36,2.75,7.88,12.01,15.74],takvim:[0.35,3.81,6.86,10.69],ilerleme:[0.35,1.95,4.88],olcu:[0.35,2.71,10.15],hatirlat:[0.35,2.01],foto:[0.4,3.94,7.09],arkadas:[0.35,5.34,7.93],tepki:[0.35,2.71,6.18,10.91],gonder:[0.35,2.21,5.34],al:[0.35,3.42,5.18,7.94],yukle:[0.35,2.01,6.35]};
+ const T = {kayit:[0.35,5.35,6.84,8.69,11.17,15.85],bugun:[0.35,1.85,6.15,10.85],ekle:[0.35,1.92,10.52,16.88],duzenle:[0.35,2.11,8.82,10.49],bolum:[0.35,2.95,9.38,13.87],kaldir:[0.35,2.95,9.68,15.37],tamamla:[0.35,3.32,8.35],tasi:[0.35,2.41,4.86,8.31],antekle:[0.35,2.02,8.3,18.63],antduzenle:[0.35,2.52,8.17],baslat:[0.36,2.75,7.88,12.01,15.74],takvim:[0.35,3.81,6.86,10.69],ilerleme:[0.35,1.95,4.88],olcu:[0.36,2.72,10.15],hatirlat:[0.35,2.01],foto:[0.38,3.92,7.07],arkadas:[0.35,5.34,7.93],tepki:[0.35,2.71,6.18,10.91],gonder:[0.35,2.21,5.34],al:[0.35,3.42,5.18,7.94],yukle:[0.35,2.02,6.35]};
  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ua = navigator.userAgent;
  document.documentElement.classList.add('js');
@@ -399,11 +507,11 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
  $('#bi').onclick = () => pick(false); $('#ba').onclick = () => pick(true);
  pick(/Android/i.test(ua));
  if (/Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok|musical_ly/i.test(ua)) $('#inapp').hidden = false;
- $$('.cp').forEach((b) => (b.onclick = async () => {
-  const u = new URL('../', location.href).href; let ok = true;
+ $$('.cp,.cx').forEach((b) => (b.onclick = async () => {
+  const was = b.dataset.w ||= b.textContent, u = b.dataset.c ? $(b.dataset.c).textContent.trim() + '\n' : new URL('../', location.href).href; let ok = true;
   try { await navigator.clipboard.writeText(u); } catch { const t = document.createElement('textarea'); t.value = u; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); }
-  if (!ok) prompt('Linki kopyala', u);
-  b.textContent = ok ? 'Kopyalandı' : 'Linki kopyala'; setTimeout(() => (b.textContent = 'Linki kopyala'), 2000);
+  if (!ok) prompt('Kopyala', u);
+  b.textContent = ok ? 'Kopyalandı' : was; setTimeout(() => (b.textContent = was), 2000);
  }));
 
  // videolar: gorununce yuklenir, gorunurken oynar

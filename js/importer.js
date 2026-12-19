@@ -59,13 +59,18 @@ function normSection(s) {
   return c ? c.id : null;
 }
 
-export function parse(text) {
-  let obj;
-  try {
-    obj = typeof text === 'string' ? JSON.parse(text.trim().replace(/^```(json)?|```$/g, '')) : text;
-  } catch {
-    return { error: true };
+// Yapay zekâ cevabı açıklamasıyla birlikte yapıştırılabilir: ilk { ile son } arası okunur.
+// Son çare olarak kıvrık tırnak ve sondaki fazla virgül düzeltilir.
+function readJson(text) {
+  const s = text.trim(), cut = s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1);
+  for (const x of [s, cut, cut.replace(/[“”„]/g, '"').replace(/,(\s*[}\]])/g, '$1')]) {
+    try { return JSON.parse(x); } catch {}
   }
+  return null;
+}
+
+export function parse(text) {
+  const obj = typeof text === 'string' ? readJson(text) : text;
   if (!obj || typeof obj !== 'object') return { error: true };
   if (obj.backup && obj.records) return { backup: obj.records, summary: Object.fromEntries(Object.entries(obj.records).map(([k, v]) => [k, v.length])) };
 
