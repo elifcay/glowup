@@ -1160,3 +1160,4 @@ button.avatar { cursor: pointer; }
 .rg-head a.grow { color: inherit; }
 .tab-t { max-width: 100%; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab { min-width: 0; }
+.pf-by { display: inline-block; margin-top: 4px; font-size: 11.5px; opacity: .75; }

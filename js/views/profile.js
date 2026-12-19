@@ -118,7 +118,7 @@ export function profileView() {
       ${setRow('sparkle', t('loadSample'), icon('right', 16), 'id="sample"')}
       <button class="set-row danger" id="reset"><span class="set-ic">${icon('trash', 17)}</span><span class="grow">${t('resetDemo')}</span></button>`}
     </div>
-    <p class="center-text muted small" style="margin-top:14px">GlowUp v1.0</p>`;
+    <p class="center-text muted small" style="margin-top:14px">GlowUp v1.0<br><span class="pf-by">created by elfcy</span></p>`;
 
   return {
     html,
