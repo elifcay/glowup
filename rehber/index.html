@@ -44,7 +44,8 @@ p{margin:0}a{color:var(--lime)}b{font-weight:650}
 .logo svg{width:20px;height:20px;margin:-6px 0 0 -1px}
 .hero h1{margin:56px 0 16px}.hero h1 em{font-style:normal;color:var(--lime);display:block}
 .hero p{font-size:18px;max-width:34ch;margin-bottom:24px}
-.hero .ph{margin:38px auto 0;aspect-ratio:auto;height:290px;border-radius:36px 36px 0 0}.hero .ph img{height:auto}
+.hero .ph{margin:36px auto 44px}
+.ne .ph{margin:34px auto 38px}
 
 nav{position:sticky;top:0;z-index:20;background:#1f1f1ff2;border-block:1px solid #333}
 nav div{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;height:var(--nav);align-items:center;padding:0 14px;max-width:980px;margin:auto}
@@ -98,8 +99,8 @@ section>.in>h2{margin-bottom:12px}
  .clip li{padding:9px 12px;margin-left:-12px;border-radius:14px;cursor:pointer}
  .clip li.on{background:#2d2d2f}.clip li.on:before{background:var(--lime);color:#1c1c1c}
  .clip h3{font-size:26px}
- .hero{padding:34px 0 70px}.hero .in{display:grid;grid-template-columns:1fr 286px;gap:40px;align-items:center}.hero .ph{margin:0;height:auto;aspect-ratio:640/1384;border-radius:36px}
- .feat{grid-template-columns:1fr 1fr;column-gap:40px}
+ .hero{padding:34px 0 70px}.hero .in{display:grid;grid-template-columns:1fr 286px;gap:40px;align-items:center}.hero .ph{margin:0}
+ .ne{display:grid;grid-template-columns:286px 1fr;gap:64px;align-items:center;margin-top:44px}.ne .ph,.ne .feat{margin:0}
  section{padding-top:100px}
 }
 
@@ -181,6 +182,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 .end{text-align:center;margin-top:70px;padding:64px 20px calc(70px + env(safe-area-inset-bottom));background:radial-gradient(60% 90% at 50% 100%,#a32bb480,transparent),radial-gradient(50% 70% at 75% 100%,#e2450f70,transparent)}
 .end p{margin:12px auto 24px;max-width:36ch}
 .end .row{justify-content:center}
+.end .by{margin:44px 0 0;max-width:none;font-size:13px;color:#b9b9be}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -207,27 +209,27 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
  <div>
   <span class="logo">GLOWUP<svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#fff" d="M90 8c2 60 22 82 84 84-62 2-82 24-84 84-2-60-22-82-84-84 62-2 82-24 84-84z"/><path fill="#d8f45a" d="M140 88c1 33 12 45 46 46-34 1-45 13-46 46-1-33-12-45-46-46 34-1 45-13 46-46z"/></svg></span>
   <h1>GlowUp nedir, <em>nasıl kullanılır?</em></h1>
-  <p>Telefonuna kurmaktan ilk rutinine kadar her şey, kısa videolarla.</p>
-  <div class="row"><a class="btn p" href="#kurulum">Kuruluma geç</a><a class="btn" href="../">GlowUp'ı aç</a></div>
+ <p>Bakım rutinlerini, antrenmanlarını ve yeni alışkanlıklarını tek yerde planlayıp takip ettiğin kişisel glow up uygulaman.</p>
  </div>
- <div class="ph"><img src="m/s-bugun.webp" alt="GlowUp ana ekranı" width="780" height="1688"></div>
+ <div class="ph"><img src="m/s-giris.webp" alt="GlowUp giriş ekranı" width="780" height="1688"></div>
 </div></header>
 
-<nav aria-label="Bölümler"><div>
+<nav aria-label="Rehber başlıkları"><div>
  <a href="#nedir">Nedir</a><a href="#kurulum">Kurulum</a><a href="#hesap">Hesap</a><a href="#sekmeler">Sekmeler</a><a href="#rutinler">Rutinler</a><a href="#gun">Günlük</a><a href="#antrenman">Antrenman</a><a href="#ilerleme">İlerleme</a><a href="#arkadaslar">Arkadaşlar</a><a href="#plan">Plan yükle</a><a href="#profil">Profil</a><a href="#sorular">Sorular</a>
 </div></nav>
 
 <main>
 <section id="nedir"><div class="in">
  <h2>GlowUp nedir?</h2>
- <p class="lead">Kendine iyi gelen her şeyi tek yerde planladığın bir ajanda. Ne zaman ne yapacağını görürsün, yaptıkça işaretlersin, günün dolduğunda konfetiler patlar.</p>
+ <p class="lead">GlowUp, cilt bakımından antrenmana, takviyelerden yeni bir beceriye kadar kendin için yapmak istediğin her şeyi günlük bir plana çevirir. Zamanı gelince hatırlatır, yaptıklarını kaydeder ve küçük adımların nasıl alışkanlığa dönüştüğünü sana gösterir.</p>
+ <div class="ne"><div class="ph"><img src="m/s-bugun.webp" alt="GlowUp ana ekranı: günün yüzdesi, seri ve sıradaki rutinler" width="780" height="1688"></div>
  <ul class="feat">
-  <li><i style="background:var(--lime)"><svg><use href="#cal"/></svg></i><div><b>Rutinlerini planla</b><span class="mut">Cilt bakımı, yüz yogası, takviyeler, yeni beceriler ve kendi açacağın bölümler.</span></div></li>
+  <li><i style="background:var(--lime)"><svg><use href="#cal"/></svg></i><div><b>Rutinlerini planla</b><span class="mut">Cilt bakımı, yüz yogası, takviyeler, yeni beceriler ve kendi ekleyeceğin rutinler.</span></div></li>
   <li><i style="background:#ee6a3c"><svg><use href="#dmb"/></svg></i><div><b>Antrenmanını yap</b><span class="mut">Setler, kilolar, dinlenme sayacı ve hareket videoları hazır.</span></div></li>
   <li><i style="background:#e79a3f"><svg><use href="#bel"/></svg></i><div><b>Unutma</b><span class="mut">İstediğin rutin için, istediğin saatte bildirim gelir.</span></div></li>
   <li><i style="background:#b58be0"><svg><use href="#bar"/></svg></i><div><b>İlerlemeni gör</b><span class="mut">Serin, haftaların ve ölçülerin grafik olarak önünde.</span></div></li>
-  <li><i style="background:#e07fd0"><svg><use href="#frd"/></svg></i><div><b>Arkadaşlarınla yap</b><span class="mut">Birbirinize rutin gönderin, alkış ve alev atın.</span></div></li>
- </ul>
+  <li><i style="background:#e07fd0"><svg><use href="#frd"/></svg></i><div><b>Arkadaşlarınla yap</b><span class="mut">Birbirinize rutin gönderin, ilerlemenize destek olun.</span></div></li>
+ </ul></div>
  <p class="note"><b>Uygulama mağazasında aramana gerek yok.</b> GlowUp bir linkle açılır, ana ekranına eklersin ve normal bir uygulama gibi kullanırsın.</p>
 </div></section>
 
@@ -272,8 +274,9 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 <section id="hesap"><div class="in">
  <h2>Hesabını aç</h2>
  <article class="clip" data-v="kayit"><div class="hd"><h3>İlk açılışta kayıt ol</h3><p>Hesabın sayesinde rutinlerin kaybolmaz, başka telefondan da girebilirsin.</p></div>
-  <ol><li><span>Bir <b>kullanıcı adı</b> seç. Arkadaşların seni bu adla bulacak.</span></li><li><span>E-postanı yaz.</span></li><li><span>En az 6 karakterli bir şifre belirle.</span></li><li><span><b>Örnek planla başla</b>: açık kalırsa içi dolu bir örnekle gezersin, kapatırsan bomboş başlarsın.</span></li><li><span>Oka dokun. Onay maili gelirse içindeki linke dokun, sonra uygulamaya dönüp giriş yap.</span></li></ol></article>
- <p class="note"><b>Örnek plan ne getiriyor?</b> Hazır rutinlerle birlikte geçmiş haftalar ve ölçüler de örnek olarak dolar. Uygulamayı tanımak için güzel, ama sayılar senin değildir. Temiz başlamak istersen kaydolurken kapat.</p>
+  <ol><li><span>Dilini seç: sağ üstten <b>Türkçe</b> ya da <b>İngilizce</b>. Sonradan Profil'den de değiştirebilirsin.</span></li><li><span>Bir <b>kullanıcı adı</b> seç. Arkadaşların seni bu adla bulacak.</span></li><li><span>E-postanı yaz. Şifreni unutursan yenileme linki buraya gelir.</span></li><li><span>En az 6 karakterli bir şifre belirle.</span></li><li><span><b>Örnek planla başla</b> açık kalsın mı, karar ver. Farkı hemen aşağıda.</span></li><li><span>Sana bir onay maili gelir. İçindeki linke dokun, sonra uygulamaya dönüp giriş yap. Görmüyorsan spam klasörüne de bak.</span></li></ol></article>
+ <div class="clip"><div class="hd"><h3>Örnek plan mı, boş sayfa mı?</h3><p>Örnek plan, uygulamayı dolu halde görüp neyin ne işe yaradığını hemen anlaman için.</p></div><div class="ph"><img loading="lazy" src="m/s-ornek.webp" alt="Örnek planla dolu bir gün: cilt bakımı, yüz yogası, takviyeler" width="780" height="1688"></div>
+  <ol class="all"><li><span><b>Açık bırakırsan</b> sabah ve akşam cilt bakımı, yüz yogası, takviyeler, kitap okuma ve iki antrenman hazır gelir. Saatlerini ve adımlarını kendine göre değiştirirsin.</span></li><li><span>Grafikler boş görünmesin diye geçmiş haftalar ve ölçüler de örnekle dolar. Bu sayılar senin değildir.</span></li><li><span><b>Kapatırsan</b> tertemiz başlar, sadece kendi yazdıklarını görürsün.</span></li><li><span>Fikrin değişirse sorun değil: <b>Profil</b>'de Örnek planı yükle de var, hepsini silen Yeniden başla da.</span></li></ol></div>
  <div class="clip"><div class="hd"><h3>Bildirimleri aç</h3><p>Hatırlatmaların gelmesi için bir kere izin vermen yeterli.</p></div><div class="ph"><img loading="lazy" src="m/s-profil2.webp" alt="Profil ekranında Bildirimler satırı ve Test bildirimi gönder düğmesi" width="780" height="1688"></div>
   <ol class="all"><li><span><b>Profil</b> sekmesinde aşağı in, <b>Bildirimler</b> satırına dokun.</span></li><li><span>Telefon sorunca <b>İzin ver</b> de. Satırda "Açık" yazar.</span></li><li><span><b>Test bildirimi gönder</b> ile dene.</span></li></ol></div>
 </div></section>
@@ -282,27 +285,29 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
  <h2>Nerede ne var?</h2>
  <p class="lead">Ekranın altında beş sekme var. Yana kaydırarak bak.</p>
  <div class="car" tabindex="0" aria-label="Sekmeler">
-  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-bugun.webp" alt="Bugün sekmesi" width="780" height="1688"></div><h3><svg><use href="#cal"/></svg>Bugün</h3><ul><li>Günün yüzdesi ve kaç gündür seri yaptığın</li><li>Sabahtan geceye sıralı rutinlerin</li><li>Üstte hafta, takvim ve + düğmesi</li></ul></div>
-  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-rutinler.webp" alt="Rutinler sekmesi" width="780" height="1688"></div><h3><svg><use href="#lst"/></svg>Rutinler</h3><ul><li>Yüz yogası, cilt bakımı, takviyeler, yeni beceri</li><li><b>+</b> ile ekle, <b>kalemle</b> düzenle</li><li>En altta kendi bölümünü aç</li></ul></div>
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-bugun.webp" alt="Bugün sekmesi" width="780" height="1688"></div><h3><svg><use href="#cal"/></svg>Bugün</h3><ul><li>Günün yüzdesi ve kaç gündür seri yaptığın</li><li>Sabahtan geceye sıralı rutinlerin</li><li><b>Takvim simgesine</b> dokun, bütün ayı geniş gör</li></ul></div>
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-rutinler.webp" alt="Rutinler sekmesi" width="780" height="1688"></div><h3><svg><use href="#lst"/></svg>Rutinler</h3><ul><li>Yüz yogası, cilt bakımı, takviyeler, yeni beceri</li><li><b>+</b> ile ekle, <b>kalemle</b> düzenle</li><li>İstersen yeni bir rutin ekle, var olanı değiştir ya da kaldır</li></ul></div>
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-antrenman.webp" alt="Antrenman sekmesi" width="780" height="1688"></div><h3><svg><use href="#dmb"/></svg>Antrenman</h3><ul><li><b>Program</b>: haftanın planı</li><li><b>Antrenmanlar</b>: ekle, düzenle, başlat</li><li><b>Takvim</b>: yaptıkların ve sıradakiler</li><li><b>Hareketler</b>: hareket listen</li></ul></div>
-  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-ilerleme.webp" alt="İlerleme sekmesi" width="780" height="1688"></div><h3><svg><use href="#bar"/></svg>İlerleme</h3><ul><li>Son 4 haftanın özeti</li><li>Her bölüm için gün gün noktalar</li><li>Becerilerinde topladığın sayılar</li></ul></div>
+  <div class="tile"><div class="ph"><img loading="lazy" src="m/s-ilerleme.webp" alt="İlerleme sekmesi" width="780" height="1688"></div><h3><svg><use href="#bar"/></svg>İlerleme</h3><ul><li>Son 4 haftanın özeti</li><li>Her rutin için gün gün noktalar</li><li>Becerilerinde topladığın sayılar</li></ul></div>
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-profil.webp" alt="Profil sekmesi" width="780" height="1688"></div><h3><svg><use href="#usr"/></svg>Profil</h3><ul><li>Fotoğrafın, adın, arkadaşların</li><li>Kilo ve ölçülerin</li><li>Plan yükleme, yedek, bildirim, dil</li></ul></div>
  </div><div class="dots"></div>
 </div></section>
 
 <section id="rutinler"><div class="in">
  <h2>Rutin ekle, düzenle</h2>
- <article class="clip" data-v="ekle"><div class="hd"><h3>Yeni rutin ekle</h3><p>Örnek: haftada iki akşam yapılan bir maske.</p></div>
-  <ol><li><span><b>Rutinler</b> sekmesinde bölümün yanındaki <b>+</b>'ya dokun.</span></li><li><span>Adını ve adımlarını yaz. <b>Satır ekle</b> ile istediğin kadar adım olur.</span></li><li><span>Günlerini ve saatini seç. Günde birden fazla saat de ekleyebilirsin.</span></li><li><span><b>Kaydet</b>. Rutinin seçtiğin günlerde Bugün sekmesine düşer.</span></li></ol></article>
- <article class="clip" data-v="duzenle"><div class="hd"><h3>Var olan rutini değiştir</h3><p>Ürün mü değişti, saat mi kaydı? Kalem her yerde aynı işi yapar.</p></div>
-  <ol><li><span>Rutinin yanındaki <b>kaleme</b> dokun.</span></li><li><span>Adım ekle, sil ya da saati değiştir.</span></li><li><span><b>Hatırlatıcı</b>'yı işaretle. İstersen bildirim birkaç dakika önce gelsin.</span></li><li><span><b>Kaydet</b>. Silmek istersen Sil düğmesi onun altında.</span></li></ol></article>
- <article class="clip" data-v="bolum"><div class="hd"><h3>Yepyeni bir bölüm aç</h3><p>Saç bakımı, meditasyon, temizlik günü. Aklına ne gelirse.</p></div>
-  <ol><li><span>Rutinler'in en altındaki <b>Yeni bölüm</b>'e dokun.</span></li><li><span>Adını yaz, rengini ve ikonunu seç, kaydet.</span></li><li><span>Hemen ilk rutinini eklemen için form açılır.</span></li><li><span>Bölümün artık diğerleriyle yan yana. Üstündeki kalemle değiştirebilirsin.</span></li></ol></article>
+ <article class="clip" data-v="ekle"><div class="hd"><h3>Hazır rutinin içine ekle</h3><p>Örnek: Cilt Bakımı'na haftada iki akşam maske.</p></div>
+  <ol><li><span><b>Rutinler</b> sekmesinde rutinin yanındaki <b>+</b>'ya dokun.</span></li><li><span>Adını ve adımlarını yaz. <b>Satır ekle</b> ile istediğin kadar adım olur.</span></li><li><span>Günlerini ve saatini seç. Günde birden fazla saat de ekleyebilirsin.</span></li><li><span><b>Kaydet</b>. Seçtiğin günlerde Bugün sekmesinde görünür.</span></li></ol></article>
+ <article class="clip" data-v="duzenle"><div class="hd"><h3>Adımlarını ve saatini değiştir</h3><p>Ürün mü değişti, saat mi kaydı? Kalem her yerde aynı işi yapar.</p></div>
+  <ol><li><span>Değiştireceğin satırın yanındaki <b>kaleme</b> dokun.</span></li><li><span>Adım ekle, sil ya da saati değiştir.</span></li><li><span><b>Hatırlatıcı</b>'yı işaretle. İstersen bildirim birkaç dakika önce gelsin.</span></li><li><span><b>Kaydet</b>. Silmek istersen Sil düğmesi onun altında.</span></li></ol></article>
+ <article class="clip" data-v="bolum"><div class="hd"><h3>Kendine yeni bir rutin ekle</h3><p>Saç bakımı, meditasyon, temizlik günü. Aklına ne gelirse.</p></div>
+  <ol><li><span>Rutinler'in en altındaki <b>Yeni rutin</b>'e dokun.</span></li><li><span>Adını yaz, rengini ve ikonunu seç, kaydet.</span></li><li><span>Açılan formda adımlarını, günlerini ve saatini yaz.</span></li><li><span>Yeni rutinin artık diğerleriyle yan yana.</span></li></ol></article>
+ <article class="clip" data-v="kaldir"><div class="hd"><h3>Rutini kendine uydur ya da kaldır</h3><p>Hazır gelenler dahil hepsinin adını, rengini ve ikonunu değiştirebilirsin. Yapmadığın rutin listende durmasın.</p></div>
+  <ol><li><span>Rutinin başlığındaki <b>kaleme</b> dokun.</span></li><li><span>Adını, rengini, ikonunu seç ve kaydet.</span></li><li><span>Kullanmadığını <b>Rutini sil</b> ile kaldır. İçindekiler de silinir.</span></li><li><span>Hazır rutinleri sonra en alttaki <b>Sildiğin rutinler</b>'den geri ekleyebilirsin, boş gelir.</span></li></ol></article>
 </div></section>
 
 <section id="gun"><div class="in">
  <h2>Gününü tamamla</h2>
- <article class="clip" data-v="tamamla"><div class="hd"><h3>İşaretle, konfetiyi gör</h3><p>Her biten rutinde küçük bir kutlama, hepsi bitince büyüğü.</p></div>
+ <article class="clip" data-v="tamamla"><div class="hd"><h3>İşaretle ve her adımını kutla</h3><p>Biten her rutinde küçük, bütün gün tamamlanınca büyük bir kutlama seni bekliyor.</p></div>
   <ol><li><span>Yaptığın rutinin yanındaki <b>daireye</b> dokun. Yanlış olduysa tekrar dokun.</span></li><li><span>Sayılı hedeflerde <b>+5</b> gibi düğmeyle ekleyerek ilerle.</span></li><li><span>Günün son rutinini de işaretle ve tadını çıkar.</span></li></ol></article>
  <article class="clip" data-v="bugun"><div class="hd"><h3>Ayrıntıya ve diğer günlere bak</h3></div>
   <ol><li><span>Halka günün yüzdesini, yeşil sayı serini gösterir.</span></li><li><span>Bir rutine dokun, adımları açılsın.</span></li><li><span>Takvim simgesine dokun, bütün ayı gör.</span></li><li><span>Bir güne dokun, o gün ne yaptığına bak.</span></li></ol></article>
@@ -326,7 +331,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 <section id="ilerleme"><div class="in">
  <h2>İlerlemeni gör</h2>
  <article class="clip" data-v="ilerleme"><div class="hd"><h3>Son 4 haftan</h3></div>
-  <ol><li><span>Üstte genel yüzden ve serin var.</span></li><li><span>Her bölümde bir nokta bir gün. Nokta büyüdükçe o gün daha çok tamamlamışsın.</span></li><li><span>En altta becerilerinde bu hafta topladıkların.</span></li></ol></article>
+  <ol><li><span>Üstte genel yüzden ve serin var.</span></li><li><span>Her rutinde bir nokta bir gün. Nokta büyüdükçe o gün daha çok tamamlamışsın.</span></li><li><span>En altta becerilerinde bu hafta topladıkların.</span></li></ol></article>
  <article class="clip" data-v="olcu"><div class="hd"><h3>Kilo ve ölçülerini kaydet</h3><p>Bunları senden başka kimse göremez.</p></div>
   <ol><li><span><b>Profil</b>'de Vücut kartına dokun.</span></li><li><span><b>Ölçü ekle</b>, değerleri yaz, kaydet. Grafik güncellenir.</span></li><li><span>Sağ üstteki <b>çarktan</b> hedefini ve takip edeceğin ölçüleri seç.</span></li></ol></article>
  <article class="clip" data-v="hatirlat"><div class="hd"><h3>Ölçüm günün gelsin, haber versin</h3></div>
@@ -351,7 +356,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
  <p class="lead">Elinde bir plan kodu ya da dosyası varsa tek tek yazmana gerek yok.</p>
  <article class="clip" data-v="yukle"><div class="hd"><h3>Kodu yapıştır, yükle</h3></div>
   <ol><li><span>Profil'de <b>Plan yükle</b>'ye dokun.</span></li><li><span>Kodu yapıştır ya da .json dosyasını seç, <b>Önizle</b> ile ne geleceğini gör.</span></li><li><span><b>Yükle</b>. Rutinler gününe düşer, istediğini kalemle düzenlersin.</span></li></ol></article>
- <div class="more"><h3>Hangi seçenek ne yapar?</h3><ul><li><b>Aynı isimlileri güncelle, yenileri ekle</b>: çoğu zaman doğru olan bu.</li><li><b>Hepsini yeni olarak ekle</b>: eskilerin durur, yenileri ayrı gelir.</li><li><b>İlgili bölümleri değiştir</b>: o bölümdeki eski rutinlerin silinir, yerine yenileri gelir.</li></ul></div>
+ <div class="more"><h3>Hangi seçenek ne yapar?</h3><ul><li><b>Aynı isimlileri güncelle, yenileri ekle</b>: çoğu zaman doğru olan bu.</li><li><b>Hepsini yeni olarak ekle</b>: eskilerin durur, yenileri ayrı gelir.</li><li><b>İlgili rutinleri değiştir</b>: o rutinin içindekiler silinir, yerine yenileri gelir.</li></ul></div>
 </div></section>
 
 <section id="profil"><div class="in">
@@ -370,6 +375,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
   <details><summary>Bildirim gelmiyor, ne yapayım?</summary><p>iPhone'da uygulamayı ana ekrandaki simgeden açtığından emin ol. Profil'de Bildirimler "Açık" mı, rutinde Hatırlatıcı işaretli mi bak. Sonra Test bildirimi gönder'i dene. Yine gelmezse telefonunun ayarlarından GlowUp bildirimlerine izin ver.</p></details>
   <details><summary>Ana ekrandan açınca tekrar giriş istedi</summary><p>Normal. iPhone'da Safari ile ana ekrandaki uygulama girişini ayrı tutar. Bir kere giriş yapman yeterli.</p></details>
   <details><summary>Kullanıcı adımla da giriş yapabilir miyim?</summary><p>Evet, kullanıcı adın ya da e-postan, ikisi de olur.</p></details>
+  <details><summary>Şifremi unuttum, ne yapayım?</summary><p>Giriş ekranında Şifremi unuttum'a dokun ve kayıt olduğun e-postayı yaz. Gelen maildeki linkten yeni şifreni belirle, sonra GlowUp'ı ana ekrandaki simgesinden açıp yeni şifrenle giriş yap. Mail gelmezse spam klasörüne de bak.</p></details>
   <details><summary>Telefonumu değiştirirsem ne olur?</summary><p>Yeni telefonda GlowUp'ı kur ve aynı hesapla giriş yap, planın gelir. Bildirimleri yeni telefonda bir kere daha açman gerekir.</p></details>
   <details><summary>Arkadaş isteği gelince bildirim alır mıyım?</summary><p>Şimdilik hayır. Uygulamayı açtığında Profil sekmesinde küçük bir nokta görürsün.</p></details>
   <details><summary>Güncelleme yapmam gerekiyor mu?</summary><p>Hayır. İnternetin varken uygulamayı açman yeterli. Yenilik gelmediyse kapatıp tekrar aç.</p></details>
@@ -377,11 +383,11 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 </div></section>
 </main>
 
-<footer class="end"><h2>Parlamaya hazır mısın?</h2><p>İlk rutinini ekle, gerisi gelir.</p><div class="row"><a class="btn p" href="../">GlowUp'ı aç</a><a class="btn" href="#kurulum">Kuruluma dön</a></div></footer>
+<footer class="end"><h2>Parlamaya hazır mısın?</h2><p>İlk rutinini ekle, gerisi gelir.</p><div class="row"><a class="btn p" href="../">GlowUp'ı aç</a><a class="btn" href="#kurulum">Kuruluma dön</a></div><!--MAIL--><p class="by">created by elfcy</p></footer>
 
 <script>
 (() => {
- const T = {kayit:[0.35,1.85,3.69,6.18,10.86],bugun:[0.35,1.85,6.15,10.85],ekle:[0.35,1.92,10.52,16.87],duzenle:[0.35,2.12,8.8,10.46],bolum:[0.35,2.95,9.38,13.88],tamamla:[0.35,3.32,8.35],tasi:[0.35,2.41,4.86,8.31],antekle:[0.35,2.02,8.3,18.63],antduzenle:[0.35,2.52,8.17],baslat:[0.36,2.75,7.88,12.01,15.74],takvim:[0.35,3.81,6.86,10.69],ilerleme:[0.35,1.95,4.88],olcu:[0.35,2.71,10.15],hatirlat:[0.35,2.01],foto:[0.4,3.94,7.09],arkadas:[0.35,5.34,7.93],tepki:[0.35,2.71,6.18,10.91],gonder:[0.35,2.21,5.34],al:[0.35,3.41,5.18,7.94],yukle:[0.35,2.02,6.34]};
+ const T = {kayit:[0.35,5.35,6.84,8.69,11.17,15.85],bugun:[0.35,1.85,6.15,10.85],ekle:[0.35,1.92,10.52,16.88],duzenle:[0.35,2.11,8.82,10.49],bolum:[0.35,2.95,9.38,13.87],kaldir:[0.35,2.95,9.68,15.37],tamamla:[0.35,3.32,8.35],tasi:[0.35,2.41,4.86,8.31],antekle:[0.35,2.02,8.3,18.63],antduzenle:[0.35,2.52,8.17],baslat:[0.36,2.75,7.88,12.01,15.74],takvim:[0.35,3.81,6.86,10.69],ilerleme:[0.35,1.95,4.88],olcu:[0.35,2.71,10.15],hatirlat:[0.35,2.01],foto:[0.4,3.94,7.09],arkadas:[0.35,5.34,7.93],tepki:[0.35,2.71,6.18,10.91],gonder:[0.35,2.21,5.34],al:[0.35,3.42,5.18,7.94],yukle:[0.35,2.01,6.35]};
  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ua = navigator.userAgent;
  document.documentElement.classList.add('js');
