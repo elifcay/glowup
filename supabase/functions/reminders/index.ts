@@ -2,6 +2,7 @@
 // - GET            → bildirim aboneliği için herkese açık VAPID anahtarını döner
 // - POST {action:'test', endpoint} → o cihaza test bildirimi yollar
 // - POST {action:'login', username, password} → kullanıcı adıyla giriş (e-posta sunucuda bulunur, dışarı verilmez)
+// - POST {action:'social'} → yeni arkadaşlık isteği, kabul, gelen rutin ve ifade bildirimlerini hemen gönderir
 // - POST {}        → (5 dakikada bir zamanlayıcı çağırır) saati gelen hatırlatmaları gönderir
 // VAPID anahtarları ilk çalışmada otomatik üretilip app_secrets tablosunda saklanır.
 import webpush from 'npm:web-push@3.6.7';
@@ -190,6 +191,69 @@ async function runReminders() {
   return { users: userIds.length, sent };
 }
 
+// ---------- Arkadaş bildirimleri ----------
+// Kime ne gideceği sadece veritabanından okunur; çağıranın gönderdiği hiçbir bilgi kullanılmaz.
+// Her olay notification_log'a bir kez yazılır, bu yüzden uygulama ve zamanlayıcı aynı anda çağırsa da tek bildirim gider.
+const RX: Record<string, string> = { clap: '👏', fire: '🔥', go: '💃', cheer: '💪', glow: '✨', crown: '👑' };
+const STXT: Record<string, Record<string, string>> = {
+  tr: { fr: '👋 Yeni arkadaşlık isteği', frB: '% seninle arkadaş olmak istiyor', fa: '🎉 Artık arkadaşsınız', faB: '% isteğini kabul etti', sh: '🎁 Sana bir rutin geldi', shB: '% sana rutin gönderdi. Bak, beğenirsen planına ekle', clap: '% seni alkışladı', fire: '%: “Alev alevsin!”', go: '%: “Go girl!”', cheer: '%: “Hadi, sen yaparsın!”', glow: '%: “Bugün parlıyorsun!”', crown: '%: “Bugün taç senin!”' },
+  en: { fr: '👋 New friend request', frB: '% wants to be your friend', fa: '🎉 You are friends now', faB: '% accepted your request', sh: '🎁 You got a routine', shB: '% sent you a routine. Take a look and add it to your plan', clap: '% applauded you', fire: '%: “You are on fire!”', go: '%: “Go girl!”', cheer: '%: “Come on, you can do it!”', glow: '%: “You are glowing today!”', crown: '%: “The crown is yours today!”' },
+};
+// #social
+async function runSocial() {
+  const hour = new Date(Date.now() - 36e5).toISOString();
+  const week = new Date(Date.now() - 6 * 864e5).toISOString();
+  const [fr, sh, cl] = await Promise.all([
+    sb.from('friendships').select('requester,addressee,accepted,created_at').gt('created_at', week),
+    sb.from('routine_shares').select('id,sender,recipient,created_at').gt('created_at', hour),
+    sb.from('friend_claps').select('sender,recipient,kind,created_at').eq('seen', false).gt('created_at', hour),
+  ]);
+  for (const q of [fr, sh, cl]) if (q.error) console.error('social', q.error.message); // tablo henüz kurulmamış olabilir
+  const day = (at: string) => new Date(at).toISOString().slice(0, 10);
+  const ev: { to: string; from: string; key: string; ref: string; day: string; slot: string }[] = [];
+  const accepted = (fr.data || []).filter((f: any) => f.accepted);
+  for (const f of (fr.data || []) as any[]) if (!f.accepted && f.created_at > hour) ev.push({ to: f.addressee, from: f.requester, key: 'fr', ref: `fr:${f.requester}`, day: day(f.created_at), slot: '' });
+  // Kabul: sadece isteği daha önce kaydedilmiş olanlar (eski arkadaşlıklar için bildirim gitmez)
+  if (accepted.length) {
+    const { data: asked } = await sb.from('notification_log').select('user_id,ref,day').in('user_id', accepted.map((f: any) => f.addressee)).like('ref', 'fr:%');
+    const seen = new Set((asked || []).map((r: any) => `${r.user_id}|${r.ref}|${r.day}`));
+    for (const f of accepted as any[]) if (seen.has(`${f.addressee}|fr:${f.requester}|${day(f.created_at)}`)) ev.push({ to: f.requester, from: f.addressee, key: 'fa', ref: `fa:${f.addressee}`, day: day(f.created_at), slot: '' });
+  }
+  for (const s of (sh.data || []) as any[]) ev.push({ to: s.recipient, from: s.sender, key: 'sh', ref: `sh:${s.id}`, day: day(s.created_at), slot: '' });
+  for (const c of (cl.data || []) as any[]) if (RX[c.kind]) ev.push({ to: c.recipient, from: c.sender, key: c.kind, ref: `cl:${c.sender}:${c.kind}`, day: day(c.created_at), slot: c.created_at });
+  if (!ev.length) return 0;
+
+  // Önce kaydet: sadece yeni yazılan satırlar için gönder
+  const { data: ins } = await sb
+    .from('notification_log')
+    .upsert(ev.map((e) => ({ user_id: e.to, ref: e.ref, day: e.day, slot: e.slot })), { onConflict: 'user_id,ref,day,slot', ignoreDuplicates: true })
+    .select('user_id,ref');
+  const fresh = new Set((ins || []).map((r: any) => `${r.user_id}|${r.ref}`));
+  const todo = ev.filter((e) => fresh.has(`${e.to}|${e.ref}`));
+  if (!todo.length) return 0;
+
+  const to = [...new Set(todo.map((e) => e.to))];
+  const [subs, names, profs] = await Promise.all([
+    sb.from('push_subscriptions').select('*').in('user_id', to),
+    sb.from('usernames').select('user_id,username').in('user_id', [...new Set(todo.map((e) => e.from))]),
+    sb.from('records').select('user_id,data').eq('kind', 'profile').eq('id', 'me').in('user_id', to),
+  ]);
+  const nameOf = new Map((names.data || []).map((r: any) => [r.user_id, String(r.username).slice(0, 40)]));
+  const langOf = new Map((profs.data || []).map((r: any) => [r.user_id, r.data?.lang === 'en' ? 'en' : 'tr']));
+  // Aynı kişiden aynı anda birkaç rutin gelirse tek bildirim
+  const uniq = new Map(todo.map((e) => [`${e.to}|${e.from}|${e.key}`, e]));
+  const jobs: Promise<boolean>[] = [];
+  for (const e of uniq.values()) {
+    const name = nameOf.get(e.from);
+    if (!name) continue;
+    const L = STXT[langOf.get(e.to) || 'tr'];
+    const msg = RX[e.key] ? { title: `${RX[e.key]} GlowUp`, body: L[e.key] } : { title: L[e.key], body: L[e.key + 'B'] };
+    for (const s of (subs.data || []) as Sub[]) if (s.user_id === e.to) jobs.push(send(s, { title: msg.title, body: msg.body.replace('%', () => name), tag: `${e.key}-${e.from}`, url: './#/friends' }));
+  }
+  return (await Promise.all(jobs)).filter(Boolean).length;
+}
+// #/social
+
 // Kullanıcı adı + şifre → oturum. Bilinmeyen ad ile yanlış şifre aynı hatayı verir.
 // Şifre kontrolü, uygulamanın kendi gönderdiği publishable/anon anahtarla Supabase Auth'a yapılır.
 async function login(username: string, password: string, apikey: string) {
@@ -238,6 +302,8 @@ Deno.serve(async (req) => {
       const ok = await send(sub, { title: 'GlowUp ✨', body: T.test, tag: 'test', url: './#/today' });
       return json({ ok });
     }
+    if (body.action === 'social') { await runSocial(); return json({ ok: true }); }
+    await runSocial().catch((e) => console.error('social', e)); // buradaki bir hata hatırlatıcıları durdurmasın
     return json(await runReminders());
   } catch (e: any) {
     console.error(e);

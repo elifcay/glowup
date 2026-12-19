@@ -1023,11 +1023,9 @@ input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .eb-save::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: -16px; right: -16px; top: -22px; bottom: calc(-1 * (var(--tabs-h) + env(safe-area-inset-bottom) + 20px)); background: linear-gradient(transparent, var(--bg) 22px); }
 /* Sabit başlık telefonun saat/pil çubuğunun altına girmesin */
 .top { margin-top: calc(-1 * env(safe-area-inset-top)); padding-top: calc(12px + env(safe-area-inset-top)); }
-.cal-btn.add { background: var(--grad); border-color: transparent; color: #fff; }
 /* Henüz yapılmamış bölümün sütunu da kendi renginde görünsün */
 .pbar-track { background: color-mix(in srgb, var(--c) 20%, transparent); }
 .pbar.dim { opacity: 0.6; }
-.pf-sample { margin-top: 10px; }
 /* Çok bölüm olunca noktalar komşu güne taşmadan alt satıra iner */
 .dots { flex-wrap: wrap; height: auto; min-height: 6px; max-width: 34px; row-gap: 2px; align-content: flex-start; }
 .eb .switch input { width: 20px; }

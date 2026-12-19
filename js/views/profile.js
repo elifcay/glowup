@@ -94,9 +94,8 @@ export function profileView() {
       <a class="qa-tile" href="#/import"><span class="qa-ic">${icon('download', 18)}</span><b>${t('loadPlan')}</b><small>${t('loadPlanSub')}</small></a>
       <button class="qa-tile" id="exptpl"><span class="qa-ic">${icon('upload', 18)}</span><b>${t('shareRoutines')}</b><small>${t('shareRoutinesSub')}</small></button>
       <button class="qa-tile" id="expall"><span class="qa-ic">${icon('file', 18)}</span><b>${t('backup')}</b><small>${t('backupSub')}</small></button>
-      <a class="qa-tile" href="#/sections"><span class="qa-ic">${icon('list', 18)}</span><b>${t('tabSections')}</b><small>${t('addRoutine')}</small></a>
+      <button class="qa-tile" id="addsample"><span class="qa-ic">${icon('sparkle', 18)}</span><b>${t('addSample')}</b><small>${t('addSampleSub')}</small></button>
     </div>
-    <button class="btn ghost block pf-sample" id="addsample">${icon('sparkle', 16)} ${t('addSample')}</button>
 
     <h3 class="sub">${t('general')}</h3>
     <div class="set-list">

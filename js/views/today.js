@@ -190,7 +190,6 @@ export function todayView(dayParam) {
         <h1 class="month-title">${monthName(d.getMonth())} <span>${d.getFullYear()}</span></h1>
       </div>
       <div class="head-act">
-        <a class="cal-btn add" id="addr" href="#/sections" aria-label="${t('addRoutine')}">${icon('plus', 20)}</a>
         <span class="cal-btn ${monthOpen ? 'on' : ''}">${icon(monthOpen ? 'up' : 'calendar', 18)}</span>
       </div>
     </header>
@@ -244,7 +243,6 @@ export function todayView(dayParam) {
       const toggleCal = () => { monthOpen = !monthOpen; go(location.hash || '#/today'); };
       root.querySelector('#calmode').onclick = toggleCal;
       root.querySelector('#calhead').onclick = toggleCal;
-      root.querySelector('#addr').onclick = (ev) => ev.stopPropagation();
       root.querySelectorAll('[data-pick]').forEach((a) => a.addEventListener('click', () => { monthOpen = false; }));
       root.querySelector('#lang').onclick = (ev) => { ev.stopPropagation(); const l = getLang() === 'tr' ? 'en' : 'tr'; relocalizeSample(getLang(), l); setLang(l); store.saveProfile({ lang: l }); go(location.hash || '#/today'); };
       root.querySelectorAll('[data-jump]').forEach((b) => (b.onclick = () => {

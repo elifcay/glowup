@@ -1,5 +1,6 @@
 // Arkadaşlar: istekler, rutin gönderme, profil fotoğrafı. Sunucu tarafı: supabase/friends.sql
 // friends.sql çalıştırılmamışsa ready false kalır ve uygulama bu bölümü hiç göstermez.
+import { CONFIG } from './config.js';
 import * as auth from './auth.js';
 import * as store from './store.js';
 import * as M from './model.js';
@@ -75,12 +76,17 @@ export function avatar(p, cls = '', tag = 'span', attrs = '') {
 export const me = () => ({ id: auth.currentUser()?.id, name: store.profile().name });
 export const myPhoto = () => photos.get(auth.currentUser()?.id)?.img || null;
 
-export const request = (name) => rpc('friend_request', { p_username: name });
-export const respond = (id, ok) => rpc('friend_respond', { p_user: id, p_accept: ok });
+// Karşı tarafa bildirim hemen gitsin diye sunucuyu dürter. İçinde kimlik ya da içerik yoktur; kaçarsa zamanlayıcı 5 dk içinde yollar.
+const nudge = (r) => {
+  if (r) fetch(`${CONFIG.supabaseUrl}/functions/v1/reminders`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey }, body: '{"action":"social"}' }).catch(() => {});
+  return r;
+};
+export const request = (name) => rpc('friend_request', { p_username: name }).then((r) => { nudge(r === 'sent' || r === 'accepted'); return r; });
+export const respond = (id, ok) => rpc('friend_respond', { p_user: id, p_accept: ok }).then((r) => { nudge(r && ok); return r; });
 export const remove = (id) => rpc('friend_remove', { p_user: id });
 export const block = (id) => rpc('friend_block', { p_user: id });
 export const unblock = (id) => rpc('friend_unblock', { p_user: id });
-export const send = (ids, payload) => rpc('share_send', { p_to: ids, p_payload: payload });
+export const send = (ids, payload) => rpc('share_send', { p_to: ids, p_payload: payload }).then(nudge);
 export const dismiss = (id) => rpc('share_dismiss', { p_id: id });
 
 // ---------- İlerleme ----------
@@ -117,7 +123,7 @@ export async function shareProgress(on) {
 }
 // Tepkiler. progress.sql'in eski hali kuruluysa (sent yok) sadece alkış gönderilebilir.
 export const REACTIONS = { clap: '👏', fire: '🔥', go: '💃', cheer: '💪', glow: '✨', crown: '👑' };
-export const react = (id, kind) => rpc('clap_send', S.progress.sent ? { p_user: id, p_kind: kind } : { p_user: id });
+export const react = (id, kind) => rpc('clap_send', S.progress.sent ? { p_user: id, p_kind: kind } : { p_user: id }).then(nudge);
 export const clapsSeen = () => rpc('claps_seen');
 
 // Ayarlanan kareyi (views/crop.js) küçültüp yükler; null = fotoğrafı kaldır. Yeniden çizildiği için konum gibi gizli bilgiler (EXIF) gitmez.
