@@ -302,26 +302,6 @@ Deno.serve(async (req) => {
       const ok = await send(sub, { title: 'GlowUp ✨', body: T.test, tag: 'test', url: './#/today' });
       return json({ ok });
     }
-    // Gecici teshis: sadece sayi ve hata metni doner, kimlik ya da ad yok
-    if (body.action === 'social-check') {
-      const h = new Date(Date.now() - 36e5).toISOString();
-      const [fr, sh, cl, lg, su] = await Promise.all([
-        sb.from('friendships').select('addressee,accepted,created_at').gt('created_at', h),
-        sb.from('routine_shares').select('recipient,created_at').gt('created_at', h),
-        sb.from('friend_claps').select('recipient,seen,created_at').gt('created_at', h),
-        sb.from('notification_log').select('ref,sent_at').gt('sent_at', h),
-        sb.from('push_subscriptions').select('user_id'),
-      ]);
-      const ago = (x: string) => Math.round((Date.now() - Date.parse(x)) / 6e4);
-      const subs = (u: string) => (su.data || []).filter((s: any) => s.user_id === u).length;
-      return json({
-        err: [fr, sh, cl, lg, su].map((q) => q.error?.message || 0),
-        fr: (fr.data || []).map((r: any) => [ago(r.created_at), r.accepted, subs(r.addressee)]),
-        sh: (sh.data || []).map((r: any) => [ago(r.created_at), subs(r.recipient)]),
-        cl: (cl.data || []).map((r: any) => [ago(r.created_at), r.seen, subs(r.recipient)]),
-        log: (lg.data || []).map((r: any) => [String(r.ref).split(':')[0].slice(0, 2), ago(r.sent_at)]),
-      });
-    }
     if (body.action === 'social') { await runSocial(); return json({ ok: true }); }
     await runSocial().catch((e) => console.error('social', e)); // buradaki bir hata hatırlatıcıları durdurmasın
     return json(await runReminders());

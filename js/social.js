@@ -78,7 +78,7 @@ export const myPhoto = () => photos.get(auth.currentUser()?.id)?.img || null;
 
 // Karşı tarafa bildirim hemen gitsin diye sunucuyu dürter. İçinde kimlik ya da içerik yoktur; kaçarsa zamanlayıcı 5 dk içinde yollar.
 const nudge = (r) => {
-  if (r) fetch(`${CONFIG.supabaseUrl}/functions/v1/reminders`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey }, body: '{"action":"social"}' }).catch(() => {});
+  if (r) fetch(`${CONFIG.supabaseUrl}/functions/v1/reminders`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CONFIG.supabaseKey }, body: '{"action":"social"}' }).catch(() => {});
   return r;
 };
 export const request = (name) => rpc('friend_request', { p_username: name }).then((r) => { nudge(r === 'sent' || r === 'accepted'); return r; });

@@ -1,5 +1,5 @@
 // GlowUp service worker: uygulama dosyalarını önbelleğe alır, push bildirimlerini gösterir
-const CACHE = 'glowup-v48';
+const CACHE = 'glowup-v49';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/config.js', './js/store.js', './js/model.js', './js/util.js', './js/i18n.js', './js/ui.js', './js/icons.js',
