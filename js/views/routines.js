@@ -138,13 +138,13 @@ export function sectionSheet(existing, key = null) {
         if (key) {
           const n = key === 'workout' ? M.workouts().length : M.items(key).length;
           const what = key === 'workout' ? t('secRemoveWorkout') : n ? t('secRemoveN').replace('{n}', n) : t('secRemoveEmpty');
-          if (!(await confirmSheet(`${what} ${t('secRemoveBack')}`))) return;
+          if (!(await confirmSheet(`${what.replace('{s}', own.label)} ${t('secRemoveBack')}`))) return;
           close();
           removeSection(key);
           return toast(t('secGone'));
         }
         const n = M.items(existing.id).length;
-        if (!(await confirmSheet(n ? t('deleteSectionConfirmN').replace('{n}', n) : t('deleteSectionConfirm')))) return;
+        if (!(await confirmSheet(t(n ? 'deleteSectionConfirmN' : 'deleteSectionConfirm').replace('{n}', n).replace('{s}', existing.name)))) return;
         M.items(existing.id).forEach((i) => store.remove('item', i.id));
         store.remove('section', existing.id);
         close();
@@ -178,7 +178,7 @@ export function itemEditView(id, sectionKey) {
       ${sec.cols.map((c) => `<input class="grow-${c.k === 'name' ? 2 : 1}" data-col="${c.k}" placeholder="${esc(c.ph || t(c.l))}" value="${esc(r[c.k] || '')}">`).join('')}
       <button type="button" class="icon-btn small" data-delrow aria-label="${t('delete')}">${icon('x', 16)}</button></div>`).join('');
 
-  const html = header(isNew ? t('newRoutine') : item.title, { back: '#/sections' }) + `
+  const html = header(isNew ? sec.label : item.title, { back: '#/sections' }) + `
     <form class="form" id="f">
       <label class="field"><span>${t('title')}</span><input name="title" required value="${esc(item.title)}" placeholder="${esc(sec.label)}"></label>
       ${sec.fields.map((f) => `<label class="field"><span>${t(f.l)}</span>
