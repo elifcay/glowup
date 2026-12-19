@@ -118,11 +118,11 @@ section>.in>h2{margin-bottom:12px}
  .feat{margin-top:0;padding-top:8px}.feat li{padding:12px 0}.feat li:first-child{border:0}.feat .mut{font-size:15px}
  .note{font-size:15px;margin:14px 0 18px}
  /* sekmeler: tam ekran solda, yazisi saginda */
- main .car{--h:min(calc(var(--vh) - 172px),114vw);margin-top:6px;padding-block:12px 18px;gap:28px}
- main .tile{display:grid;width:calc(100vw - 40px);grid-template-columns:calc(var(--h)*.4624) minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 22px}
- main .tile .ph{grid-row:1/3;width:auto;height:var(--h);margin:0;border-radius:28px}
+ main .car{--h:min(calc(var(--vh) - 186px),112vw);margin-top:6px;padding-block:12px 16px;gap:16px}main .dots{margin:10px 0 0}main .tile .go{display:block;align-self:end;margin-bottom:4px}
+ main .tile{display:grid;width:calc(100vw - 58px);grid-template-columns:calc(var(--h)*.4624) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:8px 20px}
+ main .tile .ph{grid-row:1/4;width:auto;height:var(--h);margin:0;border-radius:28px}
  main .tile h3{flex-direction:column;align-items:flex-start;gap:8px;align-self:end;margin:14px 0 0}
- main .tile ul{list-style:none;padding:0;margin:0;font-size:15px;line-height:1.36;overflow-wrap:break-word}main .tile li{margin:0;padding:9px 0;border-top:1px solid var(--line)}
+ main .tile ul{list-style:none;padding:0;margin:0;font-size:14.5px;line-height:1.34;overflow-wrap:break-word}main .tile li{margin:0;padding:8px 0;border-top:1px solid var(--line)}
  .js .clip{display:flex;flex-direction:column;justify-content:center;gap:8px;height:var(--vh);min-height:470px;margin:0;padding:12px 0 16px}
  .js h2+.clip{height:calc(var(--vh) - 48px)}
  .clip .hd p{font-size:14.5px;line-height:1.4;margin-top:3px}
@@ -130,10 +130,11 @@ section>.in>h2{margin-bottom:12px}
  .js .clip .ph{flex:1 1 0;min-height:0;max-height:618px;width:auto;margin:10px auto 8px}
  .js .clip.still .ph{width:calc(100% - 16px);max-width:340px;max-height:480px;aspect-ratio:auto;border-radius:28px}.clip.still img{object-position:50% var(--y,50%)}.clip.still ol{gap:7px}.clip.still li{font-size:14.5px}
  /* video solda, o anki adim saginda */
- .js article.clip{--h:min(calc(var(--vh) - 122px),116.8vw);display:grid;grid-template-columns:calc(var(--h)*.4624) minmax(0,1fr);grid-template-rows:auto .7fr 1.3fr;align-content:center;gap:0 24px;height:auto;min-height:var(--vh)}
+ .js article.clip{--h:min(calc(var(--vh) - 122px),116.8vw);display:grid;grid-template-columns:calc(var(--h)*.4624) minmax(0,1fr);grid-template-rows:auto .6fr auto 1.4fr;align-content:center;gap:0 24px;height:auto;min-height:var(--vh)}
  .js h2+article.clip{--h:min(calc(var(--vh) - 170px),116.8vw);height:auto;min-height:calc(var(--vh) - 48px)}
  .js article.clip .hd{grid-column:1/-1;margin:0 0 18px}
- .js article.clip .ph{grid-column:1;grid-row:2/4;width:auto;height:var(--h);max-height:none;margin:0 0 8px;border-radius:28px}
+ .js article.clip .nx{display:block;order:4;grid-column:2;grid-row:4;margin-top:16px}.nb{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--lime);border-radius:14px;background:none;color:var(--lime);font:650 14px/1.2 Inter,sans-serif;cursor:pointer}.nb:active{background:var(--lime);color:#1c1c1c}
+ .js article.clip .ph{grid-column:1;grid-row:2/5;width:auto;height:var(--h);max-height:none;margin:0 0 8px;border-radius:28px}
  .js article.clip .sg{grid-column:2;grid-row:2;align-self:end;width:100%;margin:0 0 10px;gap:4px}
  .js article.clip ol{grid-column:2;grid-row:3;width:100%;margin:0;align-content:start}
  .js article.clip li{grid-template-columns:1fr;align-content:start;gap:10px;font-size:16px;line-height:1.38;overflow-wrap:break-word}
@@ -148,9 +149,9 @@ section>.in>h2{margin-bottom:12px}
  html{scroll-snap-type:y proximity}
  section,.clip,.ins>li,.ne .feat,.more,.jx{scroll-snap-align:start}
 }
-@media(max-width:799px) and (max-height:620px){.js .clip.still{height:auto!important}.js .clip.still .ph{flex:none;height:230px}.ins .t p{font-size:14.5px}h1{font-size:7.4vw}.hero{padding-top:14px}.hero h1{margin:12px 0 6px}.hero p{font-size:15px}.hero .ph{margin:18px auto 16px}}
-@media(max-width:359px){main .tile ul{font-size:13px}main .tile h3{font-size:16.5px}main .car{--h:min(calc(var(--vh) - 172px),108vw)}main .tile{column-gap:18px}.js article.clip{--h:min(calc(var(--vh) - 150px),112vw);gap:0 20px}.js article.clip li{font-size:14px;overflow-wrap:anywhere}}
-@media(max-width:799px) and (prefers-reduced-motion:reduce){.js .clip.still{height:auto!important}.js .clip.still .ph{flex:none;height:340px}.js article.clip{grid-template-rows:auto 1fr}.js article.clip .ph,.js article.clip ol{grid-row:2}}
+@media(max-width:799px) and (max-height:620px){main .tile ul{font-size:13px}main .tile li{padding:5px 0}main .tile h3{margin-top:0;font-size:17px;gap:4px}main .tile .go{padding:6px 10px}.js .clip.still{height:auto!important}.js .clip.still .ph{flex:none;height:230px}.ins .t p{font-size:14.5px}h1{font-size:7.4vw}.hero{padding-top:14px}.hero h1{margin:12px 0 6px}.hero p{font-size:15px}.hero .ph{margin:18px auto 16px}}
+@media(max-width:359px){.dots button{font-size:9.5px}main .tile ul{font-size:13px}main .tile h3{font-size:16.5px}main .car{--h:min(calc(var(--vh) - 186px),100vw)}main .tile{column-gap:18px}.js article.clip{--h:min(calc(var(--vh) - 150px),112vw);gap:0 20px}.js article.clip li{font-size:14px;overflow-wrap:anywhere}}
+@media(max-width:799px) and (prefers-reduced-motion:reduce){.js article.clip .nx{display:none}.js .clip.still{height:auto!important}.js .clip.still .ph{flex:none;height:340px}.js article.clip{grid-template-rows:auto 1fr}.js article.clip .ph,.js article.clip ol{grid-row:2}}
 
 /* yapay zeka cizimleri */
 .ct{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;background:#f7f7f9;font-size:13.5px}
@@ -231,8 +232,12 @@ pre.js0{margin:0;padding:14px;border-radius:16px;background:#151517;border:1px s
 .tile .ph{width:min(70vw,262px)}
 .tile h3{margin:26px 0 8px;display:flex;align-items:center;gap:9px}.tile h3 svg{color:var(--mg)}
 .tile ul{margin:0;padding-left:18px;color:#d0d0d0}.tile li{margin:4px 0}
-.dots{display:flex;justify-content:center;gap:2px;margin-top:-14px}
-.dots button{width:30px;height:30px;border:0;background:none;padding:11px;cursor:pointer}.dots i{display:block;width:8px;height:8px;border-radius:50%;background:#555}.dots .on i{background:var(--lime)}
+.dots{display:flex;justify-content:center;gap:2px;margin:22px auto 0;max-width:520px;padding:5px;border:1px solid var(--line);border-radius:22px;background:#2a2a2c}
+.dots button{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:4px;padding:8px 0 7px;border:0;border-radius:17px;background:none;color:#a9a9ae;font:600 11px/1.2 Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.dots svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.dots .on{background:var(--lime);color:#1c1c1c}
+.tile .go{display:none;border:0;border-radius:14px;padding:9px 12px;background:var(--lime);color:#1c1c1c;text-align:left;cursor:pointer;font-family:inherit}.go small{display:block;font-size:11.5px;line-height:1.3}.go b{font-size:14.5px;white-space:nowrap}
+.car.nud .tile{animation:nud 1.1s .35s ease-in-out 2}@keyframes nud{0%,100%{transform:none}45%{transform:translateX(-56px)}}
+.nx{display:none}
 
 .more{margin-top:44px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:22px}
 .more ul{margin:10px 0 0;padding-left:19px;color:#d6d6d6}.more li{margin:8px 0}
@@ -347,14 +352,15 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
 
 <section id="sekmeler"><div class="in">
  <h2>Nerede ne var?</h2>
- <p class="lead">Ekranın altında beş sekme var. Yana kaydır.</p>
+ <p class="lead">Simgelere dokun ya da yana kaydır.</p>
+ <div class="dots"></div>
  <div class="car" tabindex="0" aria-label="Sekmeler">
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-bugun.webp" alt="Bugün sekmesi" width="780" height="1688"></div><h3><svg><use href="#cal"/></svg>Bugün</h3><ul><li>Günün yüzdesi ve kaç gündür seri yaptığın</li><li>Sabahtan geceye sıralı rutinlerin</li><li><b>Takvim simgesine</b> dokun, bütün ayı geniş gör</li></ul></div>
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-rutinler.webp" alt="Rutinler sekmesi" width="780" height="1688"></div><h3><svg><use href="#lst"/></svg>Rutinler</h3><ul><li>Yüz yogası, cilt bakımı, takviyeler, yeni beceri</li><li><b>+</b> ile ekle, <b>kalemle</b> düzenle</li><li>İstersen yeni bir rutin ekle, var olanı değiştir ya da kaldır</li></ul></div>
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-antrenman.webp" alt="Antrenman sekmesi" width="780" height="1688"></div><h3><svg><use href="#dmb"/></svg>Antrenman</h3><ul><li><b>Program</b>: haftanın planı</li><li><b>Antrenmanlar</b>: ekle, düzenle, başlat</li><li><b>Takvim</b>: yaptıkların ve sıradakiler</li><li><b>Hareketler</b>: hareket listen</li></ul></div>
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-ilerleme.webp" alt="İlerleme sekmesi" width="780" height="1688"></div><h3><svg><use href="#bar"/></svg>İlerleme</h3><ul><li>Son 4 haftanın özeti</li><li>Her rutin için gün gün noktalar</li><li>Becerilerinde topladığın sayılar</li></ul></div>
   <div class="tile"><div class="ph"><img loading="lazy" src="m/s-profil.webp" alt="Profil sekmesi" width="780" height="1688"></div><h3><svg><use href="#usr"/></svg>Profil</h3><ul><li>Fotoğrafın, adın, arkadaşların</li><li>Kilo ve ölçülerin</li><li>Plan yükleme, yedek, bildirim, dil</li></ul></div>
- </div><div class="dots"></div>
+ </div>
 </div></section>
 
 <section id="rutinler"><div class="in">
@@ -413,6 +419,7 @@ details p{padding:0 0 18px;color:#d0d0d0;max-width:62ch}
   <ol><li><span>Arkadaşının yanındaki <b>Rutin gönder</b>'e dokun.</span></li><li><span>Göndereceklerini işaretle. Antrenman da olur.</span></li><li><span><b>Gönder</b>, bu kadar.</span></li></ol></article>
  <article class="clip" data-v="al"><div class="hd"><h3>Gelen rutini al, kendine göre düzenle</h3><p>Kendi rutinlerin değişmez, yenisi yanlarına eklenir.</p></div>
   <ol><li><span>Gelen kutusunda <b>İncele</b>'ye dokun.</span></li><li><span>İstemediğinin işaretini kaldır.</span></li><li><span><b>Planıma ekle</b> de.</span></li><li><span>Kalemle saatini, günlerini, adımlarını değiştir. Artık senin.</span></li></ol></article>
+ <p class="note"><b>Haberin olsun:</b> Biri sana istek, rutin ya da tepki gönderince telefonuna bildirim gelir. Bunun için Profil'de bildirimlerin açık olsun.</p>
 </div></section>
 
 <section id="plan"><div class="in">
@@ -499,7 +506,7 @@ Planım:
 
 <script>
 (() => {
- const T = {kayit:[0.35,5.35,6.84,8.69,11.17,15.85],bugun:[0.35,1.85,6.15,10.85],ekle:[0.35,1.92,10.52,16.88],duzenle:[0.35,2.11,8.82,10.49],bolum:[0.35,2.95,9.38,13.87],kaldir:[0.35,2.95,9.68,15.37],tamamla:[0.35,3.32,8.35],tasi:[0.35,2.41,4.86,8.31],antekle:[0.35,2.02,8.3,18.63],antduzenle:[0.35,2.52,8.17],baslat:[0.36,2.75,7.88,12.01,15.74],takvim:[0.35,3.81,6.86,10.69],ilerleme:[0.35,1.95,4.88],olcu:[0.36,2.72,10.15],hatirlat:[0.35,2.01],foto:[0.38,3.92,7.07],arkadas:[0.35,5.34,7.93],tepki:[0.35,2.71,6.18,10.91],gonder:[0.35,2.21,5.34],al:[0.35,3.42,5.18,7.94],yukle:[0.35,2.02,6.35]};
+ const T = {kayit:[0.35,5.34,6.84,8.68,10.38,15.06],bugun:[0.35,1.85,6.15,10.84],ekle:[0.35,1.92,10.51,16.87],duzenle:[0.35,2.11,8.79,10.46],bolum:[0.35,2.95,9.38,13.88],kaldir:[0.35,2.93,9.67,15.36],tamamla:[0.35,3.34,8.39],tasi:[0.35,2.42,4.85,8.28],antekle:[0.35,2.01,8.28,18.59],antduzenle:[0.35,2.52,8.17],baslat:[0.35,2.79,7.92,12.05,15.78],takvim:[0.35,3.81,6.86,10.68],ilerleme:[0.36,1.96,4.89],olcu:[0.35,2.72,10.15],hatirlat:[0.35,2.02],foto:[0.44,3.99,7.13],arkadas:[0.35,5.35,7.97],tepki:[0.35,2.71,6.18,10.92],gonder:[0.35,2.21,5.34],al:[0.35,3.42,5.18,7.95],yukle:[0.35,2.01,6.34]};
  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ua = navigator.userAgent;
  document.documentElement.classList.add('js');
@@ -524,15 +531,20 @@ Planım:
   ph.innerHTML = `<video muted loop playsinline preload="none" poster="m/p-${id}.webp" aria-label="${name}"></video><button class="pb" aria-label="Videoyu oynat ya da durdur"><span></span></button>`;
   const sg = document.createElement('div'); sg.className = 'sg';
   sg.innerHTML = li.map((_, i) => `<button aria-label="${i + 1}. adım"><i></i></button>`).join('');
-  ol.before(ph, sg);
-  const v = $('video', ph), bs = $$('button', sg); v.muted = true; let cur = -1, held = calm, seen = false;
-  const show = () => { let k = 0; t.forEach((x, i) => { if (v.currentTime >= x - 0.05) k = i; }); if (k === cur) return; cur = k; li.forEach((x, i) => x.classList.toggle('on', i === k)); bs.forEach((x, i) => x.classList.toggle('on', i <= k)); };
+  const nx = document.createElement('div'); nx.className = 'nx';
+  nx.innerHTML = '<button class="nb">Sonraki adım</button>';
+  ol.before(ph, sg); ol.after(nx);
+  const nb = $('.nb', nx), step1 = !calm && innerWidth < 800; // telefonda her dokunus tek adim ilerletir
+  const v = $('video', ph), bs = $$('button', sg); v.muted = true; let cur = -1, want = null, held = calm, seen = false;
+  const show = () => { let k = 0; t.forEach((x, i) => { if (v.currentTime >= x - 0.05) k = i; }); if (k === cur) return; cur = k; nb.textContent = k === t.length - 1 ? 'Baştan izle' : 'Sonraki adım'; li.forEach((x, i) => x.classList.toggle('on', i === k)); bs.forEach((x, i) => x.classList.toggle('on', i <= k)); };
   const load = () => { if (!v.src) { v.src = `m/${id}.mp4`; v.defaultPlaybackRate = v.playbackRate = 0.85; } };
   const play = () => { load(); v.play().catch(() => {}); };
-  const jump = (i) => { load(); held = false; const go = () => { v.currentTime = i ? t[i] : 0; show(); play(); }; v.readyState ? go() : (v.addEventListener('loadedmetadata', go, { once: true }), v.load()); };
+  const jump = (i) => { load(); held = false; const go = () => { const k = want; want = null; v.currentTime = k ? t[k] + 0.02 : 0; show(); play(); }; const wait = want !== null; want = i; if (v.readyState) go(); else if (!wait) { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); } };
+  const next = () => jump(((want ?? Math.max(cur, 0)) + 1) % t.length);
+  nb.onclick = next;
   v.ontimeupdate = show; v.onplaying = () => ph.classList.add('playing'); v.onpause = () => ph.classList.remove('playing');
-  $('.pb', ph).onclick = () => { if (v.paused) { held = false; play(); } else { held = true; v.pause(); } };
-  bs.forEach((b, i) => (b.onclick = () => jump(i))); li.forEach((x, i) => (x.onclick = () => jump(i)));
+  $('.pb', ph).onclick = () => { if (step1 && !v.paused) return next(); if (v.paused) { held = false; play(); } else { held = true; v.pause(); } };
+  bs.forEach((b, i) => (b.onclick = () => jump(i))); li.forEach((x, i) => (x.onclick = () => (step1 ? next() : jump(i))));
   show();
   return { ph, see(r) { const on = r > 0.5; if (on === seen) return; seen = on; if (on && !held) play(); else if (!on) v.pause(); } };
  });
@@ -541,7 +553,10 @@ Planım:
 
  // sekme turu noktalari
  const car = $('.car'), tl = $$('.tile'), dt = $('.dots');
- dt.innerHTML = tl.map((_, i) => `<button aria-label="${i + 1}. sekme"><i></i></button>`).join('');
+ dt.innerHTML = tl.map((x) => `<button>${$('h3 svg', x).outerHTML}<span>${$('h3', x).textContent}</span></button>`).join('');
+ tl.forEach((x, i) => { const n = tl[i + 1], b = document.createElement('button'); b.className = 'go'; b.innerHTML = n ? `<small>Sıradaki</small><b>${$('h3', n).textContent} →</b>` : '<small>Bitti</small><b>← Başa dön</b>'; b.onclick = () => $$('button', dt)[n ? i + 1 : 0].click(); $('ul', x).after(b); });
+ // ilk goruldugunde hafifce yana kayar: devami oldugu anlasilsin
+ if (!calm) { const no = new IntersectionObserver(([e]) => { if (e.isIntersecting) { no.disconnect(); if (car.scrollLeft < 5) car.classList.add('nud'); } }, { threshold: 0.6 }); no.observe(car); }
  const mid = (x) => x.offsetLeft - car.offsetLeft - (car.clientWidth - x.offsetWidth) / 2;
  $$('button', dt).forEach((b, i) => (b.onclick = () => car.scrollTo({ left: mid(tl[i]), behavior: calm ? 'auto' : 'smooth' })));
  const dot = () => { const end = car.scrollLeft + car.clientWidth >= car.scrollWidth - 4; let k = 0, m = 1e9; tl.forEach((x, i) => { const d = Math.abs(mid(x) - car.scrollLeft); if (d < m) { m = d; k = i; } }); if (end) k = tl.length - 1; $$('button', dt).forEach((b, i) => b.classList.toggle('on', i === k)); };
