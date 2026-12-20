@@ -127,22 +127,13 @@ function scheduleSync() {
   syncTimer = setTimeout(sync, 800);
 }
 
+let again = false; // eşitleme sürerken gelen değişiklik: bitince bir tur daha
 export async function sync() {
-  if (!remote || syncing) return;
+  if (!remote) return;
+  if (syncing) { again = true; return; }
   syncing = true;
   try {
-    // 1) Gönder
-    const keys = Object.keys(db.dirty);
-    if (keys.length) {
-      const batch = keys.map((k) => {
-        const [kind, id] = k.split('|');
-        return { kind, id, data: bucket(kind)[id] };
-      });
-      await remote.push(batch);
-      keys.forEach((k) => delete db.dirty[k]);
-      persist();
-    }
-    // 2) Çek
+    // 1) Çek: önce buluttaki yenilikler, böylece eski bir cihaz yeni kaydın üstüne yazmaz
     const since = db.lastPull;
     const rows = await remote.pull(since);
     const kinds = new Set();
@@ -150,18 +141,34 @@ export async function sync() {
     for (const row of rows) {
       if (!cursor || row.updated_at > cursor) cursor = row.updated_at;
       const local = bucket(row.kind)[row.id];
-      if (db.dirty[`${row.kind}|${row.id}`]) continue; // yereldeki değişiklik henüz gitmedi
+      const dk = `${row.kind}|${row.id}`;
+      if (db.dirty[dk] && !(local?.updatedAt && row.data?.updatedAt > local.updatedAt)) continue; // yereldeki değişiklik henüz gitmedi
       if (local && local.updatedAt && row.data?.updatedAt && local.updatedAt > row.data.updatedAt) continue;
       bucket(row.kind)[row.id] = row.data;
+      delete db.dirty[dk];
       kinds.add(row.kind);
     }
     db.lastPull = cursor;
     persist();
     if (kinds.size) emit('*');
+    // 2) Gönder. Anahtar "tür|kimlik"; kimliğin içinde de | olabilir (kimlik|gün|saat), sadece ilkinden bölünür
+    const batch = Object.keys(db.dirty).map((k) => {
+      const at = k.indexOf('|'), kind = k.slice(0, at), id = k.slice(at + 1);
+      return { k, kind, id, data: bucket(kind)[id] };
+    });
+    for (const b of batch) if (!b.data) delete db.dirty[b.k]; // kaydı olmayan anahtar bütün gönderimi durdurmasın
+    const full = batch.filter((b) => b.data);
+    for (let i = 0; i < full.length; i += 200) {
+      const part = full.slice(i, i + 200);
+      await remote.push(part);
+      for (const b of part) if (bucket(b.kind)[b.id] === b.data) delete db.dirty[b.k]; // gönderilirken değişen kayıt sırada kalır
+      persist();
+    }
   } catch (e) {
     console.warn('Eşitleme hatası', e);
   } finally {
     syncing = false;
+    if (again) { again = false; scheduleSync(); }
   }
 }
 

@@ -88,6 +88,17 @@ const TXT: Record<string, Record<string, string>> = {
 const ICON_EMOJI: Record<string, string> = { sparkle: '✨', heart: '💖', book: '📖', leaf: '🌿', drop: '💧', music: '🎵', sun: '☀️', moon: '🌙', flame: '🔥', coffee: '☕' };
 const EMOJI: Record<string, string> = { face_yoga: '🧘‍♀️', skincare: '🧴', supplement: '💊', skill: '🎯', workout: '🏋️', measure: '⚖️' };
 
+// Sunucu tek seferde en çok 1000 satır verir; hepsini sayfa sayfa oku
+async function allRows(query: () => any) {
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await query().order('user_id').order('kind').order('id').range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) return out;
+  }
+}
+
 async function runReminders() {
   const { data: subs } = await sb.from('push_subscriptions').select('*');
   if (!subs?.length) return { users: 0, sent: 0 };
@@ -95,9 +106,9 @@ async function runReminders() {
   for (const s of subs as Sub[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
   const userIds = [...byUser.keys()];
 
-  const { data: recs } = await sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['item', 'workout', 'profile', 'move', 'section']);
+  const recs = await allRows(() => sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['item', 'workout', 'profile', 'move', 'section']));
   const since = new Date(Date.now() - 2 * 864e5).toISOString();
-  const { data: recent } = await sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['log', 'session']).gt('updated_at', since);
+  const recent = await allRows(() => sb.from('records').select('user_id,kind,id,data').in('user_id', userIds).in('kind', ['log', 'session']).gt('updated_at', since));
 
   let sent = 0;
   for (const uid of userIds) {
